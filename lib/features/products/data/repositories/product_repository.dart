@@ -1,0 +1,131 @@
+import 'dart:typed_data';
+import 'package:kkvcotton_admin_frontend/core/constants/api_endpoints.dart';
+import 'package:kkvcotton_admin_frontend/core/network/api_client.dart';
+import 'package:kkvcotton_admin_frontend/core/network/api_response.dart';
+import 'package:kkvcotton_admin_frontend/features/products/data/models/product_model.dart';
+
+abstract class ProductRepository {
+  Future<PagedResponse<ProductModel>> getProducts({
+    String? search,
+    int? categoryId,
+    String? status,
+    bool? lowStock,
+    int page = 0,
+    int size = 10,
+  });
+
+  Future<ProductModel> getProductById(int id);
+  Future<ProductModel> createProduct(Map<String, dynamic> data);
+  Future<ProductModel> updateProduct(int id, Map<String, dynamic> data);
+  Future<void> deleteProduct(int id);
+  Future<ProductModel> toggleProductStatus(int id, String status);
+  Future<void> adjustInventory(int id, {
+    required int quantityChange,
+    required String reason,
+    int? variantId,
+  });
+  Future<String> uploadProductImage(Uint8List bytes, String fileName);
+}
+
+class ProductRepositoryImpl implements ProductRepository {
+  final ApiClient _apiClient;
+
+  ProductRepositoryImpl(this._apiClient);
+
+  @override
+  Future<PagedResponse<ProductModel>> getProducts({
+    String? search,
+    int? categoryId,
+    String? status,
+    bool? lowStock,
+    int page = 0,
+    int size = 10,
+  }) async {
+    final params = <String, dynamic>{
+      'page': page,
+      'size': size,
+    };
+    if (search != null && search.isNotEmpty) params['search'] = search;
+    if (categoryId != null) params['categoryId'] = categoryId;
+    if (status != null && status.isNotEmpty) params['status'] = status;
+    if (lowStock != null) params['lowStock'] = lowStock;
+
+    final response = await _apiClient.getPaged<ProductModel>(
+      ApiEndpoints.products,
+      queryParameters: params,
+      fromJsonItem: (item) => ProductModel.fromJson(item as Map<String, dynamic>),
+    );
+    return response.data ?? PagedResponse.empty();
+  }
+
+  @override
+  Future<ProductModel> getProductById(int id) async {
+    final response = await _apiClient.get<ProductModel>(
+      ApiEndpoints.product(id),
+      fromJson: (data) => ProductModel.fromJson(data as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<ProductModel> createProduct(Map<String, dynamic> data) async {
+    final response = await _apiClient.post<ProductModel>(
+      ApiEndpoints.products,
+      data: data,
+      fromJson: (res) => ProductModel.fromJson(res as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<ProductModel> updateProduct(int id, Map<String, dynamic> data) async {
+    final response = await _apiClient.put<ProductModel>(
+      ApiEndpoints.product(id),
+      data: data,
+      fromJson: (res) => ProductModel.fromJson(res as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<void> deleteProduct(int id) async {
+    await _apiClient.delete<void>(ApiEndpoints.product(id));
+  }
+
+  @override
+  Future<ProductModel> toggleProductStatus(int id, String status) async {
+    final response = await _apiClient.patch<ProductModel>(
+      ApiEndpoints.productStatus(id),
+      queryParameters: {'status': status},
+      fromJson: (res) => ProductModel.fromJson(res as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<void> adjustInventory(int id, {
+    required int quantityChange,
+    required String reason,
+    int? variantId,
+  }) async {
+    await _apiClient.post<void>(
+      ApiEndpoints.productInventory(id),
+      data: {
+        'quantityChange': quantityChange,
+        'reason': reason,
+        'variantId': variantId,
+      },
+    );
+  }
+
+  @override
+  Future<String> uploadProductImage(Uint8List bytes, String fileName) async {
+    final response = await _apiClient.uploadFile(
+      path: ApiEndpoints.fileUpload,
+      fileBytes: bytes,
+      fileName: fileName,
+      additionalFields: {'folder': 'products'},
+    );
+    return response.data ?? '';
+  }
+}

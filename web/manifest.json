@@ -1,11 +1,11 @@
 {
-    "name": "kkvcotton_admin_frontend",
-    "short_name": "kkvcotton_admin_frontend",
+    "name": "KKV Cotton Admin Portal",
+    "short_name": "KKV Cotton",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAF9F6",
+    "theme_color": "#77624C",
+    "description": "KKV Cotton - Premium Textile E-Commerce Administration Portal",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

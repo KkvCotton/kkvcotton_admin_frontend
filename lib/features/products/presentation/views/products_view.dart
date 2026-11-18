@@ -1,0 +1,324 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_dialog.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_status_badge.dart';
+import 'package:kkvcotton_admin_frontend/common/components/error_state_view.dart';
+import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
+import 'package:kkvcotton_admin_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:kkvcotton_admin_frontend/features/categories/presentation/providers/category_provider.dart';
+import 'package:kkvcotton_admin_frontend/features/products/data/models/product_model.dart';
+import 'package:kkvcotton_admin_frontend/features/products/presentation/providers/product_provider.dart';
+import 'stock_adjustment_dialog.dart';
+
+class ProductsView extends ConsumerWidget {
+  const ProductsView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authNotifierProvider);
+    final productsAsync = ref.watch(productsListProvider);
+    final filter = ref.watch(productFilterProvider);
+    final categoriesAsync = ref.watch(allCategoriesDropdownProvider);
+
+    return AdminLayout(
+      title: 'Product & Inventory Management',
+      subtitle: 'Manage pure cotton catalogue, pricing tiers, SKUs, and authoritative warehouse stocks',
+      breadcrumbs: const ['KKV Cotton', 'Catalog', 'Products'],
+      adminName: authState.admin?.fullName ?? 'Administrator',
+      adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
+      isSuperAdmin: authState.isSuperAdmin,
+      onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
+      child: productsAsync.when(
+        loading: () => AppDataTable<ProductModel>(
+          columns: _buildColumns(),
+          rows: const [],
+          isLoading: true,
+          tableTitle: 'Catalogue Products',
+        ),
+        error: (err, _) => ErrorStateView(
+          error: err,
+          onRetry: () => ref.refresh(productsListProvider),
+        ),
+        data: (pagedData) => AppDataTable<ProductModel>(
+          tableTitle: 'Catalogue Products',
+          searchWidget: AppSearchField(
+            hint: 'Search by SKU or product name...',
+            initialValue: filter.search,
+            width: 280,
+            onSearch: (val) {
+              ref.read(productFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
+            },
+          ),
+          filterWidget: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Category filter dropdown
+              categoriesAsync.when(
+                data: (cats) => DropdownButton<int?>(
+                  value: filter.categoryId,
+                  hint: const Text('All Categories', style: TextStyle(fontSize: 12)),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('All Categories')),
+                    for (final c in cats) DropdownMenuItem(value: c.id, child: Text(c.name)),
+                  ],
+                  onChanged: (val) {
+                    ref.read(productFilterProvider.notifier).state = filter.copyWith(categoryId: val, page: 0);
+                  },
+                ),
+                loading: () => const SizedBox(),
+                error: (context, error) => const SizedBox(),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              // Status filter dropdown
+              DropdownButton<String?>(
+                value: filter.status,
+                hint: const Text('All Statuses', style: TextStyle(fontSize: 12)),
+                items: const [
+                  DropdownMenuItem(value: null, child: Text('All Statuses')),
+                  DropdownMenuItem(value: 'ACTIVE', child: Text('Active Only')),
+                  DropdownMenuItem(value: 'INACTIVE', child: Text('Inactive Only')),
+                  DropdownMenuItem(value: 'OUT_OF_STOCK', child: Text('Out of Stock')),
+                ],
+                onChanged: (val) {
+                  ref.read(productFilterProvider.notifier).state = filter.copyWith(status: val, page: 0);
+                },
+              ),
+            ],
+          ),
+          headerAction: AppButton(
+            text: 'Add Product',
+            icon: Icons.add,
+            onPressed: () => context.go('/products/new'),
+          ),
+          columns: _buildColumns(),
+          rows: [
+            for (final prod in pagedData.content)
+              _buildRow(context, ref, prod),
+          ],
+          currentPage: pagedData.page,
+          totalPages: pagedData.totalPages,
+          totalElements: pagedData.totalElements,
+          pageSize: pagedData.size,
+          onPageChanged: (newPage) {
+            ref.read(productFilterProvider.notifier).state = filter.copyWith(page: newPage);
+          },
+          emptyTitle: 'No Products Found',
+          emptyMessage: 'No products currently match your search or filter criteria in the database.',
+          emptyActionLabel: 'Add First Product',
+          onEmptyAction: () => context.go('/products/new'),
+        ),
+      ),
+    );
+  }
+
+  List<DataColumn> _buildColumns() {
+    return const [
+      DataColumn(label: Text('PRODUCT')),
+      DataColumn(label: Text('SKU')),
+      DataColumn(label: Text('CATEGORY')),
+      DataColumn(label: Text('PRICE')),
+      DataColumn(label: Text('STOCK LEVEL')),
+      DataColumn(label: Text('STATUS')),
+      DataColumn(label: Text('ACTIONS')),
+    ];
+  }
+
+  DataRow _buildRow(BuildContext context, WidgetRef ref, ProductModel product) {
+    return DataRow(
+      cells: [
+        // Image & Name
+        DataCell(
+          Row(
+            children: [
+              ClipRRect(
+                borderRadius: AppSpacing.roundedSm,
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  color: AppColors.warmCream,
+                  child: product.primaryImageUrl.isNotEmpty
+                      ? Image.network(
+                          product.primaryImageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => const Icon(
+                            Icons.broken_image_outlined,
+                            size: 20,
+                            color: AppColors.textTertiary,
+                          ),
+                        )
+                      : const Icon(Icons.inventory_2_outlined, color: AppColors.earthBrown, size: 22),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 220),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (product.material != null)
+                      Text(
+                        product.material!,
+                        style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // SKU
+        DataCell(
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppColors.warmCream,
+              borderRadius: AppSpacing.roundedSm,
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Text(product.sku, style: const TextStyle(fontSize: 11, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
+          ),
+        ),
+
+        // Category
+        DataCell(
+          Text(product.categoryName ?? '—', style: const TextStyle(fontSize: 12)),
+        ),
+
+        // Price & Discount Price
+        DataCell(
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                CurrencyFormatter.format(product.discountPrice ?? product.price),
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+              ),
+              if (product.discountPrice != null)
+                Text(
+                  CurrencyFormatter.format(product.price),
+                  style: const TextStyle(
+                    decoration: TextDecoration.lineThrough,
+                    color: AppColors.textTertiary,
+                    fontSize: 11,
+                  ),
+                ),
+            ],
+          ),
+        ),
+
+        // Stock Level Indicator
+        DataCell(
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: product.isOutOfStock
+                      ? AppColors.error
+                      : product.isLowStock
+                          ? AppColors.warning
+                          : AppColors.success,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${product.stockQuantity} units',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                  color: product.isOutOfStock
+                      ? AppColors.error
+                      : product.isLowStock
+                          ? AppColors.warning
+                          : AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Status Badge
+        DataCell(AppStatusBadge(status: product.status)),
+
+        // Actions
+        DataCell(
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.textSecondary),
+                tooltip: 'Edit Product',
+                onPressed: () => context.go('/products/${product.id}/edit'),
+              ),
+              IconButton(
+                icon: const Icon(Icons.tune_rounded, size: 18, color: AppColors.earthBrown),
+                tooltip: 'Adjust Stock',
+                onPressed: () async {
+                  final adjusted = await StockAdjustmentDialog.show(
+                    context,
+                    product: product,
+                    onAdjust: (change, reason) async {
+                      final repo = ref.read(productRepositoryProvider);
+                      await repo.adjustInventory(product.id, quantityChange: change, reason: reason);
+                    },
+                  );
+
+                  if (adjusted == true) {
+                    ref.invalidate(productsListProvider);
+                  }
+                },
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.error),
+                tooltip: 'Delete Product',
+                onPressed: () async {
+                  final confirmed = await AppConfirmationDialog.show(
+                    context,
+                    title: 'Delete Product',
+                    message: 'Are you sure you want to delete "${product.name}"? If existing customer orders reference this product, backend integrity rules will reject deletion.',
+                    confirmLabel: 'Delete',
+                    isDestructive: true,
+                  );
+
+                  if (confirmed == true && context.mounted) {
+                    final repo = ref.read(productRepositoryProvider);
+                    try {
+                      await repo.deleteProduct(product.id);
+                      ref.invalidate(productsListProvider);
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(backgroundColor: AppColors.error, content: Text(e.toString())),
+                        );
+                      }
+                    }
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

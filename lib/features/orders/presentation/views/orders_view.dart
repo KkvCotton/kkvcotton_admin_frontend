@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_dialog.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_status_badge.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
+import 'package:kkvcotton_admin_frontend/common/components/error_state_view.dart';
+import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
+import 'package:kkvcotton_admin_frontend/core/utils/date_formatter.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
+import 'package:kkvcotton_admin_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:kkvcotton_admin_frontend/features/orders/data/models/order_model.dart';
+import 'package:kkvcotton_admin_frontend/features/orders/presentation/providers/order_provider.dart';
+
+class OrdersView extends ConsumerWidget {
+  const OrdersView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authNotifierProvider);
+    final ordersAsync = ref.watch(ordersListProvider);
+    final filter = ref.watch(orderFilterProvider);
+
+    return AdminLayout(
+      title: 'Order Administration',
+      subtitle: 'Track incoming buyer orders, packing dispatches, fulfillment transitions, and customer cancellations',
+      breadcrumbs: const ['KKV Cotton', 'Sales', 'Orders'],
+      adminName: authState.admin?.fullName ?? 'Administrator',
+      adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
+      isSuperAdmin: authState.isSuperAdmin,
+      onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
+      child: ordersAsync.when(
+        loading: () => AppDataTable<OrderModel>(
+          columns: _buildColumns(),
+          rows: const [],
+          isLoading: true,
+          tableTitle: 'Customer Orders',
+        ),
+        error: (err, _) => ErrorStateView(
+          error: err,
+          onRetry: () => ref.refresh(ordersListProvider),
+        ),
+        data: (pagedData) => AppDataTable<OrderModel>(
+          tableTitle: 'Customer Orders',
+          searchWidget: AppSearchField(
+            hint: 'Search by order # (e.g. ORD-)...',
+            initialValue: filter.search,
+            width: 280,
+            onSearch: (val) {
+              ref.read(orderFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
+            },
+          ),
+          filterWidget: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Order status filter
+              DropdownButton<String?>(
+                value: filter.orderStatus,
+                hint: const Text('All Order Statuses', style: TextStyle(fontSize: 12)),
+                items: const [
+                  DropdownMenuItem(value: null, child: Text('All Order Statuses')),
+                  DropdownMenuItem(value: 'PENDING', child: Text('Pending')),
+                  DropdownMenuItem(value: 'CONFIRMED', child: Text('Confirmed')),
+                  DropdownMenuItem(value: 'PROCESSING', child: Text('Processing')),
+                  DropdownMenuItem(value: 'PACKED', child: Text('Packed')),
+                  DropdownMenuItem(value: 'SHIPPED', child: Text('Shipped')),
+                  DropdownMenuItem(value: 'OUT_FOR_DELIVERY', child: Text('Out for Delivery')),
+                  DropdownMenuItem(value: 'DELIVERED', child: Text('Delivered')),
+                  DropdownMenuItem(value: 'CANCELLED', child: Text('Cancelled')),
+                ],
+                onChanged: (val) {
+                  ref.read(orderFilterProvider.notifier).state = filter.copyWith(orderStatus: val, page: 0);
+                },
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              // Payment status filter
+              DropdownButton<String?>(
+                value: filter.paymentStatus,
+                hint: const Text('All Payments', style: TextStyle(fontSize: 12)),
+                items: const [
+                  DropdownMenuItem(value: null, child: Text('All Payments')),
+                  DropdownMenuItem(value: 'CAPTURED', child: Text('Paid / Captured')),
+                  DropdownMenuItem(value: 'PENDING', child: Text('Payment Pending')),
+                  DropdownMenuItem(value: 'FAILED', child: Text('Failed')),
+                  DropdownMenuItem(value: 'REFUNDED', child: Text('Refunded')),
+                ],
+                onChanged: (val) {
+                  ref.read(orderFilterProvider.notifier).state = filter.copyWith(paymentStatus: val, page: 0);
+                },
+              ),
+            ],
+          ),
+          columns: _buildColumns(),
+          rows: [
+            for (final order in pagedData.content)
+              _buildRow(context, ref, order),
+          ],
+          currentPage: pagedData.page,
+          totalPages: pagedData.totalPages,
+          totalElements: pagedData.totalElements,
+          pageSize: pagedData.size,
+          onPageChanged: (newPage) {
+            ref.read(orderFilterProvider.notifier).state = filter.copyWith(page: newPage);
+          },
+          emptyTitle: 'No Orders Found',
+          emptyMessage: 'No orders were found matching your current filter criteria.',
+        ),
+      ),
+    );
+  }
+
+  List<DataColumn> _buildColumns() {
+    return const [
+      DataColumn(label: Text('ORDER #')),
+      DataColumn(label: Text('CUSTOMER')),
+      DataColumn(label: Text('ORDER DATE')),
+      DataColumn(label: Text('TOTAL AMOUNT')),
+      DataColumn(label: Text('PAYMENT STATUS')),
+      DataColumn(label: Text('ORDER STATUS')),
+      DataColumn(label: Text('ACTIONS')),
+    ];
+  }
+
+  DataRow _buildRow(BuildContext context, WidgetRef ref, OrderModel order) {
+    return DataRow(
+      cells: [
+        // Order #
+        DataCell(
+          InkWell(
+            onTap: () => context.go('/orders/${order.id}'),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.warmCream,
+                borderRadius: AppSpacing.roundedSm,
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Text(
+                order.orderNumber,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.earthBrown),
+              ),
+            ),
+          ),
+        ),
+
+        // Customer
+        DataCell(
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                order.customerName ?? 'Customer #${order.customerId}',
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+              ),
+              if (order.customerPhone != null)
+                Text(
+                  order.customerPhone!,
+                  style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
+                ),
+            ],
+          ),
+        ),
+
+        // Order Date
+        DataCell(
+          Text(DateFormatter.formatDateTime(order.orderDate), style: const TextStyle(fontSize: 12)),
+        ),
+
+        // Total
+        DataCell(
+          Text(
+            CurrencyFormatter.format(order.totalAmount),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          ),
+        ),
+
+        // Payment Status
+        DataCell(AppStatusBadge(status: order.paymentStatus)),
+
+        // Order Status
+        DataCell(AppStatusBadge(status: order.orderStatus)),
+
+        // Actions
+        DataCell(
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.textSecondary),
+                tooltip: 'View Order Details',
+                onPressed: () => context.go('/orders/${order.id}'),
+              ),
+              if (order.orderStatus != 'CANCELLED' && order.orderStatus != 'DELIVERED')
+                IconButton(
+                  icon: const Icon(Icons.cancel_outlined, size: 18, color: AppColors.error),
+                  tooltip: 'Cancel Order',
+                  onPressed: () async {
+                    final reasonController = TextEditingController();
+                    final confirmed = await AppConfirmationDialog.show(
+                      context,
+                      title: 'Cancel Order ${order.orderNumber}',
+                      message: 'Please provide a mandatory cancellation reason. The order status will transition to CANCELLED.',
+                      confirmLabel: 'Confirm Cancellation',
+                      isDestructive: true,
+                      contentExtra: AppTextField(
+                        label: 'Cancellation Reason *',
+                        hint: 'e.g. Customer requested cancellation, fabric unavailable...',
+                        controller: reasonController,
+                        maxLines: 2,
+                      ),
+                    );
+
+                    if (confirmed == true && reasonController.text.trim().isNotEmpty && context.mounted) {
+                      final repo = ref.read(orderRepositoryProvider);
+                      try {
+                        await repo.cancelOrder(order.id, reason: reasonController.text.trim());
+                        ref.invalidate(ordersListProvider);
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(backgroundColor: AppColors.error, content: Text('Cancellation failed: $e')),
+                          );
+                        }
+                      }
+                    }
+                  },
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

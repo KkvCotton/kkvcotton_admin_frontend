@@ -1,30 +1,113 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:kkvcotton_admin_frontend/main.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_status_badge.dart';
+import 'package:kkvcotton_admin_frontend/core/network/api_response.dart';
+import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
+import 'package:kkvcotton_admin_frontend/core/utils/date_formatter.dart';
+import 'package:kkvcotton_admin_frontend/core/validators/form_validators.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('Formatting & Utility Unit Tests', () {
+    test('CurrencyFormatter formats INR correctly', () {
+      expect(CurrencyFormatter.format(1499.00), contains('1,499.00'));
+      expect(CurrencyFormatter.format(0), contains('0.00'));
+      expect(CurrencyFormatter.format(null), contains('0.00'));
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('DateFormatter handles null and dates consistently', () {
+      expect(DateFormatter.formatDate(null), '—');
+      expect(DateFormatter.formatDateTime(null), '—');
+      final date = DateTime(2026, 11, 18, 12, 30);
+      expect(DateFormatter.formatShortDate(date), contains('18/11/2026'));
+    });
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  group('Validation Unit Tests', () {
+    test('FormValidators.email validates emails correctly', () {
+      expect(FormValidators.email(null), isNotNull);
+      expect(FormValidators.email(''), isNotNull);
+      expect(FormValidators.email('invalid-email'), isNotNull);
+      expect(FormValidators.email('admin@kkvcotton.com'), isNull);
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('FormValidators.password checks min length', () {
+      expect(FormValidators.password('123', minLength: 6), isNotNull);
+      expect(FormValidators.password('secret123', minLength: 6), isNull);
+    });
+
+    test('FormValidators.positiveNumber checks price values', () {
+      expect(FormValidators.positiveNumber('-10', 'Price'), isNotNull);
+      expect(FormValidators.positiveNumber('abc', 'Price'), isNotNull);
+      expect(FormValidators.positiveNumber('999.50', 'Price'), isNull);
+    });
+  });
+
+  group('API Envelope Deserialization Tests', () {
+    test('ApiResponse parses successful responses', () {
+      final json = {
+        'success': true,
+        'message': 'Success',
+        'data': {'id': 1, 'name': 'Cotton Dhoti'},
+        'errorCode': null,
+        'errors': null,
+      };
+
+      final response = ApiResponse.fromJson(json, (raw) => (raw as Map)['name'] as String);
+      expect(response.success, isTrue);
+      expect(response.data, 'Cotton Dhoti');
+      expect(response.errorCode, isNull);
+    });
+
+    test('PagedResponse parses pagination metadata accurately', () {
+      final json = {
+        'content': ['Item 1', 'Item 2'],
+        'page': 0,
+        'size': 10,
+        'totalElements': 2,
+        'totalPages': 1,
+        'first': true,
+        'last': true,
+      };
+
+      final paged = PagedResponse<String>.fromJson(json, (item) => item.toString());
+      expect(paged.content.length, 2);
+      expect(paged.page, 0);
+      expect(paged.totalElements, 2);
+      expect(paged.hasNext, isFalse);
+    });
+  });
+
+  group('Reusable UI Widget Smoke Tests', () {
+    testWidgets('AppStatusBadge renders status text and styling correctly', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: AppStatusBadge(status: 'CAPTURED'),
+          ),
+        ),
+      );
+
+      expect(find.text('Captured'), findsOneWidget);
+    });
+
+    testWidgets('AppButton executes callback and shows label', (WidgetTester tester) async {
+      bool pressed = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AppButton(
+              text: 'Save Record',
+              onPressed: () => pressed = true,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Save Record'), findsOneWidget);
+      await tester.tap(find.text('Save Record'));
+      expect(pressed, isTrue);
+    });
   });
 }
