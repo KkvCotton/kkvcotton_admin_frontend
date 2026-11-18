@@ -148,6 +148,12 @@ class AppTypography {
         color: AppColors.textTertiary,
       );
 
+  static TextStyle get captionSmall => GoogleFonts.inter(
+        fontSize: 10,
+        fontWeight: FontWeight.w400,
+        color: AppColors.textTertiary,
+      );
+
   static TextStyle get captionBold => GoogleFonts.inter(
         fontSize: 11,
         fontWeight: FontWeight.w600,
@@ -159,6 +165,13 @@ class AppTypography {
         fontWeight: FontWeight.w600,
         color: AppColors.textSecondary,
         letterSpacing: 0.3,
+      );
+
+  static TextStyle get codeMedium => GoogleFonts.inter(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
+        letterSpacing: 0.2,
       );
 
   static TextStyle get avatarInitials => GoogleFonts.inter(

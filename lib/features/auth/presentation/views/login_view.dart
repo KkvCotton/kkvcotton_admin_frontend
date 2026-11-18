@@ -79,7 +79,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                             color: AppColors.earthBrown,
                             borderRadius: AppSpacing.roundedMd,
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Text(
                               'KKV',
                               style: AppTypography.displaySmall.copyWith(

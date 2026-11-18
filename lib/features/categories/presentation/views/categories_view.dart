@@ -10,6 +10,7 @@ import 'package:kkvcotton_admin_frontend/common/components/app_status_badge.dart
 import 'package:kkvcotton_admin_frontend/common/components/error_state_view.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 import 'package:kkvcotton_admin_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/features/categories/data/models/category_model.dart';
 import 'package:kkvcotton_admin_frontend/features/categories/presentation/providers/category_provider.dart';

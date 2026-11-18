@@ -121,7 +121,7 @@ class AdminSidebar extends StatelessWidget {
                     color: AppColors.earthBrown,
                     borderRadius: AppSpacing.roundedSm,
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       'KKV',
                       style: AppTypography.displaySmall.copyWith(

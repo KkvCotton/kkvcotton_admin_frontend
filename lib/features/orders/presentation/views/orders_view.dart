@@ -12,6 +12,7 @@ import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/date_formatter.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 import 'package:kkvcotton_admin_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/features/orders/data/models/order_model.dart';
 import 'package:kkvcotton_admin_frontend/features/orders/presentation/providers/order_provider.dart';
