@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
-import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
 import 'package:kkvcotton_admin_frontend/core/validators/form_validators.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
@@ -286,29 +285,6 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             ),
           ),
 
-          const SizedBox(height: AppSpacing.lg),
-
-          // Platform & Store Metadata Card
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Business Environment & Security Standards', style: AppTypography.headlineSmall),
-                  const SizedBox(height: AppSpacing.md),
-                  _buildMetaTile('Platform Name', AppConfig.appName),
-                  _buildMetaTile('Backend Architecture', 'Java 21, Spring Boot, Spring Security, PostgreSQL'),
-                  _buildMetaTile('API Gateway Endpoint', AppConfig.apiBaseUrl),
-                  _buildMetaTile('Currency Specification', 'Indian Rupee (INR - ₹)'),
-                  _buildMetaTile('Default Timezone', 'Asia/Kolkata (IST - UTC+05:30)'),
-                  _buildMetaTile('Payment Gateway Architecture', 'Razorpay Webhook & Standard Checkout (Server-Owned Verification)'),
-                  _buildMetaTile('Secret Key Storage', 'Exclusively maintained on backend environment variables'),
-                ],
-              ),
-            ),
-          ),
-
           // System Audit Trail (Super Admin Only)
           if (authState.isSuperAdmin) ...[
             const SizedBox(height: AppSpacing.lg),
@@ -401,25 +377,6 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMetaTile(String title, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(title, style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary)),
-          Flexible(
-            child: SelectableText(
-              value,
-              textAlign: TextAlign.right,
-              style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w600, fontFamily: 'monospace'),
-            ),
-          ),
         ],
       ),
     );
