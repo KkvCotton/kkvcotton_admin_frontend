@@ -108,27 +108,40 @@ class _AdminLayoutState extends State<AdminLayout> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Page Header Section with Title & Subtitle
+                              // Page Header Section (Top of the Card) with Title, Subtitle, and Primary Action
                               Padding(
                                 padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
+                                child: Wrap(
+                                  spacing: AppSpacing.md,
+                                  runSpacing: AppSpacing.md,
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    Text(
-                                      widget.title,
-                                      style: AppTypography.displaySmall.copyWith(
-                                        fontSize: AppSpacing.isMobile(context) ? 20 : 24,
-                                        fontWeight: FontWeight.w700,
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(maxWidth: 800),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            widget.title,
+                                            style: AppTypography.displaySmall.copyWith(
+                                              fontSize: AppSpacing.isMobile(context) ? 20 : 24,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          if (widget.subtitle != null) ...[
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              widget.subtitle!,
+                                              style: AppTypography.bodySmall,
+                                            ),
+                                          ],
+                                        ],
                                       ),
                                     ),
-                                    if (widget.subtitle != null) ...[
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        widget.subtitle!,
-                                        style: AppTypography.bodySmall,
-                                      ),
-                                    ],
+                                    if (widget.primaryAction != null)
+                                      widget.primaryAction!,
                                   ],
                                 ),
                               ),

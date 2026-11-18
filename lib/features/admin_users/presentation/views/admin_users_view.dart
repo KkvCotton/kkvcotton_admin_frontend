@@ -29,6 +29,24 @@ class AdminUsersView extends ConsumerWidget {
       title: 'Administrative Staff Management',
       subtitle: 'Provision system operators, assign privileged operational roles, and audit login access',
       breadcrumbs: const ['KKV Cotton', 'Security', 'Staff Users'],
+      primaryAction: AppButton(
+        text: 'Add Staff Member',
+        icon: Icons.person_add_outlined,
+        onPressed: () async {
+          final roles = rolesAsync.asData?.value ?? [];
+          final created = await AdminUserFormDialog.show(
+            context,
+            availableRoles: roles,
+            onSave: (data) async {
+              final repo = ref.read(adminUserRepositoryProvider);
+              await repo.createAdminUser(data);
+            },
+          );
+          if (created == true) {
+            ref.invalidate(adminUsersListProvider);
+          }
+        },
+      ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -52,24 +70,6 @@ class AdminUsersView extends ConsumerWidget {
             width: 280,
             onSearch: (val) {
               ref.read(adminUserFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
-            },
-          ),
-          headerAction: AppButton(
-            text: 'Add Staff Member',
-            icon: Icons.person_add_outlined,
-            onPressed: () async {
-              final roles = rolesAsync.asData?.value ?? [];
-              final created = await AdminUserFormDialog.show(
-                context,
-                availableRoles: roles,
-                onSave: (data) async {
-                  final repo = ref.read(adminUserRepositoryProvider);
-                  await repo.createAdminUser(data);
-                },
-              );
-              if (created == true) {
-                ref.invalidate(adminUsersListProvider);
-              }
             },
           ),
           columns: _buildColumns(),

@@ -29,6 +29,11 @@ class BannersView extends ConsumerWidget {
       title: 'Banner Management',
       subtitle: 'Manage promotional hero banners, sale announcements, and textile campaign creatives',
       breadcrumbs: const ['KKV Cotton', 'Marketing', 'Banners'],
+      primaryAction: AppButton(
+        text: 'Add New Banner',
+        icon: Icons.add,
+        onPressed: () => context.go('/banners/new'),
+      ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -39,11 +44,6 @@ class BannersView extends ConsumerWidget {
           rows: const [],
           isLoading: true,
           tableTitle: 'Promotional Banners',
-          headerAction: AppButton(
-            text: 'Add New Banner',
-            icon: Icons.add,
-            onPressed: () => context.go('/banners/new'),
-          ),
         ),
         error: (err, _) => ErrorStateView(
           error: err,
@@ -58,11 +58,6 @@ class BannersView extends ConsumerWidget {
             onSearch: (val) {
               ref.read(bannerFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
             },
-          ),
-          headerAction: AppButton(
-            text: 'Add New Banner',
-            icon: Icons.add,
-            onPressed: () => context.go('/banners/new'),
           ),
           columns: _buildColumns(),
           rows: [
