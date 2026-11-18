@@ -29,6 +29,11 @@ class BannersView extends ConsumerWidget {
       title: 'Banner Management',
       subtitle: 'Manage promotional hero banners, sale announcements, and textile campaign creatives',
       breadcrumbs: const ['KKV Cotton', 'Marketing', 'Banners'],
+      primaryAction: AppButton(
+        text: 'Add New Banner',
+        icon: Icons.add,
+        onPressed: () => context.go('/banners/new'),
+      ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -39,6 +44,11 @@ class BannersView extends ConsumerWidget {
           rows: const [],
           isLoading: true,
           tableTitle: 'Promotional Banners',
+          headerAction: AppButton(
+            text: 'Add New Banner',
+            icon: Icons.add,
+            onPressed: () => context.go('/banners/new'),
+          ),
         ),
         error: (err, _) => ErrorStateView(
           error: err,
@@ -55,7 +65,7 @@ class BannersView extends ConsumerWidget {
             },
           ),
           headerAction: AppButton(
-            text: 'Create Banner',
+            text: 'Add New Banner',
             icon: Icons.add,
             onPressed: () => context.go('/banners/new'),
           ),
@@ -73,7 +83,7 @@ class BannersView extends ConsumerWidget {
           },
           emptyTitle: 'No Banners Configured',
           emptyMessage: 'No promotional banners have been created yet. Launch your first marketing banner.',
-          emptyActionLabel: 'Create Banner',
+          emptyActionLabel: 'Add New Banner',
           onEmptyAction: () => context.go('/banners/new'),
         ),
       ),

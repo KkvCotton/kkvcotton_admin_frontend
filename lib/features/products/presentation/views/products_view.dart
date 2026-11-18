@@ -32,6 +32,11 @@ class ProductsView extends ConsumerWidget {
       title: 'Product & Inventory Management',
       subtitle: 'Manage pure cotton catalogue, pricing tiers, SKUs, and authoritative warehouse stocks',
       breadcrumbs: const ['KKV Cotton', 'Catalog', 'Products'],
+      primaryAction: AppButton(
+        text: 'Add Product',
+        icon: Icons.add,
+        onPressed: () => context.go('/products/new'),
+      ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -42,6 +47,11 @@ class ProductsView extends ConsumerWidget {
           rows: const [],
           isLoading: true,
           tableTitle: 'Catalogue Products',
+          headerAction: AppButton(
+            text: 'Add Product',
+            icon: Icons.add,
+            onPressed: () => context.go('/products/new'),
+          ),
         ),
         error: (err, _) => ErrorStateView(
           error: err,
@@ -112,7 +122,7 @@ class ProductsView extends ConsumerWidget {
           },
           emptyTitle: 'No Products Found',
           emptyMessage: 'No products currently match your search or filter criteria in the database.',
-          emptyActionLabel: 'Add First Product',
+          emptyActionLabel: 'Add Product',
           onEmptyAction: () => context.go('/products/new'),
         ),
       ),

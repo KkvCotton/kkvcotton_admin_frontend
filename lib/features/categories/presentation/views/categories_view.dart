@@ -28,6 +28,11 @@ class CategoriesView extends ConsumerWidget {
       title: 'Category Management',
       subtitle: 'Organize pure cotton sarees, dhotis, shirts, and home linen product taxonomies',
       breadcrumbs: const ['KKV Cotton', 'Catalog', 'Categories'],
+      primaryAction: AppButton(
+        text: 'Add Category',
+        icon: Icons.add,
+        onPressed: () => context.go('/categories/new'),
+      ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -38,6 +43,11 @@ class CategoriesView extends ConsumerWidget {
           rows: const [],
           isLoading: true,
           tableTitle: 'Textile Categories',
+          headerAction: AppButton(
+            text: 'Add Category',
+            icon: Icons.add,
+            onPressed: () => context.go('/categories/new'),
+          ),
         ),
         error: (err, _) => ErrorStateView(
           error: err,
@@ -72,7 +82,7 @@ class CategoriesView extends ConsumerWidget {
           },
           emptyTitle: 'No Categories Found',
           emptyMessage: 'No product categories are currently configured in the database.',
-          emptyActionLabel: 'Create Root Category',
+          emptyActionLabel: 'Add Category',
           onEmptyAction: () => context.go('/categories/new'),
         ),
       ),
