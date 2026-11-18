@@ -35,10 +35,10 @@ class AppMetricCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppSpacing.roundedLg,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -49,48 +49,56 @@ class AppMetricCard extends StatelessWidget {
                       style: AppTypography.titleSmall.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w500,
+                        fontSize: 13,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
                       color: effectiveIconBg,
                       borderRadius: AppSpacing.roundedMd,
                       border: Border.all(color: AppColors.borderSubtle, width: 1),
                     ),
-                    child: Icon(icon, size: 22, color: effectiveIconColor),
+                    child: Icon(icon, size: 20, color: effectiveIconColor),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: 6),
               if (isLoading)
                 Container(
                   width: 100,
-                  height: 28,
+                  height: 26,
                   decoration: BoxDecoration(
                     color: AppColors.warmCream,
                     borderRadius: AppSpacing.roundedSm,
                   ),
                 )
               else
-                Text(
-                  value,
-                  style: AppTypography.displaySmall.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: AppTypography.displaySmall.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 26,
+                    ),
+                    maxLines: 1,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               if (subtitle != null) ...[
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: 4),
                 Text(
                   subtitle!,
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary),
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textTertiary,
+                    fontSize: 11,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

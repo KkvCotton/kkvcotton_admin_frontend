@@ -78,23 +78,30 @@ class DashboardView extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: AppSpacing.md,
           runSpacing: AppSpacing.sm,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               children: [
-                const Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.earthBrown),
-                const SizedBox(width: AppSpacing.sm),
-                Text('Date Range:', style: AppTypography.labelMedium),
-                const SizedBox(width: AppSpacing.sm),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.earthBrown),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text('Date Range:', style: AppTypography.labelMedium),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                ),
                 for (final r in ranges)
                   Padding(
-                    padding: const EdgeInsets.only(right: 6),
+                    padding: const EdgeInsets.only(right: 4),
                     child: ChoiceChip(
                       label: Text(r['label']!),
                       selected: currentRange == r['key'],
@@ -145,7 +152,7 @@ class DashboardView extends ConsumerWidget {
       mainAxisSpacing: AppSpacing.md,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: isDesktop ? 2.1 : 2.4,
+      childAspectRatio: isDesktop ? 1.7 : (isTablet ? 1.85 : 2.5),
       children: [
         AppMetricCard(
           title: 'Total Revenue',
@@ -227,19 +234,83 @@ class DashboardView extends ConsumerWidget {
                       child: Text('No revenue events in selected timeframe', style: AppTypography.bodySmall),
                     );
                   }
+
+                  final maxAmount = points.fold<double>(0.0, (prev, p) => p.amount > prev ? p.amount : prev);
+                  final effectiveMaxY = maxAmount > 0 ? maxAmount * 1.25 : 1000.0;
+                  final int labelStep = points.length > 7 ? (points.length / 5).ceil() : 1;
+
                   return LineChart(
                     LineChartData(
+                      minY: 0,
+                      maxY: effectiveMaxY,
                       gridData: const FlGridData(show: false),
+                      lineTouchData: LineTouchData(
+                        touchTooltipData: LineTouchTooltipData(
+                          getTooltipColor: (_) => AppColors.deepCharcoal,
+                          tooltipRoundedRadius: 8,
+                          getTooltipItems: (touchedSpots) {
+                            return touchedSpots.map((spot) {
+                              final index = spot.x.toInt();
+                              final rawLabel = (index >= 0 && index < points.length)
+                                  ? points[index].label
+                                  : '';
+                              return LineTooltipItem(
+                                '$rawLabel\n',
+                                const TextStyle(
+                                  color: AppColors.naturalBeige,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                children: [
+                                  TextSpan(
+                                    text: CurrencyFormatter.format(spot.y),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }).toList();
+                          },
+                        ),
+                      ),
                       titlesData: FlTitlesData(
                         bottomTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
+                            reservedSize: 28,
+                            interval: 1,
                             getTitlesWidget: (val, meta) {
                               final index = val.toInt();
-                              if (index >= 0 && index < points.length) {
-                                return Text(points[index].label, style: const TextStyle(fontSize: 10));
+                              if (val != index.toDouble()) return const SizedBox();
+                              if (index < 0 || index >= points.length) return const SizedBox();
+                              if (index % labelStep != 0 && index != points.length - 1) return const SizedBox();
+
+                              final raw = points[index].label;
+                              String display = raw;
+                              final parsed = DateTime.tryParse(raw);
+                              if (parsed != null) {
+                                display = '${parsed.day}/${parsed.month}';
+                              } else if (raw.contains('-') && raw.length >= 8) {
+                                final parts = raw.split('-');
+                                if (parts.length >= 3) {
+                                  display = '${int.tryParse(parts[2]) ?? parts[2]}/${int.tryParse(parts[1]) ?? parts[1]}';
+                                }
                               }
-                              return const SizedBox();
+
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  display,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.textSecondary,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              );
                             },
                           ),
                         ),
