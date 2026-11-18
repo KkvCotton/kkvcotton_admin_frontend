@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_status_badge.dart';
 import 'package:kkvcotton_admin_frontend/common/components/error_state_view.dart';
@@ -54,9 +55,9 @@ class PaymentsView extends ConsumerWidget {
               ref.read(paymentFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
             },
           ),
-          filterWidget: DropdownButton<String?>(
+          filterWidget: AppDropdown<String?>(
             value: filter.status,
-            hint: Text('All Payment Statuses', style: AppTypography.bodySmall),
+            hint: 'All Payment Statuses',
             items: const [
               DropdownMenuItem(value: null, child: Text('All Payment Statuses')),
               DropdownMenuItem(value: 'CAPTURED', child: Text('Captured (Paid)')),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_status_badge.dart';
 import 'package:kkvcotton_admin_frontend/common/components/error_state_view.dart';
@@ -54,9 +55,9 @@ class DeliveriesView extends ConsumerWidget {
               ref.read(deliveryFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
             },
           ),
-          filterWidget: DropdownButton<String?>(
+          filterWidget: AppDropdown<String?>(
             value: filter.status,
-            hint: Text('All Delivery Statuses', style: AppTypography.bodySmall),
+            hint: 'All Delivery Statuses',
             items: const [
               DropdownMenuItem(value: null, child: Text('All Delivery Statuses')),
               DropdownMenuItem(value: 'ASSIGNED', child: Text('Assigned')),

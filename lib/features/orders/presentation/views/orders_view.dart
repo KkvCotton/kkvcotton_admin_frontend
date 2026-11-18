@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dialog.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_status_badge.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
@@ -59,9 +60,9 @@ class OrdersView extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Order status filter
-              DropdownButton<String?>(
+              AppDropdown<String?>(
                 value: filter.orderStatus,
-                hint: Text('All Order Statuses', style: AppTypography.bodySmall),
+                hint: 'All Order Statuses',
                 items: const [
                   DropdownMenuItem(value: null, child: Text('All Order Statuses')),
                   DropdownMenuItem(value: 'PENDING', child: Text('Pending')),
@@ -79,9 +80,9 @@ class OrdersView extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               // Payment status filter
-              DropdownButton<String?>(
+              AppDropdown<String?>(
                 value: filter.paymentStatus,
-                hint: Text('All Payments', style: AppTypography.bodySmall),
+                hint: 'All Payments',
                 items: const [
                   DropdownMenuItem(value: null, child: Text('All Payments')),
                   DropdownMenuItem(value: 'CAPTURED', child: Text('Paid / Captured')),

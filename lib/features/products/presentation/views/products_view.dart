@@ -5,6 +5,7 @@ import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dialog.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_status_badge.dart';
 import 'package:kkvcotton_admin_frontend/common/components/error_state_view.dart';
@@ -72,9 +73,9 @@ class ProductsView extends ConsumerWidget {
             children: [
               // Category filter dropdown
               categoriesAsync.when(
-                data: (cats) => DropdownButton<int?>(
+                data: (cats) => AppDropdown<int?>(
                   value: filter.categoryId,
-                  hint: Text('All Categories', style: AppTypography.bodySmall),
+                  hint: 'All Categories',
                   items: [
                     const DropdownMenuItem(value: null, child: Text('All Categories')),
                     for (final c in cats) DropdownMenuItem(value: c.id, child: Text(c.name)),
@@ -88,9 +89,9 @@ class ProductsView extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               // Status filter dropdown
-              DropdownButton<String?>(
+              AppDropdown<String?>(
                 value: filter.status,
-                hint: Text('All Statuses', style: AppTypography.bodySmall),
+                hint: 'All Statuses',
                 items: const [
                   DropdownMenuItem(value: null, child: Text('All Statuses')),
                   DropdownMenuItem(value: 'ACTIVE', child: Text('Active Only')),
