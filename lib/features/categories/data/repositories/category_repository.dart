@@ -12,7 +12,9 @@ abstract class CategoryRepository {
   });
 
   Future<List<CategoryModel>> getAllCategoriesList();
+  Future<List<CategoryModel>> getCategoryTree();
   Future<CategoryModel> getCategoryById(int id);
+  Future<CategoryModel> getCategoryBySlug(String slug);
   Future<CategoryModel> createCategory(Map<String, dynamic> data);
   Future<CategoryModel> updateCategory(int id, Map<String, dynamic> data);
   Future<void> deleteCategory(int id);
@@ -67,9 +69,32 @@ class CategoryRepositoryImpl implements CategoryRepository {
   }
 
   @override
+  Future<List<CategoryModel>> getCategoryTree() async {
+    final response = await _apiClient.get<List<CategoryModel>>(
+      ApiEndpoints.categoryTree,
+      fromJson: (data) {
+        if (data is List) {
+          return data.map((e) => CategoryModel.fromJson(e as Map<String, dynamic>)).toList();
+        }
+        return [];
+      },
+    );
+    return response.data ?? [];
+  }
+
+  @override
   Future<CategoryModel> getCategoryById(int id) async {
     final response = await _apiClient.get<CategoryModel>(
       ApiEndpoints.category(id),
+      fromJson: (data) => CategoryModel.fromJson(data as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<CategoryModel> getCategoryBySlug(String slug) async {
+    final response = await _apiClient.get<CategoryModel>(
+      ApiEndpoints.categoryBySlug(slug),
       fromJson: (data) => CategoryModel.fromJson(data as Map<String, dynamic>),
     );
     return response.data!;

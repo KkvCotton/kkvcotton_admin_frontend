@@ -16,63 +16,81 @@ class ApiEndpoints {
   static String adminUserStatus(int id) => '/admin/users/$id/status';
   static const String adminRoles = '/admin/users/roles';
 
-  // Dashboard & Metrics
-  static const String dashboardMetrics = '/dashboard/metrics';
-  static const String dashboardSalesOverview = '/dashboard/sales-overview';
-  static const String dashboardRecentOrders = '/dashboard/recent-orders';
+  // Audit Logs (Super Admin Compliance)
+  static const String auditLogs = '/audit';
+
+  // Dashboard & Analytics
+  static const String dashboardOverview = '/dashboard/overview';
+  static const String dashboardSalesAnalytics = '/dashboard/analytics/sales';
 
   // Banner Management
   static const String banners = '/banners';
+  static const String activeBanners = '/banners/active';
   static String banner(int id) => '/banners/$id';
   static String bannerStatus(int id) => '/banners/$id/status';
   static const String bannerReorder = '/banners/reorder';
 
   // Category Management
   static const String categories = '/categories';
+  static const String categoryTree = '/categories/tree';
   static String category(int id) => '/categories/$id';
+  static String categoryBySlug(String slug) => '/categories/slug/$slug';
   static String categoryStatus(int id) => '/categories/$id/status';
 
-  // Product Management
+  // Product Catalog
   static const String products = '/products';
   static String product(int id) => '/products/$id';
+  static String productBySlug(String slug) => '/products/slug/$slug';
+  static String productBySku(String sku) => '/products/sku/$sku';
   static String productStatus(int id) => '/products/$id/status';
-  static String productInventory(int id) => '/products/$id/inventory';
+  static const String productBulkStatus = '/products/bulk-status';
+
+  // Inventory Management
+  static const String inventoryAdjust = '/inventory/adjust';
+  static const String inventoryHistory = '/inventory/history';
+  static const String inventoryLowStock = '/inventory/low-stock';
 
   // Customer Management
   static const String customers = '/customers';
   static String customer(int id) => '/customers/$id';
   static String customerStatus(int id) => '/customers/$id/status';
-  static String customerOrders(int id) => '/customers/$id/orders';
+  static String customerAddresses(int id) => '/customers/$id/addresses';
+  static String customerAddress(int addressId) => '/customers/addresses/$addressId';
 
   // Order Management
   static const String orders = '/orders';
   static String order(int id) => '/orders/$id';
+  static String orderByNumber(String number) => '/orders/number/$number';
+  static String ordersByCustomer(int customerId) => '/orders/customer/$customerId';
   static String orderStatus(int id) => '/orders/$id/status';
   static String cancelOrder(int id) => '/orders/$id/cancel';
-  static String orderInvoice(int id) => '/orders/$id/invoice';
-  static String orderTimeline(int id) => '/orders/$id/timeline';
 
   // Payment Management (Razorpay)
   static const String payments = '/payments';
+  static const String createPaymentOrder = '/payments/create-order';
+  static const String verifyPayment = '/payments/verify';
   static String payment(int id) => '/payments/$id';
-  static String paymentTransactions(int id) => '/payments/$id/transactions';
-  static const String paymentReconciliation = '/payments/reconciliation';
+  static String paymentsForOrder(int orderId) => '/payments/order/$orderId';
 
   // Refund Management
   static const String refunds = '/refunds';
-  static String refundEligibility(int orderId) => '/refunds/eligibility/$orderId';
+  static String refund(int id) => '/refunds/$id';
+  static String refundsForOrder(int orderId) => '/refunds/order/$orderId';
 
-  // Delivery Management
-  static const String deliveries = '/deliveries';
-  static String delivery(int id) => '/deliveries/$id';
-  static String assignDelivery(int id) => '/deliveries/$id/assign';
-  static String deliveryStatus(int id) => '/deliveries/$id/status';
-  static const String deliveryPersonnel = '/deliveries/personnel';
+  // Delivery & Tracking
+  static const String delivery = '/delivery';
+  static const String assignDelivery = '/delivery/assign';
+  static String deliveryById(int id) => '/delivery/$id';
+  static String deliveryByOrder(int orderId) => '/delivery/order/$orderId';
+  static String deliveryByTracking(String tracking) => '/delivery/tracking/$tracking';
+  static String deliveryStatus(int id) => '/delivery/$id/status';
 
-  // Settings & Meta
-  static const String settingsBusiness = '/settings/business';
-  static const String settingsGateway = '/settings/gateway-status';
+  // Delivery Personnel
+  static const String deliveryPersonnel = '/delivery/personnel';
+  static const String deliveryPersonnelActive = '/delivery/personnel/active';
+  static String deliveryPerson(int id) => '/delivery/personnel/$id';
+  static String deliveryPersonStatus(int id) => '/delivery/personnel/$id/status';
 
-  // File Upload
-  static const String fileUpload = '/uploads/file';
+  // Storage / Uploads
+  static const String fileUpload = '/storage/upload';
 }

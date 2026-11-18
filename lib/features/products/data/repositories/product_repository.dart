@@ -15,15 +15,19 @@ abstract class ProductRepository {
   });
 
   Future<ProductModel> getProductById(int id);
+  Future<ProductModel> getProductBySlug(String slug);
+  Future<ProductModel> getProductBySku(String sku);
   Future<ProductModel> createProduct(Map<String, dynamic> data);
   Future<ProductModel> updateProduct(int id, Map<String, dynamic> data);
   Future<void> deleteProduct(int id);
   Future<ProductModel> toggleProductStatus(int id, String status);
+  Future<void> updateBulkStatus(List<int> productIds, String status);
   Future<void> adjustInventory(int id, {
     required int quantityChange,
     required String reason,
     int? variantId,
   });
+  Future<PagedResponse<ProductModel>> getLowStockProducts({int page = 0, int size = 10});
   Future<String> uploadProductImage(Uint8List bytes, String fileName);
 }
 
@@ -48,7 +52,7 @@ class ProductRepositoryImpl implements ProductRepository {
     if (search != null && search.isNotEmpty) params['search'] = search;
     if (categoryId != null) params['categoryId'] = categoryId;
     if (status != null && status.isNotEmpty) params['status'] = status;
-    if (lowStock != null) params['lowStock'] = lowStock;
+    if (lowStock != null) params['inStockOnly'] = !lowStock;
 
     final response = await _apiClient.getPaged<ProductModel>(
       ApiEndpoints.products,
@@ -62,6 +66,24 @@ class ProductRepositoryImpl implements ProductRepository {
   Future<ProductModel> getProductById(int id) async {
     final response = await _apiClient.get<ProductModel>(
       ApiEndpoints.product(id),
+      fromJson: (data) => ProductModel.fromJson(data as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<ProductModel> getProductBySlug(String slug) async {
+    final response = await _apiClient.get<ProductModel>(
+      ApiEndpoints.productBySlug(slug),
+      fromJson: (data) => ProductModel.fromJson(data as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<ProductModel> getProductBySku(String sku) async {
+    final response = await _apiClient.get<ProductModel>(
+      ApiEndpoints.productBySku(sku),
       fromJson: (data) => ProductModel.fromJson(data as Map<String, dynamic>),
     );
     return response.data!;
@@ -94,12 +116,23 @@ class ProductRepositoryImpl implements ProductRepository {
 
   @override
   Future<ProductModel> toggleProductStatus(int id, String status) async {
-    final response = await _apiClient.patch<ProductModel>(
-      ApiEndpoints.productStatus(id),
-      queryParameters: {'status': status},
+    final response = await _apiClient.put<ProductModel>(
+      ApiEndpoints.product(id),
+      data: {'status': status},
       fromJson: (res) => ProductModel.fromJson(res as Map<String, dynamic>),
     );
     return response.data!;
+  }
+
+  @override
+  Future<void> updateBulkStatus(List<int> productIds, String status) async {
+    await _apiClient.patch<void>(
+      ApiEndpoints.productBulkStatus,
+      data: {
+        'productIds': productIds,
+        'status': status,
+      },
+    );
   }
 
   @override
@@ -109,13 +142,25 @@ class ProductRepositoryImpl implements ProductRepository {
     int? variantId,
   }) async {
     await _apiClient.post<void>(
-      ApiEndpoints.productInventory(id),
+      ApiEndpoints.inventoryAdjust,
       data: {
-        'quantityChange': quantityChange,
+        'productId': id,
+        'variantId': ?variantId,
+        'quantityChanged': quantityChange,
+        'transactionType': quantityChange >= 0 ? 'RESTOCK' : 'MANUAL_ADJUSTMENT',
         'reason': reason,
-        'variantId': variantId,
       },
     );
+  }
+
+  @override
+  Future<PagedResponse<ProductModel>> getLowStockProducts({int page = 0, int size = 10}) async {
+    final response = await _apiClient.getPaged<ProductModel>(
+      ApiEndpoints.inventoryLowStock,
+      queryParameters: {'page': page, 'size': size},
+      fromJsonItem: (item) => ProductModel.fromJson(item as Map<String, dynamic>),
+    );
+    return response.data ?? PagedResponse.empty();
   }
 
   @override

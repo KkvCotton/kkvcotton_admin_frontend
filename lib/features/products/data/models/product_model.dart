@@ -28,6 +28,7 @@ class ProductImageModel {
       'imageUrl': imageUrl,
       'altText': altText,
       'isPrimary': primary,
+      'primaryImage': primary,
       'displayOrder': displayOrder,
     };
   }
@@ -76,6 +77,7 @@ class ProductVariantModel {
       'additionalPrice': additionalPrice,
       'stockQuantity': stockQuantity,
       'isActive': active,
+      'active': active,
     };
   }
 }

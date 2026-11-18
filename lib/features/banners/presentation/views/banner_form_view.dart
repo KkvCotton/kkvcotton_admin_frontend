@@ -137,6 +137,7 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
         'startDate': _startDate?.toIso8601String(),
         'endDate': _endDate?.toIso8601String(),
         'isActive': _isActive,
+        'active': _isActive,
       };
 
       if (widget.bannerId != null) {

@@ -3,8 +3,8 @@ import 'package:kkvcotton_admin_frontend/core/network/api_client.dart';
 import 'package:kkvcotton_admin_frontend/features/dashboard/data/models/dashboard_metrics_model.dart';
 
 abstract class DashboardRepository {
-  Future<DashboardMetricsModel> getMetrics({String range = '7days'});
-  Future<List<SalesDataPoint>> getSalesOverview({String range = '7days'});
+  Future<DashboardMetricsModel> getMetrics({String range = 'LAST_7_DAYS'});
+  Future<List<SalesDataPoint>> getSalesOverview({String range = 'LAST_7_DAYS'});
 }
 
 class DashboardRepositoryImpl implements DashboardRepository {
@@ -12,24 +12,54 @@ class DashboardRepositoryImpl implements DashboardRepository {
 
   DashboardRepositoryImpl(this._apiClient);
 
+  String _normalizeFilter(String range) {
+    final lower = range.toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
+    switch (lower) {
+      case 'today':
+        return 'TODAY';
+      case '7days':
+      case 'last_7_days':
+        return 'LAST_7_DAYS';
+      case '30days':
+      case 'last_30_days':
+        return 'LAST_30_DAYS';
+      case 'this_month':
+      case 'month':
+        return 'THIS_MONTH';
+      case 'custom':
+        return 'CUSTOM';
+      default:
+        return range.toUpperCase();
+    }
+  }
+
   @override
-  Future<DashboardMetricsModel> getMetrics({String range = '7days'}) async {
+  Future<DashboardMetricsModel> getMetrics({String range = 'LAST_7_DAYS'}) async {
+    final filter = _normalizeFilter(range);
     final response = await _apiClient.get<DashboardMetricsModel>(
-      ApiEndpoints.dashboardMetrics,
-      queryParameters: {'range': range},
+      ApiEndpoints.dashboardOverview,
+      queryParameters: {'filter': filter},
       fromJson: (data) => DashboardMetricsModel.fromJson(data as Map<String, dynamic>),
     );
     return response.data!;
   }
 
   @override
-  Future<List<SalesDataPoint>> getSalesOverview({String range = '7days'}) async {
+  Future<List<SalesDataPoint>> getSalesOverview({String range = 'LAST_7_DAYS'}) async {
+    final filter = _normalizeFilter(range);
     final response = await _apiClient.get<List<SalesDataPoint>>(
-      ApiEndpoints.dashboardSalesOverview,
-      queryParameters: {'range': range},
-      fromJson: (data) => (data as List<dynamic>)
-          .map((e) => SalesDataPoint.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      ApiEndpoints.dashboardSalesAnalytics,
+      queryParameters: {'filter': filter},
+      fromJson: (data) {
+        if (data is Map && data.containsKey('trend')) {
+          return (data['trend'] as List<dynamic>)
+              .map((e) => SalesDataPoint.fromJson(e as Map<String, dynamic>))
+              .toList();
+        } else if (data is List) {
+          return data.map((e) => SalesDataPoint.fromJson(e as Map<String, dynamic>)).toList();
+        }
+        return [];
+      },
     );
     return response.data ?? [];
   }

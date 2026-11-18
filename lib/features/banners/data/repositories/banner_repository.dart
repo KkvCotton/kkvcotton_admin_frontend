@@ -11,9 +11,11 @@ abstract class BannerRepository {
     int size = 10,
   });
 
+  Future<List<BannerModel>> getActiveBanners({String? position});
   Future<BannerModel> getBannerById(int id);
   Future<BannerModel> createBanner(Map<String, dynamic> data);
   Future<BannerModel> updateBanner(int id, Map<String, dynamic> data);
+  Future<void> reorderBanners(List<int> bannerIds);
   Future<void> deleteBanner(int id);
   Future<BannerModel> toggleBannerStatus(int id, bool active);
   Future<String> uploadBannerImage(Uint8List bytes, String fileName);
@@ -47,6 +49,21 @@ class BannerRepositoryImpl implements BannerRepository {
   }
 
   @override
+  Future<List<BannerModel>> getActiveBanners({String? position}) async {
+    final params = <String, dynamic>{};
+    if (position != null && position.isNotEmpty) params['position'] = position;
+
+    final response = await _apiClient.get<List<BannerModel>>(
+      ApiEndpoints.activeBanners,
+      queryParameters: params,
+      fromJson: (data) => (data as List<dynamic>)
+          .map((e) => BannerModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+    return response.data ?? [];
+  }
+
+  @override
   Future<BannerModel> getBannerById(int id) async {
     final response = await _apiClient.get<BannerModel>(
       ApiEndpoints.banner(id),
@@ -73,6 +90,14 @@ class BannerRepositoryImpl implements BannerRepository {
       fromJson: (res) => BannerModel.fromJson(res as Map<String, dynamic>),
     );
     return response.data!;
+  }
+
+  @override
+  Future<void> reorderBanners(List<int> bannerIds) async {
+    await _apiClient.patch<void>(
+      ApiEndpoints.bannerReorder,
+      data: {'bannerIds': bannerIds},
+    );
   }
 
   @override

@@ -171,7 +171,7 @@ class DeliveriesView extends ConsumerWidget {
                     personnelList: personnel,
                     onAssign: (personId, date) async {
                       final repo = ref.read(deliveryRepositoryProvider);
-                      await repo.assignDelivery(delivery.id, deliveryPersonId: personId, expectedDate: date);
+                      await repo.assignDelivery(delivery.id, orderId: delivery.orderId, deliveryPersonId: personId, expectedDate: date);
                     },
                   );
 

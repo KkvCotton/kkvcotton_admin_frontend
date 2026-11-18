@@ -13,14 +13,18 @@ abstract class DeliveryRepository {
   });
 
   Future<DeliveryModel> getDeliveryById(int id);
+  Future<DeliveryModel> getDeliveryByOrderId(int orderId);
+  Future<DeliveryModel> getDeliveryByTracking(String trackingNumber);
   Future<DeliveryModel> assignDelivery(int id, {
     required int deliveryPersonId,
     DateTime? expectedDate,
+    int? orderId,
   });
   Future<DeliveryModel> updateDeliveryStatus(int id, {
     required String newStatus,
     String? locationNotes,
     String? failureReason,
+    String? proofOfDeliveryUrl,
   });
   Future<List<DeliveryPersonModel>> getAllDeliveryPersonnel();
 }
@@ -44,10 +48,10 @@ class DeliveryRepositoryImpl implements DeliveryRepository {
     };
     if (search != null && search.isNotEmpty) params['search'] = search;
     if (status != null && status.isNotEmpty) params['status'] = status;
-    if (personnelId != null) params['personnelId'] = personnelId;
+    if (personnelId != null) params['deliveryPersonId'] = personnelId;
 
     final response = await _apiClient.getPaged<DeliveryModel>(
-      ApiEndpoints.deliveries,
+      ApiEndpoints.delivery,
       queryParameters: params,
       fromJsonItem: (item) => DeliveryModel.fromJson(item as Map<String, dynamic>),
     );
@@ -57,7 +61,25 @@ class DeliveryRepositoryImpl implements DeliveryRepository {
   @override
   Future<DeliveryModel> getDeliveryById(int id) async {
     final response = await _apiClient.get<DeliveryModel>(
-      ApiEndpoints.delivery(id),
+      ApiEndpoints.deliveryById(id),
+      fromJson: (data) => DeliveryModel.fromJson(data as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<DeliveryModel> getDeliveryByOrderId(int orderId) async {
+    final response = await _apiClient.get<DeliveryModel>(
+      ApiEndpoints.deliveryByOrder(orderId),
+      fromJson: (data) => DeliveryModel.fromJson(data as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<DeliveryModel> getDeliveryByTracking(String trackingNumber) async {
+    final response = await _apiClient.get<DeliveryModel>(
+      ApiEndpoints.deliveryByTracking(trackingNumber),
       fromJson: (data) => DeliveryModel.fromJson(data as Map<String, dynamic>),
     );
     return response.data!;
@@ -67,12 +89,14 @@ class DeliveryRepositoryImpl implements DeliveryRepository {
   Future<DeliveryModel> assignDelivery(int id, {
     required int deliveryPersonId,
     DateTime? expectedDate,
+    int? orderId,
   }) async {
     final response = await _apiClient.post<DeliveryModel>(
-      ApiEndpoints.assignDelivery(id),
+      ApiEndpoints.assignDelivery,
       data: {
+        'orderId': orderId ?? id,
         'deliveryPersonId': deliveryPersonId,
-        'expectedDate': expectedDate?.toIso8601String(),
+        'expectedDeliveryDate': expectedDate?.toIso8601String(),
       },
       fromJson: (data) => DeliveryModel.fromJson(data as Map<String, dynamic>),
     );
@@ -84,6 +108,7 @@ class DeliveryRepositoryImpl implements DeliveryRepository {
     required String newStatus,
     String? locationNotes,
     String? failureReason,
+    String? proofOfDeliveryUrl,
   }) async {
     final response = await _apiClient.patch<DeliveryModel>(
       ApiEndpoints.deliveryStatus(id),
@@ -91,6 +116,7 @@ class DeliveryRepositoryImpl implements DeliveryRepository {
         'status': newStatus,
         'locationNotes': locationNotes,
         'failureReason': failureReason,
+        'proofOfDeliveryUrl': proofOfDeliveryUrl,
       },
       fromJson: (data) => DeliveryModel.fromJson(data as Map<String, dynamic>),
     );
@@ -100,7 +126,7 @@ class DeliveryRepositoryImpl implements DeliveryRepository {
   @override
   Future<List<DeliveryPersonModel>> getAllDeliveryPersonnel() async {
     final response = await _apiClient.get<List<DeliveryPersonModel>>(
-      ApiEndpoints.deliveryPersonnel,
+      ApiEndpoints.deliveryPersonnelActive,
       fromJson: (data) => (data as List<dynamic>)
           .map((e) => DeliveryPersonModel.fromJson(e as Map<String, dynamic>))
           .toList(),

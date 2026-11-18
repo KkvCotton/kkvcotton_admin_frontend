@@ -9,6 +9,8 @@ import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 import 'package:kkvcotton_admin_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:kkvcotton_admin_frontend/core/utils/date_formatter.dart';
+import 'package:kkvcotton_admin_frontend/features/audit/presentation/providers/audit_provider.dart';
 
 class SettingsView extends ConsumerStatefulWidget {
   const SettingsView({super.key});
@@ -306,6 +308,99 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               ),
             ),
           ),
+
+          // System Audit Trail (Super Admin Only)
+          if (authState.isSuperAdmin) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('System Audit Trail & Compliance', style: AppTypography.headlineSmall),
+                        IconButton(
+                          icon: const Icon(Icons.refresh, size: 20),
+                          tooltip: 'Refresh Audit Logs',
+                          onPressed: () => ref.invalidate(auditLogsProvider),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Live records of administrative mutations and operational events from GET /api/v1/audit',
+                      style: AppTypography.bodySmall,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final auditState = ref.watch(auditLogsProvider);
+                        return auditState.when(
+                          loading: () => const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(24.0),
+                              child: CircularProgressIndicator(),
+                            ),
+                          ),
+                          error: (err, _) => Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Text(
+                              'Unable to load audit trail: $err',
+                              style: const TextStyle(color: AppColors.error),
+                            ),
+                          ),
+                          data: (paged) {
+                            if (paged.content.isEmpty) {
+                              return const Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: Text('No audit events recorded in the database yet.'),
+                              );
+                            }
+                            return ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: paged.content.take(8).length,
+                              separatorBuilder: (context, index) => const Divider(height: 12),
+                              itemBuilder: (context, index) {
+                                final log = paged.content[index];
+                                return ListTile(
+                                  dense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.warmCream,
+                                      borderRadius: AppSpacing.roundedSm,
+                                    ),
+                                    child: const Icon(Icons.security, size: 18, color: AppColors.earthBrown),
+                                  ),
+                                  title: Text(
+                                    '${log.action} • [${log.module}]',
+                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                  ),
+                                  subtitle: Text(
+                                    'Admin ID: ${log.adminUserId ?? "SYS"} | IP: ${log.ipAddress ?? "local"} | Target: ${log.entityType ?? ""}:${log.entityId ?? ""}',
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                  trailing: Text(
+                                    DateFormatter.formatDateTime(log.createdAt),
+                                    style: const TextStyle(fontSize: 11, color: AppColors.textTertiary),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -177,7 +177,7 @@ class ApiClient {
 
       return ApiResponse.fromJson(
         response.data as Map<String, dynamic>,
-        (rawData) => (rawData is Map ? rawData['url'] : rawData.toString()) as String,
+        (rawData) => (rawData is Map ? (rawData['fileUrl'] ?? rawData['url'] ?? '') : rawData.toString()) as String,
       );
     } on DioException catch (e) {
       if (e.error is AppException) throw e.error as AppException;

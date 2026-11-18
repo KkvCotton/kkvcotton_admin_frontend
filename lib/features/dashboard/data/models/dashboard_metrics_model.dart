@@ -32,6 +32,14 @@ class DashboardMetricsModel {
   });
 
   factory DashboardMetricsModel.fromJson(Map<String, dynamic> json) {
+    // Deliveries: pending = assignedDeliveries + outForDeliveryDeliveries
+    final assigned = (json['assignedDeliveries'] as num?)?.toInt() ?? 0;
+    final outForDel = (json['outForDeliveryDeliveries'] as num?)?.toInt() ?? 0;
+    final fallbackPendingDel = assigned + outForDel;
+
+    // Revenue: netRevenue or grossRevenue or totalRevenue
+    final revenue = (json['netRevenue'] ?? json['grossRevenue'] ?? json['totalRevenue'] as num?)?.toDouble() ?? 0.0;
+
     return DashboardMetricsModel(
       totalCustomers: (json['totalCustomers'] as num?)?.toInt() ?? 0,
       activeCustomers: (json['activeCustomers'] as num?)?.toInt() ?? 0,
@@ -42,10 +50,10 @@ class DashboardMetricsModel {
       confirmedOrders: (json['confirmedOrders'] as num?)?.toInt() ?? 0,
       deliveredOrders: (json['deliveredOrders'] as num?)?.toInt() ?? 0,
       cancelledOrders: (json['cancelledOrders'] as num?)?.toInt() ?? 0,
-      totalRevenue: (json['totalRevenue'] as num?)?.toDouble() ?? 0.0,
+      totalRevenue: revenue,
       totalRefunded: (json['totalRefunded'] as num?)?.toDouble() ?? 0.0,
-      pendingDeliveries: (json['pendingDeliveries'] as num?)?.toInt() ?? 0,
-      completedDeliveries: (json['completedDeliveries'] as num?)?.toInt() ?? 0,
+      pendingDeliveries: (json['pendingDeliveries'] as num?)?.toInt() ?? fallbackPendingDel,
+      completedDeliveries: (json['completedDeliveries'] ?? json['deliveredDeliveries'] as num?)?.toInt() ?? 0,
       lowStockProducts: (json['lowStockProducts'] as num?)?.toInt() ?? 0,
     );
   }
@@ -64,8 +72,8 @@ class SalesDataPoint {
 
   factory SalesDataPoint.fromJson(Map<String, dynamic> json) {
     return SalesDataPoint(
-      label: json['label'] as String? ?? '',
-      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      label: json['dateLabel'] as String? ?? (json['label'] as String? ?? ''),
+      amount: (json['revenue'] ?? json['amount'] as num?)?.toDouble() ?? 0.0,
       orderCount: (json['orderCount'] as num?)?.toInt() ?? 0,
     );
   }

@@ -12,11 +12,18 @@ abstract class PaymentRepository {
   });
 
   Future<PaymentModel> getPaymentById(int id);
+  Future<List<PaymentModel>> getPaymentsForOrder(int orderId);
   Future<RefundModel> initiateRefund({
     required int paymentId,
     required int orderId,
     required double amount,
     required String reason,
+  });
+  Future<List<RefundModel>> getRefundsForOrder(int orderId);
+  Future<PagedResponse<RefundModel>> getAllRefunds({
+    String? status,
+    int page = 0,
+    int size = 10,
   });
   Future<Map<String, dynamic>> checkRefundEligibility(int orderId);
 }
@@ -58,6 +65,17 @@ class PaymentRepositoryImpl implements PaymentRepository {
   }
 
   @override
+  Future<List<PaymentModel>> getPaymentsForOrder(int orderId) async {
+    final response = await _apiClient.get<List<PaymentModel>>(
+      ApiEndpoints.paymentsForOrder(orderId),
+      fromJson: (data) => (data as List<dynamic>)
+          .map((e) => PaymentModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+    return response.data ?? [];
+  }
+
+  @override
   Future<RefundModel> initiateRefund({
     required int paymentId,
     required int orderId,
@@ -68,7 +86,6 @@ class PaymentRepositoryImpl implements PaymentRepository {
       ApiEndpoints.refunds,
       data: {
         'paymentId': paymentId,
-        'orderId': orderId,
         'amount': amount,
         'reason': reason,
       },
@@ -78,11 +95,43 @@ class PaymentRepositoryImpl implements PaymentRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> checkRefundEligibility(int orderId) async {
-    final response = await _apiClient.get<Map<String, dynamic>>(
-      ApiEndpoints.refundEligibility(orderId),
-      fromJson: (data) => data as Map<String, dynamic>,
+  Future<List<RefundModel>> getRefundsForOrder(int orderId) async {
+    final response = await _apiClient.get<List<RefundModel>>(
+      ApiEndpoints.refundsForOrder(orderId),
+      fromJson: (data) => (data as List<dynamic>)
+          .map((e) => RefundModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
-    return response.data ?? {};
+    return response.data ?? [];
+  }
+
+  @override
+  Future<PagedResponse<RefundModel>> getAllRefunds({
+    String? status,
+    int page = 0,
+    int size = 10,
+  }) async {
+    final params = <String, dynamic>{
+      'page': page,
+      'size': size,
+    };
+    if (status != null && status.isNotEmpty) params['status'] = status;
+
+    final response = await _apiClient.getPaged<RefundModel>(
+      ApiEndpoints.refunds,
+      queryParameters: params,
+      fromJsonItem: (item) => RefundModel.fromJson(item as Map<String, dynamic>),
+    );
+    return response.data ?? PagedResponse.empty();
+  }
+
+  @override
+  Future<Map<String, dynamic>> checkRefundEligibility(int orderId) async {
+    final refunds = await getRefundsForOrder(orderId);
+    return {
+      'orderId': orderId,
+      'totalRefundsCount': refunds.length,
+      'refunds': refunds,
+    };
   }
 }

@@ -24,6 +24,7 @@ class CustomerAddressModel {
   });
 
   factory CustomerAddressModel.fromJson(Map<String, dynamic> json) {
+    final def = json['defaultAddress'] as bool? ?? (json['isDefault'] as bool? ?? (json['default'] as bool? ?? false));
     return CustomerAddressModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       addressLine1: json['addressLine1'] as String? ?? '',
@@ -34,7 +35,7 @@ class CustomerAddressModel {
       postalCode: json['postalCode'] as String? ?? '',
       country: json['country'] as String? ?? 'India',
       addressType: json['addressType'] as String? ?? 'HOME',
-      isDefault: json['isDefault'] as bool? ?? (json['default'] as bool? ?? false),
+      isDefault: def,
     );
   }
 
@@ -82,6 +83,7 @@ class CustomerModel {
       : firstName;
 
   factory CustomerModel.fromJson(Map<String, dynamic> json) {
+    final spend = (json['totalSpend'] ?? json['totalSpent'] as num?)?.toDouble() ?? 0.0;
     return CustomerModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       firstName: json['firstName'] as String? ?? '',
@@ -90,7 +92,7 @@ class CustomerModel {
       phoneNumber: json['phoneNumber'] as String? ?? '',
       active: json['active'] as bool? ?? (json['isActive'] as bool? ?? true),
       totalOrders: (json['totalOrders'] as num?)?.toInt() ?? 0,
-      totalSpent: (json['totalSpent'] as num?)?.toDouble() ?? 0.0,
+      totalSpent: spend,
       lastLoginAt: json['lastLoginAt'] != null ? DateTime.tryParse(json['lastLoginAt'].toString()) : null,
       createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
       addresses: (json['addresses'] as List<dynamic>?)

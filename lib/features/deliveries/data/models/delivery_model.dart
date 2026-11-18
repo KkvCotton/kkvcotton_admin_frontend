@@ -123,7 +123,7 @@ class DeliveryModel {
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
           : DateTime.now(),
-      timeline: (json['timeline'] as List<dynamic>?)
+      timeline: ((json['statusHistory'] ?? json['timeline']) as List<dynamic>?)
               ?.map((e) => DeliveryStatusHistoryModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],

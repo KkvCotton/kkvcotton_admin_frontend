@@ -6,11 +6,13 @@ import 'package:kkvcotton_admin_frontend/features/customers/data/models/customer
 abstract class CustomerRepository {
   Future<PagedResponse<CustomerModel>> getCustomers({
     String? search,
+    bool? active,
     int page = 0,
     int size = 10,
   });
 
   Future<CustomerModel> getCustomerById(int id);
+  Future<List<CustomerAddressModel>> getCustomerAddresses(int customerId);
   Future<CustomerModel> toggleCustomerStatus(int id, bool active);
 }
 
@@ -22,6 +24,7 @@ class CustomerRepositoryImpl implements CustomerRepository {
   @override
   Future<PagedResponse<CustomerModel>> getCustomers({
     String? search,
+    bool? active,
     int page = 0,
     int size = 10,
   }) async {
@@ -30,6 +33,7 @@ class CustomerRepositoryImpl implements CustomerRepository {
       'size': size,
     };
     if (search != null && search.isNotEmpty) params['search'] = search;
+    if (active != null) params['active'] = active;
 
     final response = await _apiClient.getPaged<CustomerModel>(
       ApiEndpoints.customers,
@@ -46,6 +50,17 @@ class CustomerRepositoryImpl implements CustomerRepository {
       fromJson: (data) => CustomerModel.fromJson(data as Map<String, dynamic>),
     );
     return response.data!;
+  }
+
+  @override
+  Future<List<CustomerAddressModel>> getCustomerAddresses(int customerId) async {
+    final response = await _apiClient.get<List<CustomerAddressModel>>(
+      ApiEndpoints.customerAddresses(customerId),
+      fromJson: (data) => (data as List<dynamic>)
+          .map((e) => CustomerAddressModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+    return response.data ?? [];
   }
 
   @override

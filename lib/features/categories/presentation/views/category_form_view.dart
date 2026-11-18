@@ -138,6 +138,7 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
         'metaTitle': _metaTitleController.text.trim().isNotEmpty ? _metaTitleController.text.trim() : null,
         'metaDescription': _metaDescriptionController.text.trim().isNotEmpty ? _metaDescriptionController.text.trim() : null,
         'isActive': _isActive,
+        'active': _isActive,
       };
 
       if (widget.categoryId != null) {

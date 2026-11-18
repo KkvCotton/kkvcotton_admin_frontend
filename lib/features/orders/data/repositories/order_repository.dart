@@ -13,6 +13,8 @@ abstract class OrderRepository {
   });
 
   Future<OrderModel> getOrderById(int id);
+  Future<OrderModel> getOrderByNumber(String orderNumber);
+  Future<PagedResponse<OrderModel>> getCustomerOrders(int customerId, {int page = 0, int size = 10});
   Future<OrderModel> updateOrderStatus(int id, {
     required String newStatus,
     String? comment,
@@ -60,6 +62,25 @@ class OrderRepositoryImpl implements OrderRepository {
   }
 
   @override
+  Future<OrderModel> getOrderByNumber(String orderNumber) async {
+    final response = await _apiClient.get<OrderModel>(
+      ApiEndpoints.orderByNumber(orderNumber),
+      fromJson: (data) => OrderModel.fromJson(data as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<PagedResponse<OrderModel>> getCustomerOrders(int customerId, {int page = 0, int size = 10}) async {
+    final response = await _apiClient.getPaged<OrderModel>(
+      ApiEndpoints.ordersByCustomer(customerId),
+      queryParameters: {'page': page, 'size': size},
+      fromJsonItem: (item) => OrderModel.fromJson(item as Map<String, dynamic>),
+    );
+    return response.data ?? PagedResponse.empty();
+  }
+
+  @override
   Future<OrderModel> updateOrderStatus(int id, {
     required String newStatus,
     String? comment,
@@ -67,7 +88,7 @@ class OrderRepositoryImpl implements OrderRepository {
     final response = await _apiClient.patch<OrderModel>(
       ApiEndpoints.orderStatus(id),
       data: {
-        'newStatus': newStatus,
+        'status': newStatus,
         'comment': comment,
       },
       fromJson: (res) => OrderModel.fromJson(res as Map<String, dynamic>),
@@ -79,7 +100,7 @@ class OrderRepositoryImpl implements OrderRepository {
   Future<OrderModel> cancelOrder(int id, {required String reason}) async {
     final response = await _apiClient.post<OrderModel>(
       ApiEndpoints.cancelOrder(id),
-      data: {'cancellationReason': reason},
+      data: {'reason': reason},
       fromJson: (res) => OrderModel.fromJson(res as Map<String, dynamic>),
     );
     return response.data!;
@@ -87,12 +108,7 @@ class OrderRepositoryImpl implements OrderRepository {
 
   @override
   Future<List<OrderStatusHistoryModel>> getOrderTimeline(int id) async {
-    final response = await _apiClient.get<List<OrderStatusHistoryModel>>(
-      ApiEndpoints.orderTimeline(id),
-      fromJson: (data) => (data as List<dynamic>)
-          .map((e) => OrderStatusHistoryModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
-    return response.data ?? [];
+    final order = await getOrderById(id);
+    return order.statusHistory;
   }
 }
