@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
@@ -48,80 +47,43 @@ class AdminHeader extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
 
-          // Breadcrumbs & Title
+          // Breadcrumb Navigation (Relay Text)
           Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (breadcrumbs.isNotEmpty && !isMobile) ...[
-                  Row(
-                    children: [
-                      for (int i = 0; i < breadcrumbs.length; i++) ...[
-                        Text(
-                          breadcrumbs[i],
-                          style: AppTypography.labelSmall.copyWith(
-                            color: i == breadcrumbs.length - 1
-                                ? AppColors.earthBrown
-                                : AppColors.textTertiary,
-                            fontWeight: i == breadcrumbs.length - 1
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+            child: breadcrumbs.isNotEmpty
+                ? SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (int i = 0; i < breadcrumbs.length; i++) ...[
+                          Text(
+                            breadcrumbs[i],
+                            style: AppTypography.titleSmall.copyWith(
+                              color: i == breadcrumbs.length - 1
+                                  ? AppColors.textPrimary
+                                  : AppColors.textTertiary,
+                              fontWeight: i == breadcrumbs.length - 1
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
                           ),
-                        ),
-                        if (i < breadcrumbs.length - 1)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 4),
-                            child: Icon(Icons.chevron_right, size: 14, color: AppColors.textTertiary),
-                          ),
+                          if (i < breadcrumbs.length - 1)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 6),
+                              child: Icon(Icons.chevron_right, size: 16, color: AppColors.textTertiary),
+                            ),
+                        ],
                       ],
-                    ],
+                    ),
+                  )
+                : Text(
+                    title,
+                    style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
-                ],
-                Text(
-                  title,
-                  style: isMobile ? AppTypography.titleMedium : AppTypography.headlineSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
           ),
 
-          // Server environment indicator
-          if (!isMobile) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.warmCream,
-                borderRadius: AppSpacing.roundedSm,
-                border: Border.all(color: AppColors.naturalBeige, width: 1),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: AppColors.success,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'API: ${Uri.parse(AppConfig.apiBaseUrl).host}',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textSecondary,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-          ],
+          const SizedBox(width: AppSpacing.sm),
 
           // Admin Profile Dropdown
           PopupMenuButton<String>(
