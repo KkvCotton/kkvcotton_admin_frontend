@@ -11,6 +11,7 @@ import 'package:kkvcotton_admin_frontend/common/components/error_state_view.dart
 import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 import 'package:kkvcotton_admin_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/features/categories/presentation/providers/category_provider.dart';
 import 'package:kkvcotton_admin_frontend/features/products/data/models/product_model.dart';
@@ -63,7 +64,7 @@ class ProductsView extends ConsumerWidget {
               categoriesAsync.when(
                 data: (cats) => DropdownButton<int?>(
                   value: filter.categoryId,
-                  hint: const Text('All Categories', style: TextStyle(fontSize: 12)),
+                  hint: Text('All Categories', style: AppTypography.bodySmall),
                   items: [
                     const DropdownMenuItem(value: null, child: Text('All Categories')),
                     for (final c in cats) DropdownMenuItem(value: c.id, child: Text(c.name)),
@@ -79,7 +80,7 @@ class ProductsView extends ConsumerWidget {
               // Status filter dropdown
               DropdownButton<String?>(
                 value: filter.status,
-                hint: const Text('All Statuses', style: TextStyle(fontSize: 12)),
+                hint: Text('All Statuses', style: AppTypography.bodySmall),
                 items: const [
                   DropdownMenuItem(value: null, child: Text('All Statuses')),
                   DropdownMenuItem(value: 'ACTIVE', child: Text('Active Only')),
@@ -165,14 +166,14 @@ class ProductsView extends ConsumerWidget {
                   children: [
                     Text(
                       product.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: AppTypography.tableCellBold,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (product.material != null)
                       Text(
                         product.material!,
-                        style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
+                        style: AppTypography.caption,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -192,13 +193,13 @@ class ProductsView extends ConsumerWidget {
               borderRadius: AppSpacing.roundedSm,
               border: Border.all(color: AppColors.border),
             ),
-            child: Text(product.sku, style: const TextStyle(fontSize: 11, fontFamily: 'monospace', fontWeight: FontWeight.bold)),
+            child: Text(product.sku, style: AppTypography.codeSmall.copyWith(fontWeight: FontWeight.bold)),
           ),
         ),
 
         // Category
         DataCell(
-          Text(product.categoryName ?? '—', style: const TextStyle(fontSize: 12)),
+          Text(product.categoryName ?? '—', style: AppTypography.tableCellSecondary),
         ),
 
         // Price & Discount Price
@@ -209,15 +210,13 @@ class ProductsView extends ConsumerWidget {
             children: [
               Text(
                 CurrencyFormatter.format(product.discountPrice ?? product.price),
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                style: AppTypography.tableCellBold,
               ),
               if (product.discountPrice != null)
                 Text(
                   CurrencyFormatter.format(product.price),
-                  style: const TextStyle(
+                  style: AppTypography.caption.copyWith(
                     decoration: TextDecoration.lineThrough,
-                    color: AppColors.textTertiary,
-                    fontSize: 11,
                   ),
                 ),
             ],
@@ -243,9 +242,8 @@ class ProductsView extends ConsumerWidget {
               const SizedBox(width: 6),
               Text(
                 '${product.stockQuantity} units',
-                style: TextStyle(
+                style: AppTypography.labelMedium.copyWith(
                   fontWeight: FontWeight.w600,
-                  fontSize: 12,
                   color: product.isOutOfStock
                       ? AppColors.error
                       : product.isLowStock

@@ -111,7 +111,7 @@ class _StockAdjustmentDialogState extends State<StockAdjustmentDialog> {
                       selected: _isAddition,
                       onSelected: (val) => setState(() => _isAddition = true),
                       selectedColor: AppColors.successLight,
-                      labelStyle: TextStyle(
+                      labelStyle: AppTypography.labelMedium.copyWith(
                         color: _isAddition ? AppColors.success : AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
@@ -124,7 +124,7 @@ class _StockAdjustmentDialogState extends State<StockAdjustmentDialog> {
                       selected: !_isAddition,
                       onSelected: (val) => setState(() => _isAddition = false),
                       selectedColor: AppColors.errorLight,
-                      labelStyle: TextStyle(
+                      labelStyle: AppTypography.labelMedium.copyWith(
                         color: !_isAddition ? AppColors.error : AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),

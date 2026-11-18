@@ -349,7 +349,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                             padding: const EdgeInsets.all(16.0),
                             child: Text(
                               'Unable to load audit trail: $err',
-                              style: const TextStyle(color: AppColors.error),
+                              style: AppTypography.bodySmall.copyWith(color: AppColors.error),
                             ),
                           ),
                           data: (paged) {
@@ -379,15 +379,15 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                   ),
                                   title: Text(
                                     '${log.action} • [${log.module}]',
-                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                    style: AppTypography.tableCellBold,
                                   ),
                                   subtitle: Text(
                                     'Admin ID: ${log.adminUserId ?? "SYS"} | IP: ${log.ipAddress ?? "local"} | Target: ${log.entityType ?? ""}:${log.entityId ?? ""}',
-                                    style: const TextStyle(fontSize: 11),
+                                    style: AppTypography.caption,
                                   ),
                                   trailing: Text(
                                     DateFormatter.formatDateTime(log.createdAt),
-                                    style: const TextStyle(fontSize: 11, color: AppColors.textTertiary),
+                                    style: AppTypography.caption,
                                   ),
                                 );
                               },

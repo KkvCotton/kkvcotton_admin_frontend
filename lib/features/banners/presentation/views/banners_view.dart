@@ -125,14 +125,14 @@ class BannersView extends ConsumerWidget {
                   children: [
                     Text(
                       banner.title,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: AppTypography.tableCellBold,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (banner.subtitle != null)
                       Text(
                         banner.subtitle!,
-                        style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
+                        style: AppTypography.caption,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -154,7 +154,7 @@ class BannersView extends ConsumerWidget {
             ),
             child: Text(
               banner.displayPosition,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+              style: AppTypography.labelSmall.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
         ),
@@ -165,13 +165,13 @@ class BannersView extends ConsumerWidget {
             banner.startDate != null
                 ? '${DateFormatter.formatShortDate(banner.startDate)} - ${DateFormatter.formatShortDate(banner.endDate)}'
                 : 'Always active',
-            style: const TextStyle(fontSize: 12),
+            style: AppTypography.tableCellSecondary,
           ),
         ),
 
         // Display Order
         DataCell(
-          Text('#${banner.displayOrder}', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text('#${banner.displayOrder}', style: AppTypography.tableCellBold),
         ),
 
         // Status

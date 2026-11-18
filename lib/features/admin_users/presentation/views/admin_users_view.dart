@@ -113,7 +113,7 @@ class AdminUsersView extends ConsumerWidget {
                 backgroundColor: AppColors.earthBrown,
                 child: Text(
                   user.firstName.isNotEmpty ? user.firstName[0].toUpperCase() : 'A',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                  style: AppTypography.avatarInitials,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -121,8 +121,8 @@ class AdminUsersView extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(user.fullName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                  Text('${user.username} • ${user.email}', style: const TextStyle(color: AppColors.textTertiary, fontSize: 11)),
+                  Text(user.fullName, style: AppTypography.tableCellBold),
+                  Text('${user.username} • ${user.email}', style: AppTypography.caption),
                 ],
               ),
             ],
@@ -145,7 +145,7 @@ class AdminUsersView extends ConsumerWidget {
                   ),
                   child: Text(
                     r.replaceFirst('ROLE_', ''),
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.deepCharcoal),
+                    style: AppTypography.labelSmall.copyWith(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.deepCharcoal),
                   ),
                 ),
             ],
@@ -154,12 +154,12 @@ class AdminUsersView extends ConsumerWidget {
 
         // Phone
         DataCell(
-          Text(user.phoneNumber ?? '—', style: const TextStyle(fontSize: 12)),
+          Text(user.phoneNumber ?? '—', style: AppTypography.tableCellSecondary),
         ),
 
         // Last Login
         DataCell(
-          Text(DateFormatter.formatDateTime(user.lastLoginAt), style: const TextStyle(fontSize: 12)),
+          Text(DateFormatter.formatDateTime(user.lastLoginAt), style: AppTypography.tableCellSecondary),
         ),
 
         // Status

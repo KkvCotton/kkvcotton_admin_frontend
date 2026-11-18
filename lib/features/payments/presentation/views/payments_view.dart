@@ -10,6 +10,7 @@ import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/date_formatter.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 import 'package:kkvcotton_admin_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/features/payments/data/models/payment_model.dart';
 import 'package:kkvcotton_admin_frontend/features/payments/presentation/providers/payment_provider.dart';
@@ -55,7 +56,7 @@ class PaymentsView extends ConsumerWidget {
           ),
           filterWidget: DropdownButton<String?>(
             value: filter.status,
-            hint: const Text('All Payment Statuses', style: TextStyle(fontSize: 12)),
+            hint: Text('All Payment Statuses', style: AppTypography.bodySmall),
             items: const [
               DropdownMenuItem(value: null, child: Text('All Payment Statuses')),
               DropdownMenuItem(value: 'CAPTURED', child: Text('Captured (Paid)')),
@@ -114,26 +115,26 @@ class PaymentsView extends ConsumerWidget {
                 color: AppColors.warmCream,
                 borderRadius: AppSpacing.roundedSm,
               ),
-              child: Text('PAY-${payment.id}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+              child: Text('PAY-${payment.id}', style: AppTypography.codeSmall.copyWith(fontWeight: FontWeight.bold)),
             ),
           ),
         ),
 
         // Order Number
         DataCell(
-          Text(payment.orderNumber ?? 'ORD-${payment.orderId}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+          Text(payment.orderNumber ?? 'ORD-${payment.orderId}', style: AppTypography.labelMedium),
         ),
 
         // Amount
         DataCell(
-          Text(CurrencyFormatter.format(payment.amount), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+          Text(CurrencyFormatter.format(payment.amount), style: AppTypography.tableCellBold),
         ),
 
         // Razorpay Payment ID
         DataCell(
           Text(
             payment.razorpayPaymentId ?? '— (Awaiting checkout)',
-            style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: AppColors.textSecondary),
+            style: AppTypography.codeSmall,
           ),
         ),
 
@@ -142,7 +143,7 @@ class PaymentsView extends ConsumerWidget {
 
         // Date
         DataCell(
-          Text(DateFormatter.formatDateTime(payment.createdAt), style: const TextStyle(fontSize: 12)),
+          Text(DateFormatter.formatDateTime(payment.createdAt), style: AppTypography.tableCellSecondary),
         ),
 
         // Actions

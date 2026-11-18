@@ -127,7 +127,7 @@ class _InitiateRefundDialogState extends State<InitiateRefundDialog> {
                       label: const Center(child: Text('Full Refund')),
                       selected: _isFullRefund,
                       selectedColor: AppColors.warmCream,
-                      labelStyle: TextStyle(
+                      labelStyle: AppTypography.labelMedium.copyWith(
                         color: _isFullRefund ? AppColors.earthBrown : AppColors.textSecondary,
                         fontWeight: FontWeight.bold,
                       ),
@@ -145,7 +145,7 @@ class _InitiateRefundDialogState extends State<InitiateRefundDialog> {
                       label: const Center(child: Text('Partial Refund')),
                       selected: !_isFullRefund,
                       selectedColor: AppColors.warmCream,
-                      labelStyle: TextStyle(
+                      labelStyle: AppTypography.labelMedium.copyWith(
                         color: !_isFullRefund ? AppColors.earthBrown : AppColors.textSecondary,
                         fontWeight: FontWeight.bold,
                       ),

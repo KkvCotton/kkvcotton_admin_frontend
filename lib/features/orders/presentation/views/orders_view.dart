@@ -60,7 +60,7 @@ class OrdersView extends ConsumerWidget {
               // Order status filter
               DropdownButton<String?>(
                 value: filter.orderStatus,
-                hint: const Text('All Order Statuses', style: TextStyle(fontSize: 12)),
+                hint: Text('All Order Statuses', style: AppTypography.bodySmall),
                 items: const [
                   DropdownMenuItem(value: null, child: Text('All Order Statuses')),
                   DropdownMenuItem(value: 'PENDING', child: Text('Pending')),
@@ -80,7 +80,7 @@ class OrdersView extends ConsumerWidget {
               // Payment status filter
               DropdownButton<String?>(
                 value: filter.paymentStatus,
-                hint: const Text('All Payments', style: TextStyle(fontSize: 12)),
+                hint: Text('All Payments', style: AppTypography.bodySmall),
                 items: const [
                   DropdownMenuItem(value: null, child: Text('All Payments')),
                   DropdownMenuItem(value: 'CAPTURED', child: Text('Paid / Captured')),
@@ -141,7 +141,7 @@ class OrdersView extends ConsumerWidget {
               ),
               child: Text(
                 order.orderNumber,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.earthBrown),
+                style: AppTypography.codeMedium.copyWith(fontWeight: FontWeight.bold, color: AppColors.earthBrown),
               ),
             ),
           ),
@@ -155,12 +155,12 @@ class OrdersView extends ConsumerWidget {
             children: [
               Text(
                 order.customerName ?? 'Customer #${order.customerId}',
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                style: AppTypography.tableCellBold,
               ),
               if (order.customerPhone != null)
                 Text(
                   order.customerPhone!,
-                  style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
+                  style: AppTypography.caption,
                 ),
             ],
           ),
@@ -168,14 +168,14 @@ class OrdersView extends ConsumerWidget {
 
         // Order Date
         DataCell(
-          Text(DateFormatter.formatDateTime(order.orderDate), style: const TextStyle(fontSize: 12)),
+          Text(DateFormatter.formatDateTime(order.orderDate), style: AppTypography.tableCellSecondary),
         ),
 
         // Total
         DataCell(
           Text(
             CurrencyFormatter.format(order.totalAmount),
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+            style: AppTypography.tableCellBold,
           ),
         ),
 

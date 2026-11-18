@@ -237,10 +237,10 @@ class _DeliveryDetailViewState extends ConsumerState<DeliveryDetailView> {
                                             child: Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                Text(item.newStatus, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                                Text(item.newStatus, style: AppTypography.tableCellBold),
                                                 Text(DateFormatter.formatDateTime(item.createdAt), style: AppTypography.bodySmall),
                                                 if (item.locationNotes != null)
-                                                  Text(item.locationNotes!, style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic)),
+                                                  Text(item.locationNotes!, style: AppTypography.caption.copyWith(fontStyle: FontStyle.italic)),
                                               ],
                                             ),
                                           ),

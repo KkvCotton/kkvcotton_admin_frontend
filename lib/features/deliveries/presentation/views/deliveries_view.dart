@@ -55,7 +55,7 @@ class DeliveriesView extends ConsumerWidget {
           ),
           filterWidget: DropdownButton<String?>(
             value: filter.status,
-            hint: const Text('All Delivery Statuses', style: TextStyle(fontSize: 12)),
+            hint: Text('All Delivery Statuses', style: AppTypography.bodySmall),
             items: const [
               DropdownMenuItem(value: null, child: Text('All Delivery Statuses')),
               DropdownMenuItem(value: 'ASSIGNED', child: Text('Assigned')),
@@ -118,7 +118,7 @@ class DeliveriesView extends ConsumerWidget {
               ),
               child: Text(
                 delivery.trackingNumber,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, fontFamily: 'monospace', color: AppColors.earthBrown),
+                style: AppTypography.codeSmall.copyWith(color: AppColors.earthBrown, fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -126,7 +126,7 @@ class DeliveriesView extends ConsumerWidget {
 
         // Order Number
         DataCell(
-          Text(delivery.orderNumber ?? 'ORD-${delivery.orderId}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+          Text(delivery.orderNumber ?? 'ORD-${delivery.orderId}', style: AppTypography.tableCellBold),
         ),
 
         // Delivery Person
@@ -135,7 +135,7 @@ class DeliveriesView extends ConsumerWidget {
             delivery.deliveryPersonName != null
                 ? '${delivery.deliveryPersonName} (${delivery.deliveryPersonPhone ?? ""})'
                 : 'Unassigned',
-            style: TextStyle(
+            style: AppTypography.tableCell.copyWith(
               fontSize: 12,
               fontWeight: delivery.deliveryPersonName != null ? FontWeight.w600 : FontWeight.w400,
               color: delivery.deliveryPersonName != null ? AppColors.textPrimary : AppColors.textTertiary,
@@ -149,7 +149,7 @@ class DeliveriesView extends ConsumerWidget {
             delivery.expectedDeliveryDate != null
                 ? DateFormatter.formatDate(delivery.expectedDeliveryDate)
                 : '—',
-            style: const TextStyle(fontSize: 12),
+            style: AppTypography.tableCellSecondary,
           ),
         ),
 

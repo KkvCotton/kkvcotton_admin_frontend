@@ -315,12 +315,12 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                                               _imageUrlController.text,
                                               fit: BoxFit.cover,
                                               width: double.infinity,
-                                              errorBuilder: (context, error, stackTrace) => const Center(
-                                                child: Text('Invalid link', style: TextStyle(fontSize: 10)),
+                                              errorBuilder: (context, error, stackTrace) => Center(
+                                                child: Text('Invalid link', style: AppTypography.caption),
                                               ),
                                             )
-                                          : const Center(
-                                              child: Text('No image', style: TextStyle(fontSize: 10)),
+                                          : Center(
+                                              child: Text('No image', style: AppTypography.caption),
                                             ),
                                     ),
                                   ],
@@ -344,8 +344,8 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                               const SizedBox(width: AppSpacing.lg),
                               Expanded(
                                 child: SwitchListTile(
-                                  title: const Text('Active Status', style: TextStyle(fontWeight: FontWeight.w600)),
-                                  subtitle: const Text('Visible on storefront'),
+                                  title: Text('Active Status', style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600)),
+                                  subtitle: Text('Visible on storefront', style: AppTypography.bodySmall),
                                   value: _isActive,
                                   activeThumbColor: AppColors.earthBrown,
                                   onChanged: (val) => setState(() => _isActive = val),

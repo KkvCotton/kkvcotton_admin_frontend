@@ -111,10 +111,8 @@ class DashboardView extends ConsumerWidget {
                         }
                       },
                       selectedColor: AppColors.earthBrown,
-                      labelStyle: TextStyle(
+                      labelStyle: AppTypography.labelMedium.copyWith(
                         color: currentRange == r['key'] ? Colors.white : AppColors.deepCharcoal,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
                       ),
                       backgroundColor: AppColors.warmCream,
                       side: BorderSide(
@@ -256,18 +254,17 @@ class DashboardView extends ConsumerWidget {
                                   : '';
                               return LineTooltipItem(
                                 '$rawLabel\n',
-                                const TextStyle(
+                                AppTypography.caption.copyWith(
                                   color: AppColors.naturalBeige,
-                                  fontSize: 11,
                                   fontWeight: FontWeight.w500,
                                 ),
                                 children: [
                                   TextSpan(
                                     text: CurrencyFormatter.format(spot.y),
-                                    style: const TextStyle(
+                                    style: AppTypography.titleSmall.copyWith(
                                       color: Colors.white,
-                                      fontSize: 13,
                                       fontWeight: FontWeight.bold,
+                                      fontSize: 13,
                                     ),
                                   ),
                                 ],
@@ -304,7 +301,7 @@ class DashboardView extends ConsumerWidget {
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(
                                   display,
-                                  style: const TextStyle(
+                                  style: AppTypography.caption.copyWith(
                                     fontSize: 10,
                                     color: AppColors.textSecondary,
                                     fontWeight: FontWeight.w500,
@@ -367,28 +364,28 @@ class DashboardView extends ConsumerWidget {
                             value: metrics.deliveredOrders.toDouble(),
                             title: '${metrics.deliveredOrders}',
                             radius: 50,
-                            titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                            titleStyle: AppTypography.avatarInitials,
                           ),
                           PieChartSectionData(
                             color: AppColors.warning,
                             value: metrics.pendingOrders.toDouble(),
                             title: '${metrics.pendingOrders}',
                             radius: 50,
-                            titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                            titleStyle: AppTypography.avatarInitials,
                           ),
                           PieChartSectionData(
                             color: AppColors.info,
                             value: metrics.confirmedOrders.toDouble(),
                             title: '${metrics.confirmedOrders}',
                             radius: 50,
-                            titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                            titleStyle: AppTypography.avatarInitials,
                           ),
                           PieChartSectionData(
                             color: AppColors.error,
                             value: metrics.cancelledOrders.toDouble(),
                             title: '${metrics.cancelledOrders}',
                             radius: 50,
-                            titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                            titleStyle: AppTypography.avatarInitials,
                           ),
                         ],
                       ),

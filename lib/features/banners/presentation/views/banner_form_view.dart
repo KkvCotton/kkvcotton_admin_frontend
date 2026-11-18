@@ -245,12 +245,12 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                                               _desktopImageController.text,
                                               fit: BoxFit.cover,
                                               width: double.infinity,
-                                              errorBuilder: (context, error, stackTrace) => const Center(
-                                                child: Text('Invalid image link', style: TextStyle(fontSize: 11)),
+                                              errorBuilder: (context, error, stackTrace) => Center(
+                                                child: Text('Invalid image link', style: AppTypography.caption),
                                               ),
                                             )
-                                          : const Center(
-                                              child: Text('No image selected', style: TextStyle(fontSize: 11)),
+                                          : Center(
+                                              child: Text('No image selected', style: AppTypography.caption),
                                             ),
                                     ),
                                   ],
@@ -425,8 +425,8 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                           // Active Switch
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: const Text('Banner Active Status', style: TextStyle(fontWeight: FontWeight.w600)),
-                            subtitle: const Text('When enabled, this banner is displayed live to storefront visitors'),
+                            title: Text('Banner Active Status', style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600)),
+                            subtitle: Text('When enabled, this banner is displayed live to storefront visitors', style: AppTypography.bodySmall),
                             value: _isActive,
                             activeThumbColor: AppColors.earthBrown,
                             onChanged: (val) => setState(() => _isActive = val),

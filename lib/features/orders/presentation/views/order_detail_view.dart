@@ -275,22 +275,22 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(item.productName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                                      Text('SKU: ${item.sku}', style: const TextStyle(color: AppColors.textTertiary, fontSize: 11)),
+                                      Text(item.productName, style: AppTypography.tableCellBold),
+                                      Text('SKU: ${item.sku}', style: AppTypography.caption),
                                     ],
                                   ),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.all(12),
-                                  child: Text(CurrencyFormatter.format(item.unitPrice), style: const TextStyle(fontSize: 13)),
+                                  child: Text(CurrencyFormatter.format(item.unitPrice), style: AppTypography.tableCell),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.all(12),
-                                  child: Text('${item.quantity} units', style: const TextStyle(fontSize: 13)),
+                                  child: Text('${item.quantity} units', style: AppTypography.tableCell),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.all(12),
-                                  child: Text(CurrencyFormatter.format(item.totalPrice), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                  child: Text(CurrencyFormatter.format(item.totalPrice), style: AppTypography.tableCellBold),
                                 ),
                               ],
                             ),
@@ -393,14 +393,14 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
                                           children: [
                                             Text(
                                               'Status: ${hist.newStatus}',
-                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                              style: AppTypography.tableCellBold,
                                             ),
                                             Text(
                                               '${DateFormatter.formatDateTime(hist.createdAt)} • ${hist.updatedBy ?? "System"}',
                                               style: AppTypography.bodySmall,
                                             ),
                                             if (hist.comment != null)
-                                              Text(hist.comment!, style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic)),
+                                              Text(hist.comment!, style: AppTypography.caption.copyWith(fontStyle: FontStyle.italic)),
                                           ],
                                         ),
                                       ),

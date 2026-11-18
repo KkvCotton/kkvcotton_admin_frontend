@@ -95,7 +95,7 @@ class CustomersView extends ConsumerWidget {
                 backgroundColor: AppColors.warmCream,
                 child: Text(
                   customer.firstName.isNotEmpty ? customer.firstName[0].toUpperCase() : 'C',
-                  style: const TextStyle(color: AppColors.deepCharcoal, fontWeight: FontWeight.bold, fontSize: 12),
+                  style: AppTypography.avatarInitials.copyWith(color: AppColors.deepCharcoal),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -105,11 +105,11 @@ class CustomersView extends ConsumerWidget {
                 children: [
                   Text(
                     customer.fullName,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    style: AppTypography.tableCellBold,
                   ),
                   Text(
                     customer.email,
-                    style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
+                    style: AppTypography.caption,
                   ),
                 ],
               ),
@@ -119,12 +119,12 @@ class CustomersView extends ConsumerWidget {
 
         // Phone
         DataCell(
-          Text(customer.phoneNumber, style: const TextStyle(fontSize: 12, fontFamily: 'monospace')),
+          Text(customer.phoneNumber, style: AppTypography.codeMedium),
         ),
 
         // Registration Date
         DataCell(
-          Text(DateFormatter.formatDate(customer.createdAt), style: const TextStyle(fontSize: 12)),
+          Text(DateFormatter.formatDate(customer.createdAt), style: AppTypography.tableCellSecondary),
         ),
 
         // Total Orders
@@ -135,7 +135,7 @@ class CustomersView extends ConsumerWidget {
               color: AppColors.warmCream,
               borderRadius: AppSpacing.roundedSm,
             ),
-            child: Text('${customer.totalOrders} orders', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+            child: Text('${customer.totalOrders} orders', style: AppTypography.captionBold),
           ),
         ),
 
@@ -143,7 +143,7 @@ class CustomersView extends ConsumerWidget {
         DataCell(
           Text(
             CurrencyFormatter.format(customer.totalSpent),
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            style: AppTypography.tableCellBold,
           ),
         ),
 

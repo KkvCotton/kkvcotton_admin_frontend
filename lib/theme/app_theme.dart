@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
@@ -12,8 +13,8 @@ class AppTheme {
       brightness: Brightness.light,
       primaryColor: AppColors.earthBrown,
       scaffoldBackgroundColor: AppColors.background,
-      fontFamily: AppTypography.titleLarge.fontFamily,
-      textTheme: AppTypography.textTheme,
+      fontFamily: GoogleFonts.inter().fontFamily,
+      textTheme: GoogleFonts.interTextTheme(AppTypography.textTheme),
       colorScheme: const ColorScheme(
         brightness: Brightness.light,
         primary: AppColors.earthBrown,

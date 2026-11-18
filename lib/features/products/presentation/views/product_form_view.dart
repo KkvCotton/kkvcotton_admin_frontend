@@ -511,12 +511,12 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                                               _imageUrlController.text,
                                               fit: BoxFit.cover,
                                               width: double.infinity,
-                                              errorBuilder: (context, error, stackTrace) => const Center(
-                                                child: Text('Invalid link', style: TextStyle(fontSize: 10)),
+                                              errorBuilder: (context, error, stackTrace) => Center(
+                                                child: Text('Invalid link', style: AppTypography.captionSmall),
                                               ),
                                             )
-                                          : const Center(
-                                              child: Text('No photo', style: TextStyle(fontSize: 10)),
+                                          : Center(
+                                              child: Text('No photo', style: AppTypography.captionSmall),
                                             ),
                                     ),
                                   ],

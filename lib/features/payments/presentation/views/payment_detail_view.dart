@@ -184,7 +184,7 @@ class PaymentDetailView extends ConsumerWidget {
                                     children: [
                                       Text(
                                         'Refund: ${CurrencyFormatter.format(refItem.amount)} • Reason: ${refItem.reason ?? "N/A"}',
-                                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                        style: AppTypography.tableCellBold,
                                       ),
                                       Text(
                                         'Razorpay Refund ID: ${refItem.razorpayRefundId ?? "Pending"} • Date: ${DateFormatter.formatDateTime(refItem.createdAt)}',

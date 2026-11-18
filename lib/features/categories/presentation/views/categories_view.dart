@@ -123,14 +123,14 @@ class CategoriesView extends ConsumerWidget {
                   children: [
                     Text(
                       category.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: AppTypography.tableCellBold,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (category.description != null && category.description!.isNotEmpty)
                       Text(
                         category.description!,
-                        style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
+                        style: AppTypography.caption,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -149,16 +149,16 @@ class CategoriesView extends ConsumerWidget {
               borderRadius: AppSpacing.roundedSm,
               border: Border.all(color: AppColors.border),
             ),
-            child: Text(category.slug, style: const TextStyle(fontSize: 11, fontFamily: 'monospace')),
+            child: Text(category.slug, style: AppTypography.codeSmall),
           ),
         ),
 
         DataCell(
-          Text(category.parentName ?? 'Root Category', style: const TextStyle(fontSize: 12)),
+          Text(category.parentName ?? 'Root Category', style: AppTypography.tableCellSecondary),
         ),
 
         DataCell(
-          Text('#${category.displayOrder}', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text('#${category.displayOrder}', style: AppTypography.tableCellBold),
         ),
 
         DataCell(AppStatusBadge.active(category.active)),

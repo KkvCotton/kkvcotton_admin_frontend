@@ -67,7 +67,7 @@ class CustomerDetailView extends ConsumerWidget {
                       backgroundColor: AppColors.warmCream,
                       child: Text(
                         customer.firstName.isNotEmpty ? customer.firstName[0].toUpperCase() : 'C',
-                        style: const TextStyle(fontSize: 28, color: AppColors.earthBrown, fontWeight: FontWeight.bold),
+                        style: AppTypography.displayMedium.copyWith(color: AppColors.earthBrown),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.lg),
@@ -174,7 +174,7 @@ class CustomerDetailView extends ConsumerWidget {
                                   children: [
                                     Row(
                                       children: [
-                                        Text(addr.addressType, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                        Text(addr.addressType, style: AppTypography.tableCellBold),
                                         if (addr.isDefault) ...[
                                           const SizedBox(width: AppSpacing.sm),
                                           Container(
@@ -183,7 +183,7 @@ class CustomerDetailView extends ConsumerWidget {
                                               color: AppColors.successLight,
                                               borderRadius: AppSpacing.roundedSm,
                                             ),
-                                            child: const Text('Default', style: TextStyle(color: AppColors.success, fontSize: 10, fontWeight: FontWeight.bold)),
+                                            child: Text('Default', style: AppTypography.labelSmall.copyWith(color: AppColors.success, fontSize: 10, fontWeight: FontWeight.bold)),
                                           ),
                                         ],
                                       ],
