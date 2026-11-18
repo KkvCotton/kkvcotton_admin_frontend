@@ -29,11 +29,6 @@ class BannersView extends ConsumerWidget {
       title: 'Banner Management',
       subtitle: 'Manage promotional hero banners, sale announcements, and textile campaign creatives',
       breadcrumbs: const ['KKV Cotton', 'Marketing', 'Banners'],
-      primaryAction: AppButton(
-        text: 'Add New Banner',
-        icon: Icons.add,
-        onPressed: () => context.go('/banners/new'),
-      ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,

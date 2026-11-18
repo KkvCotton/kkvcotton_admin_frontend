@@ -28,11 +28,6 @@ class CategoriesView extends ConsumerWidget {
       title: 'Category Management',
       subtitle: 'Organize pure cotton sarees, dhotis, shirts, and home linen product taxonomies',
       breadcrumbs: const ['KKV Cotton', 'Catalog', 'Categories'],
-      primaryAction: AppButton(
-        text: 'Add Category',
-        icon: Icons.add,
-        onPressed: () => context.go('/categories/new'),
-      ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,

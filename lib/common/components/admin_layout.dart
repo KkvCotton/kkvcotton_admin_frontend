@@ -87,6 +87,7 @@ class _AdminLayoutState extends State<AdminLayout> {
               children: [
                 AdminHeader(
                   onToggleSidebar: _toggleSidebar,
+                  isSidebarCollapsed: _isSidebarCollapsed,
                   title: widget.title,
                   subtitle: widget.subtitle,
                   breadcrumbs: widget.breadcrumbs,
@@ -107,40 +108,27 @@ class _AdminLayoutState extends State<AdminLayout> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Page Header Section with Title, Subtitle, and Primary Action
+                              // Page Header Section with Title & Subtitle
                               Padding(
                                 padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                                child: Wrap(
-                                  spacing: AppSpacing.md,
-                                  runSpacing: AppSpacing.md,
-                                  alignment: WrapAlignment.spaceBetween,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    ConstrainedBox(
-                                      constraints: const BoxConstraints(maxWidth: 750),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            widget.title,
-                                            style: AppTypography.displaySmall.copyWith(
-                                              fontSize: AppSpacing.isMobile(context) ? 20 : 24,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                          if (widget.subtitle != null) ...[
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              widget.subtitle!,
-                                              style: AppTypography.bodySmall,
-                                            ),
-                                          ],
-                                        ],
+                                    Text(
+                                      widget.title,
+                                      style: AppTypography.displaySmall.copyWith(
+                                        fontSize: AppSpacing.isMobile(context) ? 20 : 24,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                    if (widget.primaryAction != null)
-                                      widget.primaryAction!,
+                                    if (widget.subtitle != null) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        widget.subtitle!,
+                                        style: AppTypography.bodySmall,
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),

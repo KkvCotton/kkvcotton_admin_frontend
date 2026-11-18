@@ -12,6 +12,7 @@ class AdminHeader extends StatelessWidget {
   final String adminName;
   final String adminRole;
   final VoidCallback onLogout;
+  final bool isSidebarCollapsed;
 
   const AdminHeader({
     super.key,
@@ -22,6 +23,7 @@ class AdminHeader extends StatelessWidget {
     required this.adminName,
     required this.adminRole,
     required this.onLogout,
+    this.isSidebarCollapsed = false,
   });
 
   @override
@@ -41,9 +43,13 @@ class AdminHeader extends StatelessWidget {
         children: [
           // Sidebar Toggle Button
           IconButton(
-            icon: const Icon(Icons.menu, color: AppColors.deepCharcoal),
+            icon: Icon(
+              isSidebarCollapsed ? Icons.chevron_right : Icons.chevron_left,
+              color: AppColors.deepCharcoal,
+              size: 24,
+            ),
             onPressed: onToggleSidebar,
-            tooltip: 'Toggle Navigation',
+            tooltip: isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar',
           ),
           const SizedBox(width: AppSpacing.sm),
 

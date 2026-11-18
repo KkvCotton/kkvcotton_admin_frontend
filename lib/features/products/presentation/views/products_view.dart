@@ -33,11 +33,6 @@ class ProductsView extends ConsumerWidget {
       title: 'Product & Inventory Management',
       subtitle: 'Manage pure cotton catalogue, pricing tiers, SKUs, and authoritative warehouse stocks',
       breadcrumbs: const ['KKV Cotton', 'Catalog', 'Products'],
-      primaryAction: AppButton(
-        text: 'Add Product',
-        icon: Icons.add,
-        onPressed: () => context.go('/products/new'),
-      ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,

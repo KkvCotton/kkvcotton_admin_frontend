@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
-import 'app_button.dart';
 import 'empty_state_view.dart';
 import 'loading_indicator.dart';
 
@@ -134,60 +133,168 @@ class AppDataTable<T> extends StatelessWidget {
 
           const Divider(height: 1),
 
-          // Pagination Controls
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Showing $startItem to $endItem of $totalElements entries',
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppButton(
-                      text: 'Previous',
-                      variant: AppButtonVariant.outline,
-                      height: 34,
-                      icon: Icons.chevron_left,
-                      onPressed: (!isLoading && currentPage > 0 && onPageChanged != null)
-                          ? () => onPageChanged!(currentPage - 1)
-                          : null,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: AppColors.warmCream,
-                        borderRadius: AppSpacing.roundedSm,
-                        border: Border.all(color: AppColors.border, width: 1),
-                      ),
-                      child: Text(
-                        'Page ${currentPage + 1} of ${totalPages > 0 ? totalPages : 1}',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.deepCharcoal,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    AppButton(
-                      text: 'Next',
-                      variant: AppButtonVariant.outline,
-                      height: 34,
-                      icon: Icons.chevron_right,
-                      onPressed: (!isLoading && currentPage < (totalPages - 1) && onPageChanged != null)
-                          ? () => onPageChanged!(currentPage + 1)
-                          : null,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          // User-Friendly Bottom Pagination Controls
+          _buildPaginationBar(context, startItem, endItem),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaginationBar(BuildContext context, int startItem, int endItem) {
+    final effectiveTotalPages = totalPages <= 0 ? 1 : totalPages;
+    final canPrev = !isLoading && currentPage > 0 && onPageChanged != null;
+    final canNext = !isLoading && currentPage < (effectiveTotalPages - 1) && onPageChanged != null;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
+      child: Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.sm,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          // Range & Total Elements
+          Text(
+            totalElements == 0
+                ? 'No records found'
+                : 'Showing $startItem to $endItem of $totalElements entries',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+          ),
+
+          // Page Buttons Row
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Previous Page
+              _buildPaginationNavButton(
+                icon: Icons.chevron_left,
+                tooltip: 'Previous page',
+                enabled: canPrev,
+                onTap: () => onPageChanged?.call(currentPage - 1),
+              ),
+              const SizedBox(width: 4),
+
+              // Page Pills
+              ..._buildPagePills(effectiveTotalPages),
+
+              const SizedBox(width: 4),
+              // Next Page
+              _buildPaginationNavButton(
+                icon: Icons.chevron_right,
+                tooltip: 'Next page',
+                enabled: canNext,
+                onTap: () => onPageChanged?.call(currentPage + 1),
+              ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPaginationNavButton({
+    required IconData icon,
+    required String tooltip,
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(6),
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: enabled ? AppColors.surface : AppColors.surfaceVariant.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: enabled ? AppColors.border : AppColors.borderSubtle,
+              width: 1,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            icon,
+            size: 18,
+            color: enabled ? AppColors.deepCharcoal : AppColors.textDisabled,
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildPagePills(int total) {
+    final List<Widget> pills = [];
+
+    int start = (currentPage - 2).clamp(0, total - 1);
+    int end = (start + 4).clamp(0, total - 1);
+    if (end - start < 4) {
+      start = (end - 4).clamp(0, total - 1);
+    }
+
+    if (start > 0) {
+      pills.add(_buildSinglePagePill(0));
+      if (start > 1) {
+        pills.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text('...', style: AppTypography.caption),
+          ),
+        );
+      }
+    }
+
+    for (int p = start; p <= end; p++) {
+      pills.add(_buildSinglePagePill(p));
+    }
+
+    if (end < total - 1) {
+      if (end < total - 2) {
+        pills.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text('...', style: AppTypography.caption),
+          ),
+        );
+      }
+      pills.add(_buildSinglePagePill(total - 1));
+    }
+
+    return pills;
+  }
+
+  Widget _buildSinglePagePill(int pageIndex) {
+    final isSelected = pageIndex == currentPage;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: InkWell(
+        onTap: (!isLoading && !isSelected && onPageChanged != null)
+            ? () => onPageChanged!(pageIndex)
+            : null,
+        borderRadius: BorderRadius.circular(6),
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.earthBrown : AppColors.surface,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: isSelected ? AppColors.earthBrown : AppColors.border,
+              width: 1,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            '${pageIndex + 1}',
+            style: AppTypography.labelSmall.copyWith(
+              color: isSelected ? Colors.white : AppColors.deepCharcoal,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
       ),
     );
   }

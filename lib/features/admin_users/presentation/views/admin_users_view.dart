@@ -29,26 +29,6 @@ class AdminUsersView extends ConsumerWidget {
       title: 'Administrative Staff Management',
       subtitle: 'Provision system operators, assign privileged operational roles, and audit login access',
       breadcrumbs: const ['KKV Cotton', 'Security', 'Staff Users'],
-      primaryAction: AppButton(
-        text: 'Add Staff Member',
-        icon: Icons.person_add_outlined,
-        onPressed: () async {
-          final roles = rolesAsync.asData?.value ?? [];
-          final created = await AdminUserFormDialog.show(
-            context,
-            availableRoles: roles,
-            onSave: (data) async {
-              await ref.read(adminUserRepositoryProvider).createAdminUser(data);
-              ref.invalidate(adminUsersListProvider);
-            },
-          );
-          if (created == true && context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Staff user account created successfully.')),
-            );
-          }
-        },
-      ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
