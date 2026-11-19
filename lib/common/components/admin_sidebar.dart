@@ -36,53 +36,53 @@ class AdminSidebar extends StatelessWidget {
     NavItemData(
       title: 'Dashboard',
       icon: Icons.dashboard_outlined,
-      route: '/dashboard',
+      route: '/admin/dashboard',
     ),
     NavItemData(
       title: 'Banner Management',
       icon: Icons.view_carousel_outlined,
-      route: '/banners',
+      route: '/admin/banners',
     ),
     NavItemData(
       title: 'Category Management',
       icon: Icons.category_outlined,
-      route: '/categories',
+      route: '/admin/categories',
     ),
     NavItemData(
       title: 'Product Management',
       icon: Icons.inventory_2_outlined,
-      route: '/products',
+      route: '/admin/products',
     ),
     NavItemData(
       title: 'Customer Management',
       icon: Icons.people_outline_rounded,
-      route: '/customers',
+      route: '/admin/customers',
     ),
     NavItemData(
       title: 'Order Management',
       icon: Icons.shopping_bag_outlined,
-      route: '/orders',
+      route: '/admin/orders',
     ),
     NavItemData(
       title: 'Payment Management',
       icon: Icons.payments_outlined,
-      route: '/payments',
+      route: '/admin/payments',
     ),
     NavItemData(
       title: 'Delivery Management',
       icon: Icons.local_shipping_outlined,
-      route: '/deliveries',
+      route: '/admin/deliveries',
     ),
     NavItemData(
       title: 'Staff Management',
       icon: Icons.admin_panel_settings_outlined,
-      route: '/admin-users',
+      route: '/admin/admin-users',
       requiresSuperAdmin: true,
     ),
     NavItemData(
       title: 'Store Settings',
       icon: Icons.settings_outlined,
-      route: '/settings',
+      route: '/admin/settings',
     ),
   ];
 

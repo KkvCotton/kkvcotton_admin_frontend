@@ -93,4 +93,19 @@ class ApiEndpoints {
 
   // Storage / Uploads
   static const String fileUpload = '/storage/upload';
+
+  // Customer Portal Endpoints
+  static const String customerRegister = '/customer/auth/register';
+  static const String customerLogin = '/customer/auth/login';
+  static const String customerForgotPassword = '/customer/auth/forgot-password';
+  static const String customerProfile = '/customer/profile';
+  static const String customerMyAddresses = '/customer/addresses';
+  static String customerMyAddressById(int id) => '/customer/addresses/$id';
+  static const String customerCart = '/customer/cart';
+  static const String customerCartItems = '/customer/cart/items';
+  static String customerCartItem(int id) => '/customer/cart/items/$id';
+  static const String customerOrders = '/customer/orders';
+  static String customerOrder(int id) => '/customer/orders/$id';
+  static const String customerRazorpayOrder = '/customer/payments/razorpay/order';
+  static const String customerRazorpayVerify = '/customer/payments/razorpay/verify';
 }

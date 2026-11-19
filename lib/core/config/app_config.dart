@@ -1,7 +1,9 @@
 class AppConfig {
   AppConfig._();
 
-  static const String appName = 'KKV Cotton Admin';
+  static const String appName = 'KKV Cotton';
+  static const String customerAppName = 'KKV Cotton Store';
+  static const String adminAppName = 'KKV Cotton Admin';
   static const String appVersion = '1.0.0';
 
   // Overridable at compile/run time via: flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080/api/v1

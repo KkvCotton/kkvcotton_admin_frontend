@@ -1,0 +1,155 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
+import 'package:kkvcotton_admin_frontend/core/network/api_response.dart';
+import 'package:kkvcotton_admin_frontend/core/storage/customer_storage.dart';
+
+import 'package:kkvcotton_admin_frontend/core/storage/preferences_provider.dart';
+
+final customerStorageProvider = Provider<CustomerStorage>((ref) {
+  final prefs = ref.watch(sharedPreferencesProvider);
+  return CustomerStorage(prefs);
+});
+
+final customerApiClientProvider = Provider<CustomerApiClient>((ref) {
+  final storage = ref.watch(customerStorageProvider);
+  return CustomerApiClient(storage: storage);
+});
+
+/// Dedicated REST client for customer requests and public storefront data.
+/// Guaranteed not to conflict with or alter admin credentials.
+class CustomerApiClient {
+  final CustomerStorage storage;
+  late final Dio _dio;
+
+  CustomerApiClient({required this.storage}) {
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: AppConfig.apiBaseUrl,
+        connectTimeout: AppConfig.connectTimeout,
+        receiveTimeout: AppConfig.receiveTimeout,
+        sendTimeout: AppConfig.sendTimeout,
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      ),
+    );
+
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final token = storage.getCustomerToken();
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+          return handler.next(options);
+        },
+        onError: (DioException e, handler) {
+          // Pass errors through cleanly
+          return handler.next(e);
+        },
+      ),
+    );
+  }
+
+  Dio get rawDio => _dio;
+
+  Future<ApiResponse<T>> get<T>(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    required T Function(dynamic) fromJson,
+  }) async {
+    try {
+      final response = await _dio.get(path, queryParameters: queryParameters);
+      return ApiResponse.fromJson(
+        response.data as Map<String, dynamic>,
+        fromJson,
+      );
+    } on DioException catch (e) {
+      if (e.response?.data is Map<String, dynamic>) {
+        return ApiResponse.fromJson(
+          e.response!.data as Map<String, dynamic>,
+          fromJson,
+        );
+      }
+      return ApiResponse<T>(
+        success: false,
+        message: e.message ?? 'Network connection failed',
+        data: null,
+      );
+    } catch (e) {
+      return ApiResponse<T>(
+        success: false,
+        message: e.toString(),
+        data: null,
+      );
+    }
+  }
+
+  Future<ApiResponse<PagedResponse<T>>> getPaged<T>(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    required T Function(dynamic) fromJson,
+  }) async {
+    try {
+      final response = await _dio.get(path, queryParameters: queryParameters);
+      final rawData = response.data;
+      if (rawData is Map<String, dynamic>) {
+        return ApiResponse.fromJson(
+          rawData,
+          (data) => PagedResponse.fromJson(data as Map<String, dynamic>, fromJson),
+        );
+      }
+      return ApiResponse<PagedResponse<T>>(
+        success: false,
+        message: 'Invalid server response structure',
+        data: null,
+      );
+    } on DioException catch (e) {
+      return ApiResponse<PagedResponse<T>>(
+        success: false,
+        message: e.message ?? 'Failed to load catalog',
+        data: null,
+      );
+    } catch (e) {
+      return ApiResponse<PagedResponse<T>>(
+        success: false,
+        message: e.toString(),
+        data: null,
+      );
+    }
+  }
+
+  Future<ApiResponse<T>> post<T>(
+    String path, {
+    dynamic data,
+    required T Function(dynamic) fromJson,
+  }) async {
+    try {
+      final response = await _dio.post(path, data: data);
+      return ApiResponse.fromJson(
+        response.data as Map<String, dynamic>,
+        fromJson,
+      );
+    } on DioException catch (e) {
+      if (e.response?.data is Map<String, dynamic>) {
+        return ApiResponse.fromJson(
+          e.response!.data as Map<String, dynamic>,
+          fromJson,
+        );
+      }
+      return ApiResponse<T>(
+        success: false,
+        message: e.message ?? 'Network request failed',
+        data: null,
+      );
+    } catch (e) {
+      return ApiResponse<T>(
+        success: false,
+        message: e.toString(),
+        data: null,
+      );
+    }
+  }
+}

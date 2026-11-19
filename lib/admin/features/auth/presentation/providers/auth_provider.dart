@@ -1,14 +1,12 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kkvcotton_admin_frontend/core/network/api_client.dart';
 import 'package:kkvcotton_admin_frontend/core/storage/token_storage.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/auth/data/models/admin_profile_model.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/auth/data/repositories/auth_repository.dart';
 
-final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('SharedPreferences must be initialized in main()');
-});
+import 'package:kkvcotton_admin_frontend/core/storage/preferences_provider.dart';
+export 'package:kkvcotton_admin_frontend/core/storage/preferences_provider.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider);

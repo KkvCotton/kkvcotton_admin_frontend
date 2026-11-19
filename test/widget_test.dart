@@ -6,6 +6,8 @@ import 'package:kkvcotton_admin_frontend/core/network/api_response.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/date_formatter.dart';
 import 'package:kkvcotton_admin_frontend/core/validators/form_validators.dart';
+import 'package:kkvcotton_admin_frontend/customer/shared/models/customer_models.dart';
+import 'package:kkvcotton_admin_frontend/customer/features/cart/presentation/providers/cart_provider.dart';
 
 void main() {
   group('Formatting & Utility Unit Tests', () {
@@ -108,6 +110,66 @@ void main() {
       expect(find.text('Save Record'), findsOneWidget);
       await tester.tap(find.text('Save Record'));
       expect(pressed, isTrue);
+    });
+  });
+
+  group('Customer Domain Model & Calculation Tests', () {
+    test('CustomerProduct parses JSON and computes discount correctly', () {
+      final product = CustomerProduct.fromJson({
+        'id': 10,
+        'name': 'Pure Chettinad Handloom Saree',
+        'slug': 'pure-chettinad-saree',
+        'price': 1200.00,
+        'compareAtPrice': 1500.00,
+        'stockQuantity': 25,
+      });
+
+      expect(product.id, 10);
+      expect(product.name, 'Pure Chettinad Handloom Saree');
+      expect(product.hasDiscount, isTrue);
+      expect(product.discountPercentage, 20); // (1500 - 1200) / 1500 = 20%
+      expect(product.inStock, isTrue);
+    });
+
+    test('CartState computes subtotal, free shipping, tax and total accurately', () {
+      final items = [
+        const CartItem(
+          productId: 1,
+          name: 'Chettinad Saree',
+          slug: 'chettinad-saree',
+          unitPrice: 1000.00,
+          imageUrl: '',
+          quantity: 1,
+          stockQuantity: 10,
+        ),
+      ];
+
+      final state = CartState(items: items);
+      expect(state.itemCount, 1);
+      expect(state.subtotal, 1000.00);
+      expect(state.shippingFee, 0.0); // >= 999 is free shipping
+      expect(state.estimatedTax, 50.00); // 5% GST on 1000 = 50.00
+      expect(state.total, 1050.00);
+    });
+
+    test('CartState charges standard delivery fee when below threshold', () {
+      final items = [
+        const CartItem(
+          productId: 2,
+          name: 'Handloom Towel',
+          slug: 'handloom-towel',
+          unitPrice: 400.00,
+          imageUrl: '',
+          quantity: 1,
+          stockQuantity: 10,
+        ),
+      ];
+
+      final state = CartState(items: items);
+      expect(state.subtotal, 400.00);
+      expect(state.shippingFee, 70.0); // < 999 charges ₹70
+      expect(state.estimatedTax, 20.00); // 5% GST on 400 = 20.00
+      expect(state.total, 490.00);
     });
   });
 }

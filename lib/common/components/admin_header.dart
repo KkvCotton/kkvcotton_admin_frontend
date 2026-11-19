@@ -98,7 +98,7 @@ class AdminHeader extends StatelessWidget {
             shape: const RoundedRectangleBorder(borderRadius: AppSpacing.roundedMd),
             onSelected: (value) {
               if (value == 'settings') {
-                context.go('/settings');
+                context.go('/admin/settings');
               } else if (value == 'logout') {
                 onLogout();
               }
