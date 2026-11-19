@@ -111,16 +111,32 @@ class AppTheme {
           shape: const RoundedRectangleBorder(borderRadius: AppSpacing.roundedSm),
         ),
       ),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: WidgetStateProperty.all(5.0),
+        radius: const Radius.circular(4),
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.dragged)) {
+            return AppColors.earthBrown.withValues(alpha: 0.85);
+          }
+          if (states.contains(WidgetState.hovered)) {
+            return AppColors.earthBrown.withValues(alpha: 0.65);
+          }
+          return AppColors.earthBrown.withValues(alpha: 0.4);
+        }),
+        trackColor: WidgetStateProperty.all(Colors.transparent),
+        thumbVisibility: WidgetStateProperty.all(true),
+        interactive: true,
+      ),
       dataTableTheme: DataTableThemeData(
         headingRowColor: WidgetStateProperty.all(AppColors.warmCream),
-        headingTextStyle: AppTypography.labelMedium.copyWith(
-          color: AppColors.deepCharcoal,
-          fontWeight: FontWeight.w600,
-        ),
-        dataTextStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+        headingTextStyle: AppTypography.tableHeader,
+        dataTextStyle: AppTypography.tableCell,
         dividerThickness: 1,
-        horizontalMargin: AppSpacing.md,
+        horizontalMargin: AppSpacing.lg,
         columnSpacing: AppSpacing.lg,
+        headingRowHeight: 48,
+        dataRowMinHeight: 56,
+        dataRowMaxHeight: 68,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,

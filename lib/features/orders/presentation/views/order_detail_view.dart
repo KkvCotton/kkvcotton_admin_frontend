@@ -251,19 +251,19 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
                             children: [
                               Padding(
                                 padding: const EdgeInsets.all(12),
-                                child: Text('ITEM DESCRIPTION', style: AppTypography.labelMedium),
+                                child: Text('Item Description', style: AppTypography.tableHeader),
                               ),
                               Padding(
                                 padding: const EdgeInsets.all(12),
-                                child: Text('UNIT PRICE', style: AppTypography.labelMedium),
+                                child: Text('Unit Price', style: AppTypography.tableHeader),
                               ),
                               Padding(
                                 padding: const EdgeInsets.all(12),
-                                child: Text('QUANTITY', style: AppTypography.labelMedium),
+                                child: Text('Quantity', style: AppTypography.tableHeader),
                               ),
                               Padding(
                                 padding: const EdgeInsets.all(12),
-                                child: Text('TOTAL', style: AppTypography.labelMedium),
+                                child: Text('Total', style: AppTypography.tableHeader),
                               ),
                             ],
                           ),

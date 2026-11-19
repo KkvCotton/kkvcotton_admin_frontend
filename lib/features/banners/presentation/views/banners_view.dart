@@ -82,12 +82,12 @@ class BannersView extends ConsumerWidget {
 
   List<DataColumn> _buildColumns() {
     return const [
-      DataColumn(label: Text('BANNER')),
-      DataColumn(label: Text('POSITION')),
-      DataColumn(label: Text('SCHEDULE')),
-      DataColumn(label: Text('ORDER')),
-      DataColumn(label: Text('STATUS')),
-      DataColumn(label: Text('ACTIONS')),
+      DataColumn(label: Text('Banner')),
+      DataColumn(label: Text('Position')),
+      DataColumn(label: Text('Schedule')),
+      DataColumn(label: Text('Display Order')),
+      DataColumn(label: Text('Status')),
+      DataColumn(label: Text('Actions')),
     ];
   }
 
@@ -119,16 +119,19 @@ class BannersView extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 200),
+                constraints: const BoxConstraints(maxWidth: 260),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      banner.title,
-                      style: AppTypography.tableCellBold,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Tooltip(
+                      message: banner.title,
+                      child: Text(
+                        banner.title,
+                        style: AppTypography.tableCellBold,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     if (banner.subtitle != null)
                       Text(
@@ -186,6 +189,8 @@ class BannersView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.textSecondary),
                 tooltip: 'Edit Banner',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () => context.go('/banners/${banner.id}/edit'),
               ),
               IconButton(
@@ -195,6 +200,8 @@ class BannersView extends ConsumerWidget {
                   color: banner.active ? AppColors.success : AppColors.textTertiary,
                 ),
                 tooltip: banner.active ? 'Deactivate' : 'Activate',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () async {
                   final repo = ref.read(bannerRepositoryProvider);
                   try {
@@ -212,6 +219,8 @@ class BannersView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.error),
                 tooltip: 'Delete Banner',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () async {
                   final confirmed = await AppConfirmationDialog.show(
                     context,

@@ -122,13 +122,13 @@ class ProductsView extends ConsumerWidget {
 
   List<DataColumn> _buildColumns() {
     return const [
-      DataColumn(label: Text('PRODUCT')),
+      DataColumn(label: Text('Product')),
       DataColumn(label: Text('SKU')),
-      DataColumn(label: Text('CATEGORY')),
-      DataColumn(label: Text('PRICE')),
-      DataColumn(label: Text('STOCK LEVEL')),
-      DataColumn(label: Text('STATUS')),
-      DataColumn(label: Text('ACTIONS')),
+      DataColumn(label: Text('Category')),
+      DataColumn(label: Text('Price')),
+      DataColumn(label: Text('Stock Level')),
+      DataColumn(label: Text('Status')),
+      DataColumn(label: Text('Actions')),
     ];
   }
 
@@ -160,16 +160,19 @@ class ProductsView extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 220),
+                constraints: const BoxConstraints(maxWidth: 280),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      product.name,
-                      style: AppTypography.tableCellBold,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Tooltip(
+                      message: product.name,
+                      child: Text(
+                        product.name,
+                        style: AppTypography.tableCellBold,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     if (product.material != null)
                       Text(
@@ -267,11 +270,15 @@ class ProductsView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.textSecondary),
                 tooltip: 'Edit Product',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () => context.go('/products/${product.id}/edit'),
               ),
               IconButton(
                 icon: const Icon(Icons.tune_rounded, size: 18, color: AppColors.earthBrown),
                 tooltip: 'Adjust Stock',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () async {
                   final adjusted = await StockAdjustmentDialog.show(
                     context,
@@ -290,6 +297,8 @@ class ProductsView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.error),
                 tooltip: 'Delete Product',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () async {
                   final confirmed = await AppConfirmationDialog.show(
                     context,

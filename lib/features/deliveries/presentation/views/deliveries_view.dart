@@ -95,12 +95,12 @@ class DeliveriesView extends ConsumerWidget {
 
   List<DataColumn> _buildColumns() {
     return const [
-      DataColumn(label: Text('TRACKING #')),
-      DataColumn(label: Text('ORDER #')),
-      DataColumn(label: Text('DELIVERY PERSON')),
-      DataColumn(label: Text('EXPECTED DATE')),
-      DataColumn(label: Text('DELIVERY STATUS')),
-      DataColumn(label: Text('ACTIONS')),
+      DataColumn(label: Text('Tracking #')),
+      DataColumn(label: Text('Order #')),
+      DataColumn(label: Text('Delivery Person')),
+      DataColumn(label: Text('Expected Date')),
+      DataColumn(label: Text('Delivery Status')),
+      DataColumn(label: Text('Actions')),
     ];
   }
 
@@ -166,6 +166,8 @@ class DeliveriesView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.person_add_alt_1_outlined, size: 18, color: AppColors.earthBrown),
                 tooltip: 'Assign / Reassign Executive',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () async {
                   final assigned = await AssignDeliveryDialog.show(
                     context,
@@ -185,6 +187,8 @@ class DeliveriesView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.textSecondary),
                 tooltip: 'View Dispatch Timeline',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () => context.go('/deliveries/${delivery.id}'),
               ),
             ],

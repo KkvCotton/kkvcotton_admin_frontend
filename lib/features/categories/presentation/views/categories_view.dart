@@ -81,12 +81,12 @@ class CategoriesView extends ConsumerWidget {
 
   List<DataColumn> _buildColumns() {
     return const [
-      DataColumn(label: Text('CATEGORY')),
-      DataColumn(label: Text('SLUG')),
-      DataColumn(label: Text('PARENT CATEGORY')),
-      DataColumn(label: Text('ORDER')),
-      DataColumn(label: Text('STATUS')),
-      DataColumn(label: Text('ACTIONS')),
+      DataColumn(label: Text('Category')),
+      DataColumn(label: Text('Slug')),
+      DataColumn(label: Text('Parent Category')),
+      DataColumn(label: Text('Display Order')),
+      DataColumn(label: Text('Status')),
+      DataColumn(label: Text('Actions')),
     ];
   }
 
@@ -117,16 +117,19 @@ class CategoriesView extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 220),
+                constraints: const BoxConstraints(maxWidth: 280),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      category.name,
-                      style: AppTypography.tableCellBold,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Tooltip(
+                      message: category.name,
+                      child: Text(
+                        category.name,
+                        style: AppTypography.tableCellBold,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     if (category.description != null && category.description!.isNotEmpty)
                       Text(
@@ -171,6 +174,8 @@ class CategoriesView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.textSecondary),
                 tooltip: 'Edit Category',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () => context.go('/categories/${category.id}/edit'),
               ),
               IconButton(
@@ -180,6 +185,8 @@ class CategoriesView extends ConsumerWidget {
                   color: category.active ? AppColors.success : AppColors.textTertiary,
                 ),
                 tooltip: category.active ? 'Deactivate' : 'Activate',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () async {
                   final repo = ref.read(categoryRepositoryProvider);
                   try {
@@ -197,6 +204,8 @@ class CategoriesView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.error),
                 tooltip: 'Delete Category',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () async {
                   final confirmed = await AppConfirmationDialog.show(
                     context,

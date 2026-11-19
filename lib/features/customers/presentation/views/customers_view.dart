@@ -74,13 +74,13 @@ class CustomersView extends ConsumerWidget {
 
   List<DataColumn> _buildColumns() {
     return const [
-      DataColumn(label: Text('CUSTOMER')),
-      DataColumn(label: Text('CONTACT PHONE')),
-      DataColumn(label: Text('REGISTRATION DATE')),
-      DataColumn(label: Text('TOTAL ORDERS')),
-      DataColumn(label: Text('PURCHASE AMOUNT')),
-      DataColumn(label: Text('STATUS')),
-      DataColumn(label: Text('ACTIONS')),
+      DataColumn(label: Text('Customer')),
+      DataColumn(label: Text('Contact Phone')),
+      DataColumn(label: Text('Registration Date')),
+      DataColumn(label: Text('Total Orders')),
+      DataColumn(label: Text('Purchase Amount')),
+      DataColumn(label: Text('Status')),
+      DataColumn(label: Text('Actions')),
     ];
   }
 
@@ -159,6 +159,8 @@ class CustomersView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.textSecondary),
                 tooltip: 'View Profile & Orders',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () => context.go('/customers/${customer.id}'),
               ),
               IconButton(

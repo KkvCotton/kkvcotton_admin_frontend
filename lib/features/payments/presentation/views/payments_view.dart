@@ -91,13 +91,13 @@ class PaymentsView extends ConsumerWidget {
 
   List<DataColumn> _buildColumns() {
     return const [
-      DataColumn(label: Text('PAYMENT REF')),
-      DataColumn(label: Text('ORDER #')),
-      DataColumn(label: Text('AMOUNT')),
-      DataColumn(label: Text('RAZORPAY PAYMENT ID')),
-      DataColumn(label: Text('STATUS')),
-      DataColumn(label: Text('DATE')),
-      DataColumn(label: Text('ACTIONS')),
+      DataColumn(label: Text('Payment Ref')),
+      DataColumn(label: Text('Order #')),
+      DataColumn(label: Text('Amount')),
+      DataColumn(label: Text('Razorpay Payment ID')),
+      DataColumn(label: Text('Status')),
+      DataColumn(label: Text('Date')),
+      DataColumn(label: Text('Actions')),
     ];
   }
 
@@ -155,12 +155,16 @@ class PaymentsView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.textSecondary),
                 tooltip: 'View Payment Audit Details',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () => context.go('/payments/${payment.id}'),
               ),
               if (canRefund)
                 IconButton(
                   icon: const Icon(Icons.currency_exchange, size: 18, color: AppColors.error),
                   tooltip: 'Initiate Refund',
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  padding: const EdgeInsets.all(4),
                   onPressed: () async {
                     final refunded = await InitiateRefundDialog.show(
                       context,

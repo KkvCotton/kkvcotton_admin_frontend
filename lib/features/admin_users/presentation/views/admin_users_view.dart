@@ -93,12 +93,12 @@ class AdminUsersView extends ConsumerWidget {
 
   List<DataColumn> _buildColumns() {
     return const [
-      DataColumn(label: Text('STAFF USER')),
-      DataColumn(label: Text('ASSIGNED ROLES')),
-      DataColumn(label: Text('CONTACT PHONE')),
-      DataColumn(label: Text('LAST LOGIN')),
-      DataColumn(label: Text('STATUS')),
-      DataColumn(label: Text('ACTIONS')),
+      DataColumn(label: Text('Staff Member')),
+      DataColumn(label: Text('Assigned Roles')),
+      DataColumn(label: Text('Contact Phone')),
+      DataColumn(label: Text('Last Login')),
+      DataColumn(label: Text('Status')),
+      DataColumn(label: Text('Actions')),
     ];
   }
 
@@ -174,6 +174,8 @@ class AdminUsersView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.textSecondary),
                 tooltip: 'Edit Staff Permissions',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () async {
                   final rolesList = await ref.read(systemRolesProvider.future);
                   if (context.mounted) {

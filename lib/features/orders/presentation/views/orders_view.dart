@@ -117,13 +117,13 @@ class OrdersView extends ConsumerWidget {
 
   List<DataColumn> _buildColumns() {
     return const [
-      DataColumn(label: Text('ORDER #')),
-      DataColumn(label: Text('CUSTOMER')),
-      DataColumn(label: Text('ORDER DATE')),
-      DataColumn(label: Text('TOTAL AMOUNT')),
-      DataColumn(label: Text('PAYMENT STATUS')),
-      DataColumn(label: Text('ORDER STATUS')),
-      DataColumn(label: Text('ACTIONS')),
+      DataColumn(label: Text('Order #')),
+      DataColumn(label: Text('Customer')),
+      DataColumn(label: Text('Order Date')),
+      DataColumn(label: Text('Total Amount')),
+      DataColumn(label: Text('Payment Status')),
+      DataColumn(label: Text('Order Status')),
+      DataColumn(label: Text('Actions')),
     ];
   }
 
@@ -195,12 +195,16 @@ class OrdersView extends ConsumerWidget {
               IconButton(
                 icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.textSecondary),
                 tooltip: 'View Order Details',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () => context.go('/orders/${order.id}'),
               ),
               if (order.orderStatus != 'CANCELLED' && order.orderStatus != 'DELIVERED')
                 IconButton(
                   icon: const Icon(Icons.cancel_outlined, size: 18, color: AppColors.error),
                   tooltip: 'Cancel Order',
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  padding: const EdgeInsets.all(4),
                   onPressed: () async {
                     final reasonController = TextEditingController();
                     final confirmed = await AppConfirmationDialog.show(
