@@ -36,6 +36,14 @@ class DeliveriesView extends ConsumerWidget {
       onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
       child: deliveriesAsync.when(
         loading: () => AppDataTable<DeliveryModel>(
+          columnWidths: const {
+            0: IntrinsicColumnWidth(),
+            1: IntrinsicColumnWidth(),
+            2: FlexColumnWidth(2.5),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: const [],
           isLoading: true,
@@ -74,6 +82,14 @@ class DeliveriesView extends ConsumerWidget {
               ref.read(deliveryFilterProvider.notifier).state = filter.copyWith(status: val, page: 0);
             },
           ),
+          columnWidths: const {
+            0: IntrinsicColumnWidth(),
+            1: IntrinsicColumnWidth(),
+            2: FlexColumnWidth(2.5),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: [
             for (final del in pagedData.content)

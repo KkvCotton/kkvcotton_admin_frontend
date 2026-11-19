@@ -40,6 +40,14 @@ class CategoriesView extends ConsumerWidget {
       child: categoriesAsync.when(
         loading: () => AppDataTable<CategoryModel>(
           columnSpacing: 18,
+          columnWidths: const {
+            0: FlexColumnWidth(2.5),
+            1: IntrinsicColumnWidth(),
+            2: FlexColumnWidth(1.8),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: const [],
           isLoading: true,
@@ -63,6 +71,14 @@ class CategoriesView extends ConsumerWidget {
             },
           ),
           columnSpacing: 18,
+          columnWidths: const {
+            0: FlexColumnWidth(2.5),
+            1: IntrinsicColumnWidth(),
+            2: FlexColumnWidth(1.8),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: [
             for (final cat in pagedData.content) _buildRow(context, ref, cat),
@@ -133,8 +149,7 @@ class CategoriesView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 180),
+              Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,

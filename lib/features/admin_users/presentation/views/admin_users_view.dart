@@ -53,6 +53,14 @@ class AdminUsersView extends ConsumerWidget {
       onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
       child: usersAsync.when(
         loading: () => AppDataTable<AdminProfileModel>(
+          columnWidths: const {
+            0: FlexColumnWidth(2.8),
+            1: FlexColumnWidth(2.0),
+            2: IntrinsicColumnWidth(),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: const [],
           isLoading: true,
@@ -72,6 +80,14 @@ class AdminUsersView extends ConsumerWidget {
               ref.read(adminUserFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
             },
           ),
+          columnWidths: const {
+            0: FlexColumnWidth(2.8),
+            1: FlexColumnWidth(2.0),
+            2: IntrinsicColumnWidth(),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: [
             for (final user in pagedData.content)

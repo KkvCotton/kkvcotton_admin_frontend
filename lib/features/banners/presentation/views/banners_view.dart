@@ -40,6 +40,14 @@ class BannersView extends ConsumerWidget {
       onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
       child: bannersAsync.when(
         loading: () => AppDataTable<BannerModel>(
+          columnWidths: const {
+            0: FlexColumnWidth(2.8),
+            1: IntrinsicColumnWidth(),
+            2: FlexColumnWidth(1.8),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: const [],
           isLoading: true,
@@ -59,6 +67,14 @@ class BannersView extends ConsumerWidget {
               ref.read(bannerFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
             },
           ),
+          columnWidths: const {
+            0: FlexColumnWidth(2.8),
+            1: IntrinsicColumnWidth(),
+            2: FlexColumnWidth(1.8),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: [
             for (final banner in pagedData.content)
@@ -118,8 +134,7 @@ class BannersView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 260),
+              Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,

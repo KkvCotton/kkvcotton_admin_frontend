@@ -44,6 +44,15 @@ class ProductsView extends ConsumerWidget {
       onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
       child: productsAsync.when(
         loading: () => AppDataTable<ProductModel>(
+          columnWidths: const {
+            0: FlexColumnWidth(2.8),
+            1: IntrinsicColumnWidth(),
+            2: FlexColumnWidth(1.8),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+            6: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: const [],
           isLoading: true,
@@ -99,6 +108,15 @@ class ProductsView extends ConsumerWidget {
               ),
             ],
           ),
+          columnWidths: const {
+            0: FlexColumnWidth(2.8),
+            1: IntrinsicColumnWidth(),
+            2: FlexColumnWidth(1.8),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+            6: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: [
             for (final prod in pagedData.content)
@@ -159,8 +177,7 @@ class ProductsView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 280),
+              Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,

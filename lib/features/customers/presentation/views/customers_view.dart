@@ -34,6 +34,15 @@ class CustomersView extends ConsumerWidget {
       onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
       child: customersAsync.when(
         loading: () => AppDataTable<CustomerModel>(
+          columnWidths: const {
+            0: FlexColumnWidth(2.8),
+            1: IntrinsicColumnWidth(),
+            2: IntrinsicColumnWidth(),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+            6: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: const [],
           isLoading: true,
@@ -53,6 +62,15 @@ class CustomersView extends ConsumerWidget {
               ref.read(customerFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
             },
           ),
+          columnWidths: const {
+            0: FlexColumnWidth(2.8),
+            1: IntrinsicColumnWidth(),
+            2: IntrinsicColumnWidth(),
+            3: IntrinsicColumnWidth(),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+            6: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: [
             for (final cust in pagedData.content)

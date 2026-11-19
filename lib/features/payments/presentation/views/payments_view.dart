@@ -36,6 +36,15 @@ class PaymentsView extends ConsumerWidget {
       onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
       child: paymentsAsync.when(
         loading: () => AppDataTable<PaymentModel>(
+          columnWidths: const {
+            0: IntrinsicColumnWidth(),
+            1: IntrinsicColumnWidth(),
+            2: IntrinsicColumnWidth(),
+            3: FlexColumnWidth(2.5),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+            6: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: const [],
           isLoading: true,
@@ -70,6 +79,15 @@ class PaymentsView extends ConsumerWidget {
               ref.read(paymentFilterProvider.notifier).state = filter.copyWith(status: val, page: 0);
             },
           ),
+          columnWidths: const {
+            0: IntrinsicColumnWidth(),
+            1: IntrinsicColumnWidth(),
+            2: IntrinsicColumnWidth(),
+            3: FlexColumnWidth(2.5),
+            4: IntrinsicColumnWidth(),
+            5: IntrinsicColumnWidth(),
+            6: IntrinsicColumnWidth(),
+          },
           columns: _buildColumns(),
           rows: [
             for (final pay in pagedData.content)

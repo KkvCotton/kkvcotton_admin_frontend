@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
@@ -25,6 +26,7 @@ class AppDataTable<T> extends StatefulWidget {
   final double? columnSpacing;
   final double? horizontalMargin;
   final double? minWidth;
+  final Map<int, TableColumnWidth>? columnWidths;
 
   const AppDataTable({
     super.key,
@@ -47,6 +49,7 @@ class AppDataTable<T> extends StatefulWidget {
     this.columnSpacing,
     this.horizontalMargin,
     this.minWidth,
+    this.columnWidths,
   });
 
   @override
@@ -139,7 +142,74 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
               builder: (context, constraints) {
                 final double effectiveSpacing = widget.columnSpacing ?? 20.0;
                 final double effectiveMargin = widget.horizontalMargin ?? AppSpacing.lg;
-                final double minTableWidth = widget.minWidth ?? 0.0;
+                final double minTableWidth = widget.minWidth ?? 800.0;
+                final double tableWidth = math.max(constraints.maxWidth, minTableWidth);
+
+                final Widget tableWidget;
+                if (widget.columnWidths != null) {
+                  tableWidget = Table(
+                    columnWidths: widget.columnWidths!,
+                    defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                    border: const TableBorder(
+                      horizontalInside: BorderSide(color: AppColors.borderSubtle, width: 1),
+                    ),
+                    children: [
+                      // Header Row
+                      TableRow(
+                        decoration: BoxDecoration(
+                          color: AppColors.warmCream.withValues(alpha: 0.5),
+                        ),
+                        children: [
+                          for (int i = 0; i < widget.columns.length; i++)
+                            Container(
+                              height: 48,
+                              alignment: Alignment.centerLeft,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: (effectiveSpacing / 2).clamp(8.0, 16.0),
+                              ),
+                              child: DefaultTextStyle(
+                                style: AppTypography.tableHeader,
+                                child: widget.columns[i].label,
+                              ),
+                            ),
+                        ],
+                      ),
+                      // Data Rows
+                      for (int r = 0; r < widget.rows.length; r++)
+                        TableRow(
+                          decoration: BoxDecoration(
+                            color: widget.rows[r].color?.resolve({}) ?? Colors.transparent,
+                          ),
+                          children: [
+                            for (int c = 0; c < widget.rows[r].cells.length; c++)
+                              Container(
+                                constraints: const BoxConstraints(minHeight: 56),
+                                alignment: Alignment.centerLeft,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: (effectiveSpacing / 2).clamp(8.0, 16.0),
+                                  vertical: 8.0,
+                                ),
+                                child: widget.rows[r].cells[c].child,
+                              ),
+                          ],
+                        ),
+                    ],
+                  );
+                } else {
+                  tableWidget = DataTable(
+                    columns: widget.columns,
+                    rows: widget.rows,
+                    headingRowColor: WidgetStateProperty.all(
+                      AppColors.warmCream.withValues(alpha: 0.5),
+                    ),
+                    headingRowHeight: 48,
+                    dataRowMinHeight: 56,
+                    dataRowMaxHeight: 68,
+                    horizontalMargin: effectiveMargin,
+                    columnSpacing: effectiveSpacing,
+                    dividerThickness: 1,
+                  );
+                }
 
                 return RawScrollbar(
                   controller: _horizontalScrollController,
@@ -153,21 +223,9 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
                     controller: _horizontalScrollController,
                     scrollDirection: Axis.horizontal,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minWidth: minTableWidth),
-                      child: DataTable(
-                        columns: widget.columns,
-                        rows: widget.rows,
-                        headingRowColor: WidgetStateProperty.all(
-                          AppColors.warmCream.withValues(alpha: 0.5),
-                        ),
-                        headingRowHeight: 48,
-                        dataRowMinHeight: 56,
-                        dataRowMaxHeight: 68,
-                        horizontalMargin: effectiveMargin,
-                        columnSpacing: effectiveSpacing,
-                        dividerThickness: 1,
-                      ),
+                    child: SizedBox(
+                      width: tableWidth,
+                      child: tableWidget,
                     ),
                   ),
                 );
