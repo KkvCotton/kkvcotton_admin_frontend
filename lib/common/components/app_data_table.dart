@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
@@ -23,6 +22,9 @@ class AppDataTable<T> extends StatefulWidget {
   final Widget? searchWidget;
   final Widget? filterWidget;
   final String? tableTitle;
+  final double? columnSpacing;
+  final double? horizontalMargin;
+  final double? minWidth;
 
   const AppDataTable({
     super.key,
@@ -42,6 +44,9 @@ class AppDataTable<T> extends StatefulWidget {
     this.searchWidget,
     this.filterWidget,
     this.tableTitle,
+    this.columnSpacing,
+    this.horizontalMargin,
+    this.minWidth,
   });
 
   @override
@@ -132,16 +137,9 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
           else
             LayoutBuilder(
               builder: (context, constraints) {
-                final availableWidth = constraints.maxWidth;
-                final colCount = widget.columns.isNotEmpty ? widget.columns.length : 1;
-                // Estimated minimum base width per column: ~130px + horizontal margins
-                final estimatedBaseWidth = (colCount * 130.0) + (AppSpacing.lg * 2);
-                final extraWidth = availableWidth - estimatedBaseWidth;
-                final double adaptiveSpacing = (extraWidth > 0 && colCount > 1)
-                    ? math.min(56.0, math.max(AppSpacing.lg, (extraWidth / (colCount - 1)) + 12.0))
-                    : AppSpacing.lg;
-
-                final double minTableWidth = math.max(availableWidth, 900.0);
+                final double effectiveSpacing = widget.columnSpacing ?? 20.0;
+                final double effectiveMargin = widget.horizontalMargin ?? AppSpacing.lg;
+                final double minTableWidth = widget.minWidth ?? 0.0;
 
                 return RawScrollbar(
                   controller: _horizontalScrollController,
@@ -166,8 +164,8 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
                         headingRowHeight: 48,
                         dataRowMinHeight: 56,
                         dataRowMaxHeight: 68,
-                        horizontalMargin: AppSpacing.lg,
-                        columnSpacing: adaptiveSpacing,
+                        horizontalMargin: effectiveMargin,
+                        columnSpacing: effectiveSpacing,
                         dividerThickness: 1,
                       ),
                     ),

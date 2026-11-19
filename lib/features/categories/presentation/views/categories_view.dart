@@ -39,6 +39,7 @@ class CategoriesView extends ConsumerWidget {
       onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
       child: categoriesAsync.when(
         loading: () => AppDataTable<CategoryModel>(
+          columnSpacing: 18,
           columns: _buildColumns(),
           rows: const [],
           isLoading: true,
@@ -55,23 +56,29 @@ class CategoriesView extends ConsumerWidget {
             initialValue: filter.search,
             width: 280,
             onSearch: (val) {
-              ref.read(categoryFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
+              ref.read(categoryFilterProvider.notifier).state = filter.copyWith(
+                search: val,
+                page: 0,
+              );
             },
           ),
+          columnSpacing: 18,
           columns: _buildColumns(),
           rows: [
-            for (final cat in pagedData.content)
-              _buildRow(context, ref, cat),
+            for (final cat in pagedData.content) _buildRow(context, ref, cat),
           ],
           currentPage: pagedData.page,
           totalPages: pagedData.totalPages,
           totalElements: pagedData.totalElements,
           pageSize: pagedData.size,
           onPageChanged: (newPage) {
-            ref.read(categoryFilterProvider.notifier).state = filter.copyWith(page: newPage);
+            ref.read(categoryFilterProvider.notifier).state = filter.copyWith(
+              page: newPage,
+            );
           },
           emptyTitle: 'No Categories Found',
-          emptyMessage: 'No product categories are currently configured in the database.',
+          emptyMessage:
+              'No product categories are currently configured in the database.',
           emptyActionLabel: 'Add Category',
           onEmptyAction: () => context.go('/categories/new'),
         ),
@@ -90,7 +97,11 @@ class CategoriesView extends ConsumerWidget {
     ];
   }
 
-  DataRow _buildRow(BuildContext context, WidgetRef ref, CategoryModel category) {
+  DataRow _buildRow(
+    BuildContext context,
+    WidgetRef ref,
+    CategoryModel category,
+  ) {
     return DataRow(
       cells: [
         DataCell(
@@ -102,22 +113,28 @@ class CategoriesView extends ConsumerWidget {
                   width: 40,
                   height: 40,
                   color: AppColors.warmCream,
-                  child: category.imageUrl != null && category.imageUrl!.isNotEmpty
+                  child:
+                      category.imageUrl != null && category.imageUrl!.isNotEmpty
                       ? Image.network(
                           category.imageUrl!,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => const Icon(
-                            Icons.category_outlined,
-                            size: 20,
-                            color: AppColors.earthBrown,
-                          ),
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(
+                                Icons.category_outlined,
+                                size: 20,
+                                color: AppColors.earthBrown,
+                              ),
                         )
-                      : const Icon(Icons.category_outlined, color: AppColors.earthBrown, size: 20),
+                      : const Icon(
+                          Icons.category_outlined,
+                          color: AppColors.earthBrown,
+                          size: 20,
+                        ),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 280),
+                constraints: const BoxConstraints(maxWidth: 180),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,7 +148,8 @@ class CategoriesView extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (category.description != null && category.description!.isNotEmpty)
+                    if (category.description != null &&
+                        category.description!.isNotEmpty)
                       Text(
                         category.description!,
                         style: AppTypography.caption,
@@ -158,7 +176,10 @@ class CategoriesView extends ConsumerWidget {
         ),
 
         DataCell(
-          Text(category.parentName ?? 'Root Category', style: AppTypography.tableCellSecondary),
+          Text(
+            category.parentName ?? 'Root Category',
+            style: AppTypography.tableCellSecondary,
+          ),
         ),
 
         DataCell(
@@ -172,7 +193,11 @@ class CategoriesView extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.textSecondary),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
                 tooltip: 'Edit Category',
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: const EdgeInsets.all(4),
@@ -182,7 +207,9 @@ class CategoriesView extends ConsumerWidget {
                 icon: Icon(
                   category.active ? Icons.toggle_on : Icons.toggle_off,
                   size: 24,
-                  color: category.active ? AppColors.success : AppColors.textTertiary,
+                  color: category.active
+                      ? AppColors.success
+                      : AppColors.textTertiary,
                 ),
                 tooltip: category.active ? 'Deactivate' : 'Activate',
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -190,7 +217,10 @@ class CategoriesView extends ConsumerWidget {
                 onPressed: () async {
                   final repo = ref.read(categoryRepositoryProvider);
                   try {
-                    await repo.toggleCategoryStatus(category.id, !category.active);
+                    await repo.toggleCategoryStatus(
+                      category.id,
+                      !category.active,
+                    );
                     ref.invalidate(categoriesListProvider);
                   } catch (e) {
                     if (context.mounted) {
@@ -202,7 +232,11 @@ class CategoriesView extends ConsumerWidget {
                 },
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.error),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 18,
+                  color: AppColors.error,
+                ),
                 tooltip: 'Delete Category',
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: const EdgeInsets.all(4),
@@ -210,7 +244,8 @@ class CategoriesView extends ConsumerWidget {
                   final confirmed = await AppConfirmationDialog.show(
                     context,
                     title: 'Delete Category',
-                    message: 'Are you sure you want to delete category "${category.name}"? If products are linked to this category, the backend will prevent deletion.',
+                    message:
+                        'Are you sure you want to delete category "${category.name}"? If products are linked to this category, the backend will prevent deletion.',
                     confirmLabel: 'Delete',
                     isDestructive: true,
                   );
