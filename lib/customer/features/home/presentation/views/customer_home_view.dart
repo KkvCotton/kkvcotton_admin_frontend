@@ -434,7 +434,8 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
           const SizedBox(height: 16),
           categoriesAsync.when(
             data: (categories) {
-              if (categories.isEmpty) {
+              final activeCategories = categories.where((c) => c.active).toList();
+              if (activeCategories.isEmpty) {
                 return _buildEmptySection('No active categories found.');
               }
 
@@ -442,10 +443,10 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                 height: 120,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: categories.length,
+                  itemCount: activeCategories.length,
                   separatorBuilder: (context, index) => const SizedBox(width: 16),
                   itemBuilder: (context, index) {
-                    final cat = categories[index];
+                    final cat = activeCategories[index];
                     return InkWell(
                       onTap: () => context.push('/categories/${cat.slug}'),
                       borderRadius: AppDimensions.borderRadiusMedium,
@@ -463,11 +464,16 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                             CircleAvatar(
                               radius: 28,
                               backgroundColor: AppColors.warmCream,
-                              child: const Icon(
-                                Icons.texture,
-                                color: AppColors.earthBrown,
-                                size: 28,
-                              ),
+                              backgroundImage: (cat.imageUrl != null && cat.imageUrl!.isNotEmpty)
+                                  ? NetworkImage(cat.imageUrl!)
+                                  : null,
+                              child: (cat.imageUrl == null || cat.imageUrl!.isEmpty)
+                                  ? const Icon(
+                                      Icons.texture,
+                                      color: AppColors.earthBrown,
+                                      size: 28,
+                                    )
+                                  : null,
                             ),
                             const SizedBox(height: 8),
                             Text(

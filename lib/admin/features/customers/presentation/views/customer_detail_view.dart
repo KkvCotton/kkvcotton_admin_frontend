@@ -48,7 +48,7 @@ class CustomerDetailView extends ConsumerWidget {
                   text: 'Back to Customers',
                   icon: Icons.arrow_back,
                   variant: AppButtonVariant.outline,
-                  onPressed: () => context.go('/customers'),
+                  onPressed: () => context.go('/admin/customers'),
                 ),
                 const Spacer(),
                 AppStatusBadge.active(customer.active),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_dimensions.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
@@ -33,6 +34,20 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
       search: widget.initialSearch,
       sort: 'createdAt,desc',
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant ProductsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialCategorySlug != oldWidget.initialCategorySlug ||
+        widget.initialSearch != oldWidget.initialSearch) {
+      setState(() {
+        _filterParams = _filterParams.copyWith(
+          categorySlug: widget.initialCategorySlug,
+          search: widget.initialSearch,
+        );
+      });
+    }
   }
 
   @override
@@ -135,24 +150,39 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
             productsAsync.when(
               data: (products) {
                 if (products.isEmpty) {
+                  final isCategoryFilter = _filterParams.categorySlug != null &&
+                      _filterParams.categorySlug!.isNotEmpty;
                   return Container(
                     height: 300,
                     alignment: Alignment.center,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.inventory_2_outlined,
                           size: 48,
                           color: AppColors.textTertiary,
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'No products found matching your criteria.',
+                          isCategoryFilter
+                              ? 'No products currently in this collection.'
+                              : 'No products found matching your criteria.',
                           style: AppTypography.titleSmall.copyWith(
                             color: AppColors.textSecondary,
                           ),
                         ),
+                        if (isCategoryFilter) ...[
+                          const SizedBox(height: 16),
+                          OutlinedButton(
+                            onPressed: () => context.go('/products'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.earthBrown,
+                              side: const BorderSide(color: AppColors.earthBrown),
+                            ),
+                            child: const Text('Browse All Products'),
+                          ),
+                        ],
                       ],
                     ),
                   );

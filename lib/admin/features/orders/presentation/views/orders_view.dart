@@ -151,7 +151,7 @@ class OrdersView extends ConsumerWidget {
         // Order #
         DataCell(
           InkWell(
-            onTap: () => context.go('/orders/${order.id}'),
+            onTap: () => context.go('/admin/orders/${order.id}'),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
@@ -215,7 +215,7 @@ class OrdersView extends ConsumerWidget {
                 tooltip: 'View Order Details',
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/orders/${order.id}'),
+                onPressed: () => context.go('/admin/orders/${order.id}'),
               ),
               if (order.orderStatus != 'CANCELLED' && order.orderStatus != 'DELIVERED')
                 IconButton(

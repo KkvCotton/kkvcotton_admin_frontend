@@ -60,20 +60,33 @@ class _AppSearchFieldState extends State<AppSearchField> {
       child: TextField(
         controller: _controller,
         onChanged: _onChanged,
-        style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+        style: AppTypography.searchSmall.copyWith(color: AppColors.textPrimary),
         decoration: InputDecoration(
           hintText: widget.hint,
-          hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
-          prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+          hintStyle: AppTypography.searchSmall.copyWith(
+            color: AppColors.textTertiary,
+          ),
+          prefixIcon: const Icon(
+            Icons.search,
+            size: 20,
+            color: AppColors.textSecondary,
+          ),
           suffixIcon: _controller.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.close, size: 18, color: AppColors.textTertiary),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 18,
+                    color: AppColors.textTertiary,
+                  ),
                   onPressed: _onClear,
                 )
               : null,
           filled: true,
           fillColor: AppColors.surface,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 8,
+          ),
           border: OutlineInputBorder(
             borderRadius: AppSpacing.roundedMd,
             borderSide: const BorderSide(color: AppColors.border, width: 1),
@@ -84,7 +97,10 @@ class _AppSearchFieldState extends State<AppSearchField> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: AppSpacing.roundedMd,
-            borderSide: const BorderSide(color: AppColors.earthBrown, width: 1.5),
+            borderSide: const BorderSide(
+              color: AppColors.earthBrown,
+              width: 1.5,
+            ),
           ),
         ),
       ),

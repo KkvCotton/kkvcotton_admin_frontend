@@ -10,6 +10,8 @@ import 'package:kkvcotton_admin_frontend/customer/core/layout/customer_scaffold.
 import 'package:kkvcotton_admin_frontend/customer/shared/models/customer_models.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/cart/presentation/providers/cart_provider.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
+import 'package:kkvcotton_admin_frontend/customer/shared/widgets/customer_auth_dialog.dart';
 import '../providers/products_provider.dart';
 
 class ProductDetailView extends ConsumerStatefulWidget {
@@ -448,7 +450,12 @@ class _ProductDetailViewState extends ConsumerState<ProductDetailView> {
                             fabricInfo: product.fabricComposition,
                           ),
                         );
-                    context.push('/checkout');
+                    final auth = ref.read(customerAuthProvider);
+                    if (auth.isAuthenticated) {
+                      context.push('/checkout');
+                    } else {
+                      CustomerAuthDialog.show(context, redirectPath: '/checkout');
+                    }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.deepCharcoal,

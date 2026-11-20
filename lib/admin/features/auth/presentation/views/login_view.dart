@@ -38,7 +38,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
         );
 
     if (success && mounted) {
-      context.go('/dashboard');
+      context.go('/admin/dashboard');
     }
   }
 
@@ -111,6 +111,42 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       ),
                       const SizedBox(height: AppSpacing.xl),
 
+                      // Active Session Notification
+                      if (authState.isAuthenticated) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                          decoration: BoxDecoration(
+                            color: AppColors.warmCream.withValues(alpha: 0.7),
+                            borderRadius: AppSpacing.roundedMd,
+                            border: Border.all(color: AppColors.border, width: 1),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.verified_user_outlined, color: AppColors.earthBrown, size: 20),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  'Signed in as ${authState.admin?.fullName ?? "Admin"}',
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.deepCharcoal,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () => context.go('/admin/dashboard'),
+                                style: TextButton.styleFrom(
+                                  visualDensity: VisualDensity.compact,
+                                  foregroundColor: AppColors.earthBrown,
+                                ),
+                                child: const Text('Dashboard →'),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+
                       // Error Banner
                       if (authState.errorMessage != null) ...[
                         Container(
@@ -177,7 +213,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: () => context.go('/forgot-password'),
+                          onPressed: () => context.go('/admin/forgot-password'),
                           child: Text(
                             'Forgot Password?',
                             style: AppTypography.labelMedium.copyWith(color: AppColors.earthBrown),

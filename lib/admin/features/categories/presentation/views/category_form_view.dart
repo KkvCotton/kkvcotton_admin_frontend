@@ -76,9 +76,9 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
       _isActive = cat.active;
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load category: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to load category: $e')));
       }
     } finally {
       if (mounted) setState(() => _isLoadingInitial = false);
@@ -113,7 +113,11 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Upload failed: $e. You can also paste an image URL directly.')),
+            SnackBar(
+              content: Text(
+                'Upload failed: $e. You can also paste an image URL directly.',
+              ),
+            ),
           );
         }
       } finally {
@@ -131,12 +135,20 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
       final data = {
         'name': _nameController.text.trim(),
         'slug': _slugController.text.trim(),
-        'description': _descriptionController.text.trim().isNotEmpty ? _descriptionController.text.trim() : null,
+        'description': _descriptionController.text.trim().isNotEmpty
+            ? _descriptionController.text.trim()
+            : null,
         'parentId': _selectedParentId,
-        'imageUrl': _imageUrlController.text.trim().isNotEmpty ? _imageUrlController.text.trim() : null,
+        'imageUrl': _imageUrlController.text.trim().isNotEmpty
+            ? _imageUrlController.text.trim()
+            : null,
         'displayOrder': int.tryParse(_displayOrderController.text) ?? 1,
-        'metaTitle': _metaTitleController.text.trim().isNotEmpty ? _metaTitleController.text.trim() : null,
-        'metaDescription': _metaDescriptionController.text.trim().isNotEmpty ? _metaDescriptionController.text.trim() : null,
+        'metaTitle': _metaTitleController.text.trim().isNotEmpty
+            ? _metaTitleController.text.trim()
+            : null,
+        'metaDescription': _metaDescriptionController.text.trim().isNotEmpty
+            ? _metaDescriptionController.text.trim()
+            : null,
         'isActive': _isActive,
         'active': _isActive,
       };
@@ -151,7 +163,7 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
       ref.invalidate(allCategoriesDropdownProvider);
 
       if (mounted) {
-        context.go('/categories');
+        context.go('/admin/categories');
       }
     } catch (e) {
       if (mounted) {
@@ -176,7 +188,11 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
     return AdminLayout(
       title: isEdit ? 'Edit Category' : 'Create New Category',
       subtitle: 'Define taxonomic grouping, navigation hierarchy, and SEO tags',
-      breadcrumbs: ['KKV Cotton', 'Categories', isEdit ? 'Edit Category' : 'New Category'],
+      breadcrumbs: [
+        'KKV Cotton',
+        'Categories',
+        isEdit ? 'Edit Category' : 'New Category',
+      ],
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -194,7 +210,10 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Category Details', style: AppTypography.headlineSmall),
+                          Text(
+                            'Category Details',
+                            style: AppTypography.headlineSmall,
+                          ),
                           const SizedBox(height: AppSpacing.lg),
 
                           Row(
@@ -206,7 +225,10 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                                   hint: 'e.g. Pure Cotton Sarees',
                                   controller: _nameController,
                                   onChanged: _onNameChanged,
-                                  validator: (v) => FormValidators.required(v, 'Category name is required'),
+                                  validator: (v) => FormValidators.required(
+                                    v,
+                                    'Category name is required',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.md),
@@ -216,7 +238,10 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                                   label: 'URL Slug *',
                                   hint: 'pure-cotton-sarees',
                                   controller: _slugController,
-                                  validator: (v) => FormValidators.required(v, 'URL slug is required'),
+                                  validator: (v) => FormValidators.required(
+                                    v,
+                                    'URL slug is required',
+                                  ),
                                 ),
                               ),
                             ],
@@ -228,15 +253,22 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                             loading: () => const SizedBox(),
                             error: (_, _) => const SizedBox(),
                             data: (cats) {
-                              final eligibleParents = cats.where((c) => c.id != widget.categoryId).toList();
+                              final eligibleParents = cats
+                                  .where((c) => c.id != widget.categoryId)
+                                  .toList();
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Parent Category (Optional)', style: AppTypography.labelMedium),
+                                  Text(
+                                    'Parent Category (Optional)',
+                                    style: AppTypography.labelMedium,
+                                  ),
                                   const SizedBox(height: 6),
                                   DropdownButtonFormField<int?>(
                                     initialValue: _selectedParentId,
-                                    decoration: const InputDecoration(hintText: 'None (Root Category)'),
+                                    decoration: const InputDecoration(
+                                      hintText: 'None (Root Category)',
+                                    ),
                                     items: [
                                       const DropdownMenuItem<int?>(
                                         value: null,
@@ -248,7 +280,8 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                                           child: Text(c.name),
                                         ),
                                     ],
-                                    onChanged: (val) => setState(() => _selectedParentId = val),
+                                    onChanged: (val) =>
+                                        setState(() => _selectedParentId = val),
                                   ),
                                   const SizedBox(height: AppSpacing.md),
                                 ],
@@ -276,7 +309,10 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                                       label: 'Category Thumbnail Image URL',
                                       hint: 'https://... or upload local image asset',
                                       controller: _imageUrlController,
-                                      prefixIcon: const Icon(Icons.image, size: 20),
+                                      prefixIcon: const Icon(
+                                        Icons.image,
+                                        size: 20,
+                                      ),
                                       onChanged: (_) => setState(() {}),
                                     ),
                                     const SizedBox(height: AppSpacing.sm),
@@ -284,6 +320,10 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                                       alignment: Alignment.centerLeft,
                                       child: AppButton(
                                         text: 'Upload Category Image',
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: AppSpacing.md,
+                                          horizontal: AppSpacing.md,
+                                        ),
                                         icon: Icons.upload_file,
                                         variant: AppButtonVariant.outline,
                                         isLoading: _isUploadingImage,
@@ -300,14 +340,19 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('Image Preview', style: AppTypography.labelMedium),
+                                    Text(
+                                      'Image Preview',
+                                      style: AppTypography.labelMedium,
+                                    ),
                                     const SizedBox(height: 6),
                                     Container(
                                       height: 90,
                                       decoration: BoxDecoration(
                                         color: AppColors.warmCream,
                                         borderRadius: AppSpacing.roundedMd,
-                                        border: Border.all(color: AppColors.border),
+                                        border: Border.all(
+                                          color: AppColors.border,
+                                        ),
                                       ),
                                       clipBehavior: Clip.antiAlias,
                                       child: _imageUrlController.text.isNotEmpty
@@ -315,12 +360,24 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                                               _imageUrlController.text,
                                               fit: BoxFit.cover,
                                               width: double.infinity,
-                                              errorBuilder: (context, error, stackTrace) => Center(
-                                                child: Text('Invalid link', style: AppTypography.caption),
-                                              ),
+                                              errorBuilder:
+                                                  (
+                                                    context,
+                                                    error,
+                                                    stackTrace,
+                                                  ) => Center(
+                                                    child: Text(
+                                                      'Invalid link',
+                                                      style:
+                                                          AppTypography.caption,
+                                                    ),
+                                                  ),
                                             )
                                           : Center(
-                                              child: Text('No image', style: AppTypography.caption),
+                                              child: Text(
+                                                'No image',
+                                                style: AppTypography.caption,
+                                              ),
                                             ),
                                     ),
                                   ],
@@ -344,11 +401,20 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                               const SizedBox(width: AppSpacing.lg),
                               Expanded(
                                 child: SwitchListTile(
-                                  title: Text('Active Status', style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600)),
-                                  subtitle: Text('Visible on storefront', style: AppTypography.bodySmall),
+                                  title: Text(
+                                    'Active Status',
+                                    style: AppTypography.titleSmall.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    'Visible on storefront',
+                                    style: AppTypography.bodySmall,
+                                  ),
                                   value: _isActive,
                                   activeThumbColor: AppColors.earthBrown,
-                                  onChanged: (val) => setState(() => _isActive = val),
+                                  onChanged: (val) =>
+                                      setState(() => _isActive = val),
                                 ),
                               ),
                             ],
@@ -366,7 +432,10 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Search Engine Optimization (SEO)', style: AppTypography.headlineSmall),
+                          Text(
+                            'Search Engine Optimization (SEO)',
+                            style: AppTypography.headlineSmall,
+                          ),
                           const SizedBox(height: AppSpacing.lg),
 
                           AppTextField(
@@ -395,7 +464,7 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                       AppButton(
                         text: 'Cancel',
                         variant: AppButtonVariant.outline,
-                        onPressed: () => context.go('/categories'),
+                        onPressed: () => context.go('/admin/categories'),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       AppButton(

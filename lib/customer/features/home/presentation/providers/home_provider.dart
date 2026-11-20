@@ -9,7 +9,8 @@ final activeBannersProvider = FutureProvider<List<CustomerBanner>>((ref) async {
 
 final categoryTreeProvider = FutureProvider<List<CustomerCategory>>((ref) async {
   final repo = ref.watch(customerCatalogRepositoryProvider);
-  return repo.getCategoryTree();
+  final categories = await repo.getCategoryTree();
+  return categories.where((c) => c.active).toList();
 });
 
 final featuredProductsProvider = FutureProvider<List<CustomerProduct>>((ref) async {

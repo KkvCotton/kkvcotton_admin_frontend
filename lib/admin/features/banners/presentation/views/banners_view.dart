@@ -32,7 +32,7 @@ class BannersView extends ConsumerWidget {
       primaryAction: AppButton(
         text: 'Add New Banner',
         icon: Icons.add,
-        onPressed: () => context.go('/banners/new'),
+        onPressed: () => context.go('/admin/banners/new'),
       ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
@@ -90,7 +90,7 @@ class BannersView extends ConsumerWidget {
           emptyTitle: 'No Banners Configured',
           emptyMessage: 'No promotional banners have been created yet. Launch your first marketing banner.',
           emptyActionLabel: 'Add New Banner',
-          onEmptyAction: () => context.go('/banners/new'),
+          onEmptyAction: () => context.go('/admin/banners/new'),
         ),
       ),
     );
@@ -206,7 +206,7 @@ class BannersView extends ConsumerWidget {
                 tooltip: 'Edit Banner',
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/banners/${banner.id}/edit'),
+                onPressed: () => context.go('/admin/banners/${banner.id}/edit'),
               ),
               IconButton(
                 icon: Icon(

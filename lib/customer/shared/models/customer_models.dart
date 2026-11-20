@@ -113,6 +113,7 @@ class CustomerCategory {
   final String? description;
   final String? imageUrl;
   final int displayOrder;
+  final bool active;
   final List<CustomerCategory> children;
 
   const CustomerCategory({
@@ -122,19 +123,25 @@ class CustomerCategory {
     this.description,
     this.imageUrl,
     this.displayOrder = 0,
+    this.active = true,
     this.children = const [],
   });
 
   factory CustomerCategory.fromJson(dynamic raw) {
     final json = raw as Map<String, dynamic>;
     final rawChildren = json['children'] as List<dynamic>? ?? [];
+    final bool active = json['active'] as bool? ??
+        (json['status'] != null
+            ? json['status'].toString().toUpperCase() == 'ACTIVE'
+            : true);
     return CustomerCategory(
       id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name']?.toString() ?? '',
       slug: json['slug']?.toString() ?? '',
       description: json['description']?.toString(),
-      imageUrl: json['imageUrl']?.toString(),
+      imageUrl: json['imageUrl']?.toString() ?? json['image']?.toString(),
       displayOrder: (json['displayOrder'] as num?)?.toInt() ?? 0,
+      active: active,
       children: rawChildren.map((c) => CustomerCategory.fromJson(c)).toList(),
     );
   }

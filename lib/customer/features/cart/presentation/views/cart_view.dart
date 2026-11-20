@@ -7,6 +7,8 @@ import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
 import 'package:kkvcotton_admin_frontend/customer/core/layout/customer_scaffold.dart';
+import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
+import 'package:kkvcotton_admin_frontend/customer/shared/widgets/customer_auth_dialog.dart';
 import '../providers/cart_provider.dart';
 
 class CartView extends ConsumerStatefulWidget {
@@ -38,6 +40,15 @@ class _CartViewState extends ConsumerState<CartView> {
           ? 'Coupon "$code" successfully applied!'
           : 'Invalid coupon code. Try "COTTON10" or "KKVWELCOME"';
     });
+  }
+
+  void _proceedToCheckout() {
+    final auth = ref.read(customerAuthProvider);
+    if (auth.isAuthenticated) {
+      context.push('/checkout');
+    } else {
+      CustomerAuthDialog.show(context, redirectPath: '/checkout');
+    }
   }
 
   @override
@@ -417,7 +428,7 @@ class _CartViewState extends ConsumerState<CartView> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () => context.push('/checkout'),
+              onPressed: _proceedToCheckout,
               icon: const Icon(Icons.lock_outline, size: 18),
               label: const Text('Proceed to Checkout'),
               style: ElevatedButton.styleFrom(

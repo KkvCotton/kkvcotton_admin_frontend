@@ -126,7 +126,7 @@ class DeliveriesView extends ConsumerWidget {
         // Tracking Number
         DataCell(
           InkWell(
-            onTap: () => context.go('/deliveries/${delivery.id}'),
+            onTap: () => context.go('/admin/deliveries/${delivery.id}'),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
@@ -205,7 +205,7 @@ class DeliveriesView extends ConsumerWidget {
                 tooltip: 'View Dispatch Timeline',
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/deliveries/${delivery.id}'),
+                onPressed: () => context.go('/admin/deliveries/${delivery.id}'),
               ),
             ],
           ),

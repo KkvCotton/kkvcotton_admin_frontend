@@ -13,6 +13,7 @@ class AppButton extends StatelessWidget {
   final bool isLoading;
   final double? width;
   final double height;
+  final EdgeInsetsGeometry? padding;
 
   const AppButton({
     super.key,
@@ -23,6 +24,7 @@ class AppButton extends StatelessWidget {
     this.isLoading = false,
     this.width,
     this.height = 42,
+    this.padding,
   });
 
   @override
@@ -63,6 +65,7 @@ class AppButton extends StatelessWidget {
             foregroundColor: AppColors.cottonWhite,
             disabledBackgroundColor: AppColors.earthBrown.withValues(alpha: 0.5),
             minimumSize: Size(width ?? 0, height),
+            padding: padding,
             shape: const RoundedRectangleBorder(borderRadius: AppSpacing.roundedMd),
             elevation: 0,
           ),
@@ -78,6 +81,7 @@ class AppButton extends StatelessWidget {
             foregroundColor: AppColors.deepCharcoal,
             disabledBackgroundColor: AppColors.warmCream.withValues(alpha: 0.5),
             minimumSize: Size(width ?? 0, height),
+            padding: padding,
             shape: const RoundedRectangleBorder(borderRadius: AppSpacing.roundedMd),
             elevation: 0,
           ),
@@ -92,6 +96,7 @@ class AppButton extends StatelessWidget {
             foregroundColor: AppColors.deepCharcoal,
             side: const BorderSide(color: AppColors.border, width: 1),
             minimumSize: Size(width ?? 0, height),
+            padding: padding,
             shape: const RoundedRectangleBorder(borderRadius: AppSpacing.roundedMd),
           ),
           child: child,
@@ -106,6 +111,7 @@ class AppButton extends StatelessWidget {
             foregroundColor: Colors.white,
             disabledBackgroundColor: AppColors.error.withValues(alpha: 0.5),
             minimumSize: Size(width ?? 0, height),
+            padding: padding,
             shape: const RoundedRectangleBorder(borderRadius: AppSpacing.roundedMd),
             elevation: 0,
           ),
@@ -119,6 +125,7 @@ class AppButton extends StatelessWidget {
           style: TextButton.styleFrom(
             foregroundColor: AppColors.earthBrown,
             minimumSize: Size(width ?? 0, height),
+            padding: padding,
           ),
           child: child,
         );

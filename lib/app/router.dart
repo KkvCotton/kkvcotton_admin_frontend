@@ -39,6 +39,7 @@ import 'package:kkvcotton_admin_frontend/customer/features/orders/presentation/v
 import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/views/customer_login_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/views/customer_register_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/views/customer_forgot_password_view.dart';
+import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/profile/presentation/views/customer_profile_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/addresses/presentation/views/customer_addresses_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/support/presentation/views/customer_support_view.dart';
@@ -55,8 +56,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Handle Admin Route Scoping & Security Isolation
       if (location.startsWith('/admin')) {
+        // Entering /admin or /admin/ in URL path redirects directly to the admin panel login page
         if (location == '/admin' || location == '/admin/') {
-          return authState.isAuthenticated ? '/admin/dashboard' : '/admin/login';
+          return '/admin/login';
         }
 
         final isAdminPublicRoute = location == '/admin/login' ||
@@ -71,16 +73,19 @@ final routerProvider = Provider<GoRouter>((ref) {
           return null;
         }
 
-        // 2. If authenticated as Admin, redirect away from admin login to /admin/dashboard
+        // 2. Super Admin role guard
         if (authState.isAuthenticated) {
-          if (isAdminPublicRoute) {
-            return '/admin/dashboard';
-          }
-
-          // 3. Super Admin role guard
           if (location.startsWith('/admin/admin-users') && !authState.isSuperAdmin) {
             return '/admin/dashboard';
           }
+        }
+      }
+
+      // Customer Protected Routes (Checkout requires login)
+      if (location == '/checkout') {
+        final customerAuth = ref.read(customerAuthProvider);
+        if (!customerAuth.isAuthenticated) {
+          return '/login?redirect=/checkout';
         }
       }
 
@@ -122,7 +127,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/products',
-        builder: (context, state) => const ProductsView(),
+        builder: (context, state) {
+          final cat = state.uri.queryParameters['category'];
+          final search = state.uri.queryParameters['search'] ?? state.uri.queryParameters['q'];
+          return ProductsView(initialCategorySlug: cat, initialSearch: search);
+        },
         routes: [
           GoRoute(
             path: ':slug',
@@ -343,6 +352,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 class _AuthListenable extends ChangeNotifier {
   _AuthListenable(this._ref) {
     _ref.listen<AuthState>(authNotifierProvider, (_, _) {
+      notifyListeners();
+    });
+    _ref.listen<CustomerAuthState>(customerAuthProvider, (_, _) {
       notifyListeners();
     });
   }

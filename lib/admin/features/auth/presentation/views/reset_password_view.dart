@@ -108,7 +108,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
                           const SizedBox(height: AppSpacing.xl),
                           AppButton(
                             text: 'Proceed to Sign In',
-                            onPressed: () => context.go('/login'),
+                            onPressed: () => context.go('/admin/login'),
                             height: 44,
                           ),
                         ],
@@ -122,7 +122,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
                             Align(
                               alignment: Alignment.centerLeft,
                               child: TextButton.icon(
-                                onPressed: () => context.go('/login'),
+                                onPressed: () => context.go('/admin/login'),
                                 icon: const Icon(Icons.arrow_back, size: 16),
                                 label: const Text('Back to Login'),
                               ),

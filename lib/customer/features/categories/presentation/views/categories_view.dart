@@ -48,7 +48,8 @@ class CategoriesView extends ConsumerWidget {
 
             categoriesAsync.when(
               data: (categories) {
-                if (categories.isEmpty) {
+                final activeCategories = categories.where((c) => c.active).toList();
+                if (activeCategories.isEmpty) {
                   return Container(
                     height: 200,
                     alignment: Alignment.center,
@@ -62,7 +63,7 @@ class CategoriesView extends ConsumerWidget {
                 return GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: categories.length,
+                  itemCount: activeCategories.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: colCount,
                     crossAxisSpacing: 16,
@@ -70,9 +71,15 @@ class CategoriesView extends ConsumerWidget {
                     childAspectRatio: isMobile ? 2.4 : 1.8,
                   ),
                   itemBuilder: (context, index) {
-                    final cat = categories[index];
+                    final cat = activeCategories[index];
+                    final targetSlug = cat.slug.isNotEmpty
+                        ? cat.slug
+                        : cat.name
+                            .toLowerCase()
+                            .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+                            .replaceAll(RegExp(r'^-+|-+$'), '');
                     return InkWell(
-                      onTap: () => context.push('/categories/${cat.slug}'),
+                      onTap: () => context.push('/categories/$targetSlug'),
                       borderRadius: AppDimensions.borderRadiusMedium,
                       child: Container(
                         padding: const EdgeInsets.all(16),
@@ -86,11 +93,16 @@ class CategoriesView extends ConsumerWidget {
                             CircleAvatar(
                               radius: 32,
                               backgroundColor: AppColors.warmCream,
-                              child: const Icon(
-                                Icons.texture,
-                                size: 32,
-                                color: AppColors.earthBrown,
-                              ),
+                              backgroundImage: (cat.imageUrl != null && cat.imageUrl!.isNotEmpty)
+                                  ? NetworkImage(cat.imageUrl!)
+                                  : null,
+                              child: (cat.imageUrl == null || cat.imageUrl!.isEmpty)
+                                  ? const Icon(
+                                      Icons.texture,
+                                      size: 32,
+                                      color: AppColors.earthBrown,
+                                    )
+                                  : null,
                             ),
                             const SizedBox(width: 16),
                             Expanded(

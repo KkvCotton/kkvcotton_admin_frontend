@@ -127,7 +127,7 @@ class PaymentsView extends ConsumerWidget {
         // Internal Payment Ref
         DataCell(
           InkWell(
-            onTap: () => context.go('/payments/${payment.id}'),
+            onTap: () => context.go('/admin/payments/${payment.id}'),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
@@ -175,7 +175,7 @@ class PaymentsView extends ConsumerWidget {
                 tooltip: 'View Payment Audit Details',
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/payments/${payment.id}'),
+                onPressed: () => context.go('/admin/payments/${payment.id}'),
               ),
               if (canRefund)
                 IconButton(

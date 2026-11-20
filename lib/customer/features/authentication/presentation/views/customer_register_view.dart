@@ -46,7 +46,12 @@ class _CustomerRegisterViewState extends ConsumerState<CustomerRegisterView> {
         );
 
     if (success && mounted) {
-      context.go('/');
+      final redirect = GoRouterState.of(context).uri.queryParameters['redirect'];
+      if (redirect != null && redirect.isNotEmpty) {
+        context.go(redirect);
+      } else {
+        context.go('/');
+      }
     }
   }
 
@@ -228,7 +233,16 @@ class _CustomerRegisterViewState extends ConsumerState<CustomerRegisterView> {
                       style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
                     ),
                     TextButton(
-                      onPressed: () => context.push('/login'),
+                      onPressed: () {
+                        final redirect =
+                            GoRouterState.of(context).uri.queryParameters['redirect'];
+                        if (redirect != null && redirect.isNotEmpty) {
+                          context
+                              .push('/login?redirect=${Uri.encodeComponent(redirect)}');
+                        } else {
+                          context.push('/login');
+                        }
+                      },
                       child: const Text('Sign In'),
                     ),
                   ],

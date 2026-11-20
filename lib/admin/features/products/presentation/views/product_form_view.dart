@@ -35,7 +35,9 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
   final _discountPriceController = TextEditingController();
   final _stockController = TextEditingController(text: '0');
   final _lowStockThresholdController = TextEditingController(text: '5');
-  final _materialController = TextEditingController(text: '100% Pure Combed Cotton');
+  final _materialController = TextEditingController(
+    text: '100% Pure Combed Cotton',
+  );
   final _fabricInfoController = TextEditingController();
   final _weightController = TextEditingController();
   final _sizesController = TextEditingController();
@@ -105,9 +107,9 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
       _imageUrlController.text = prod.primaryImageUrl;
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load product: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to load product: $e')));
       }
     } finally {
       if (mounted) setState(() => _isLoadingInitial = false);
@@ -124,8 +126,14 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
 
       if (_skuController.text.isEmpty && val.isNotEmpty) {
         final words = val.trim().split(RegExp(r'\s+'));
-        final prefix = words.take(2).map((w) => w.substring(0, w.length >= 3 ? 3 : w.length).toUpperCase()).join('-');
-        _skuController.text = 'KKV-$prefix-${DateTime.now().millisecondsSinceEpoch % 10000}';
+        final prefix = words
+            .take(2)
+            .map(
+              (w) => w.substring(0, w.length >= 3 ? 3 : w.length).toUpperCase(),
+            )
+            .join('-');
+        _skuController.text =
+            'KKV-$prefix-${DateTime.now().millisecondsSinceEpoch % 10000}';
       }
     }
   }
@@ -147,7 +155,11 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Upload failed: $e. You can also paste an image URL directly.')),
+            SnackBar(
+              content: Text(
+                'Upload failed: $e. You can also paste an image URL directly.',
+              ),
+            ),
           );
         }
       } finally {
@@ -189,8 +201,12 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
         'sku': _skuController.text.trim(),
         'slug': _slugController.text.trim(),
         'categoryId': _selectedCategoryId,
-        'shortDescription': _shortDescController.text.trim().isNotEmpty ? _shortDescController.text.trim() : null,
-        'fullDescription': _fullDescController.text.trim().isNotEmpty ? _fullDescController.text.trim() : null,
+        'shortDescription': _shortDescController.text.trim().isNotEmpty
+            ? _shortDescController.text.trim()
+            : null,
+        'fullDescription': _fullDescController.text.trim().isNotEmpty
+            ? _fullDescController.text.trim()
+            : null,
         'price': price,
         'discountPrice': discountPrice,
         'stockQuantity': stock,
@@ -198,11 +214,19 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
         'status': _status,
         'isFeatured': _isFeatured,
         'isNewArrival': _isNewArrival,
-        'material': _materialController.text.trim().isNotEmpty ? _materialController.text.trim() : null,
-        'fabricInfo': _fabricInfoController.text.trim().isNotEmpty ? _fabricInfoController.text.trim() : null,
+        'material': _materialController.text.trim().isNotEmpty
+            ? _materialController.text.trim()
+            : null,
+        'fabricInfo': _fabricInfoController.text.trim().isNotEmpty
+            ? _fabricInfoController.text.trim()
+            : null,
         'weightGrams': weight,
-        'availableSizes': _sizesController.text.trim().isNotEmpty ? _sizesController.text.trim() : null,
-        'availableColours': _coloursController.text.trim().isNotEmpty ? _coloursController.text.trim() : null,
+        'availableSizes': _sizesController.text.trim().isNotEmpty
+            ? _sizesController.text.trim()
+            : null,
+        'availableColours': _coloursController.text.trim().isNotEmpty
+            ? _coloursController.text.trim()
+            : null,
         'images': images,
       };
 
@@ -213,11 +237,14 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
       }
 
       ref.invalidate(productsListProvider);
-      if (mounted) context.go('/products');
+      if (mounted) context.go('/admin/products');
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(backgroundColor: AppColors.error, content: Text(e.toString())),
+          SnackBar(
+            backgroundColor: AppColors.error,
+            content: Text(e.toString()),
+          ),
         );
       }
     } finally {
@@ -234,7 +261,12 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
     return AdminLayout(
       title: isEdit ? 'Edit Product' : 'Add New Textile Product',
       subtitle: 'Specify fabric parameters, SKU identifiers, pricing, and initial stock quantities',
-      breadcrumbs: ['KKV Cotton', 'Catalog', 'Products', isEdit ? 'Edit' : 'New'],
+      breadcrumbs: [
+        'KKV Cotton',
+        'Catalog',
+        'Products',
+        isEdit ? 'Edit' : 'New',
+      ],
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -253,7 +285,10 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Product Identification & Category', style: AppTypography.headlineSmall),
+                          Text(
+                            'Product Identification & Category',
+                            style: AppTypography.headlineSmall,
+                          ),
                           const SizedBox(height: AppSpacing.lg),
 
                           Row(
@@ -262,10 +297,14 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                                 flex: 3,
                                 child: AppTextField(
                                   label: 'Product Name *',
-                                  hint: 'e.g. Coimbatore Soft Pure Cotton Saree',
+                                  hint:
+                                      'e.g. Coimbatore Soft Pure Cotton Saree',
                                   controller: _nameController,
                                   onChanged: _onNameChanged,
-                                  validator: (v) => FormValidators.required(v, 'Product name is required'),
+                                  validator: (v) => FormValidators.required(
+                                    v,
+                                    'Product name is required',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.md),
@@ -275,7 +314,10 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                                   label: 'Product SKU *',
                                   hint: 'KKV-SAR-001',
                                   controller: _skuController,
-                                  validator: (v) => FormValidators.required(v, 'SKU is required'),
+                                  validator: (v) => FormValidators.required(
+                                    v,
+                                    'SKU is required',
+                                  ),
                                 ),
                               ),
                             ],
@@ -286,21 +328,34 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                             children: [
                               Expanded(
                                 child: categoriesAsync.when(
-                                  loading: () => const Text('Loading categories...'),
-                                  error: (_, _) => const Text('Failed to load categories'),
+                                  loading: () =>
+                                      const Text('Loading categories...'),
+                                  error: (_, _) =>
+                                      const Text('Failed to load categories'),
                                   data: (cats) => Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text('Category *', style: AppTypography.labelMedium),
+                                      Text(
+                                        'Category *',
+                                        style: AppTypography.labelMedium,
+                                      ),
                                       const SizedBox(height: 6),
                                       DropdownButtonFormField<int>(
                                         initialValue: _selectedCategoryId,
-                                        decoration: const InputDecoration(hintText: 'Select Category'),
+                                        decoration: const InputDecoration(
+                                          hintText: 'Select Category',
+                                        ),
                                         items: [
                                           for (final c in cats)
-                                            DropdownMenuItem(value: c.id, child: Text(c.name)),
+                                            DropdownMenuItem(
+                                              value: c.id,
+                                              child: Text(c.name),
+                                            ),
                                         ],
-                                        onChanged: (val) => setState(() => _selectedCategoryId = val),
+                                        onChanged: (val) => setState(
+                                          () => _selectedCategoryId = val,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -312,7 +367,10 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                                   label: 'URL Slug *',
                                   hint: 'coimbatore-soft-pure-cotton-saree',
                                   controller: _slugController,
-                                  validator: (v) => FormValidators.required(v, 'Slug is required'),
+                                  validator: (v) => FormValidators.required(
+                                    v,
+                                    'Slug is required',
+                                  ),
                                 ),
                               ),
                             ],
@@ -347,7 +405,10 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Pricing & Inventory Stock', style: AppTypography.headlineSmall),
+                          Text(
+                            'Pricing & Inventory Stock',
+                            style: AppTypography.headlineSmall,
+                          ),
                           const SizedBox(height: AppSpacing.lg),
 
                           Row(
@@ -357,8 +418,12 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                                   label: 'Retail Price (₹) *',
                                   hint: '1499.00',
                                   controller: _priceController,
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  validator: (v) => FormValidators.positiveNumber(v, 'Price'),
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  validator: (v) =>
+                                      FormValidators.positiveNumber(v, 'Price'),
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.md),
@@ -367,7 +432,10 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                                   label: 'Discounted Price (₹) (Optional)',
                                   hint: '1299.00',
                                   controller: _discountPriceController,
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.md),
@@ -406,7 +474,10 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Textile Specifications & Media', style: AppTypography.headlineSmall),
+                          Text(
+                            'Textile Specifications & Media',
+                            style: AppTypography.headlineSmall,
+                          ),
                           const SizedBox(height: AppSpacing.lg),
 
                           Row(
@@ -472,7 +543,10 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                                       label: 'Primary Product Image URL',
                                       hint: 'https://... or upload image',
                                       controller: _imageUrlController,
-                                      prefixIcon: const Icon(Icons.image_outlined, size: 20),
+                                      prefixIcon: const Icon(
+                                        Icons.image_outlined,
+                                        size: 20,
+                                      ),
                                       onChanged: (_) => setState(() {}),
                                     ),
                                     const SizedBox(height: AppSpacing.sm),
@@ -480,6 +554,10 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                                       alignment: Alignment.centerLeft,
                                       child: AppButton(
                                         text: 'Upload Product Photo',
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: AppSpacing.md,
+                                          horizontal: AppSpacing.md,
+                                        ),
                                         icon: Icons.upload_file,
                                         variant: AppButtonVariant.outline,
                                         isLoading: _isUploadingImage,
@@ -496,14 +574,19 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('Preview', style: AppTypography.labelMedium),
+                                    Text(
+                                      'Preview',
+                                      style: AppTypography.labelMedium,
+                                    ),
                                     const SizedBox(height: 6),
                                     Container(
                                       height: 90,
                                       decoration: BoxDecoration(
                                         color: AppColors.warmCream,
                                         borderRadius: AppSpacing.roundedMd,
-                                        border: Border.all(color: AppColors.border),
+                                        border: Border.all(
+                                          color: AppColors.border,
+                                        ),
                                       ),
                                       clipBehavior: Clip.antiAlias,
                                       child: _imageUrlController.text.isNotEmpty
@@ -511,12 +594,25 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                                               _imageUrlController.text,
                                               fit: BoxFit.cover,
                                               width: double.infinity,
-                                              errorBuilder: (context, error, stackTrace) => Center(
-                                                child: Text('Invalid link', style: AppTypography.captionSmall),
-                                              ),
+                                              errorBuilder:
+                                                  (
+                                                    context,
+                                                    error,
+                                                    stackTrace,
+                                                  ) => Center(
+                                                    child: Text(
+                                                      'Invalid link',
+                                                      style: AppTypography
+                                                          .captionSmall,
+                                                    ),
+                                                  ),
                                             )
                                           : Center(
-                                              child: Text('No photo', style: AppTypography.captionSmall),
+                                              child: Text(
+                                                'No photo',
+                                                style:
+                                                    AppTypography.captionSmall,
+                                              ),
                                             ),
                                     ),
                                   ],
@@ -532,36 +628,57 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                               Expanded(
                                 child: CheckboxListTile(
                                   title: const Text('Featured Product'),
-                                  subtitle: const Text('Highlight on home storefront'),
+                                  subtitle: const Text(
+                                    'Highlight on home storefront',
+                                  ),
                                   value: _isFeatured,
                                   activeColor: AppColors.earthBrown,
-                                  onChanged: (val) => setState(() => _isFeatured = val ?? false),
+                                  onChanged: (val) => setState(
+                                    () => _isFeatured = val ?? false,
+                                  ),
                                 ),
                               ),
                               Expanded(
                                 child: CheckboxListTile(
                                   title: const Text('New Arrival Flag'),
-                                  subtitle: const Text('Display NEW badge on catalog'),
+                                  subtitle: const Text(
+                                    'Display NEW badge on catalog',
+                                  ),
                                   value: _isNewArrival,
                                   activeColor: AppColors.earthBrown,
-                                  onChanged: (val) => setState(() => _isNewArrival = val ?? false),
+                                  onChanged: (val) => setState(
+                                    () => _isNewArrival = val ?? false,
+                                  ),
                                 ),
                               ),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('Product Status', style: AppTypography.labelMedium),
+                                    Text(
+                                      'Product Status',
+                                      style: AppTypography.labelMedium,
+                                    ),
                                     const SizedBox(height: 6),
                                     DropdownButtonFormField<String>(
                                       initialValue: _status,
                                       items: const [
-                                        DropdownMenuItem(value: 'ACTIVE', child: Text('Active (Visible)')),
-                                        DropdownMenuItem(value: 'INACTIVE', child: Text('Inactive (Draft)')),
-                                        DropdownMenuItem(value: 'OUT_OF_STOCK', child: Text('Out of Stock')),
+                                        DropdownMenuItem(
+                                          value: 'ACTIVE',
+                                          child: Text('Active (Visible)'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'INACTIVE',
+                                          child: Text('Inactive (Draft)'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'OUT_OF_STOCK',
+                                          child: Text('Out of Stock'),
+                                        ),
                                       ],
                                       onChanged: (val) {
-                                        if (val != null) setState(() => _status = val);
+                                        if (val != null)
+                                          setState(() => _status = val);
                                       },
                                     ),
                                   ],
@@ -582,7 +699,7 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
                       AppButton(
                         text: 'Cancel',
                         variant: AppButtonVariant.outline,
-                        onPressed: () => context.go('/products'),
+                        onPressed: () => context.go('/admin/products'),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       AppButton(

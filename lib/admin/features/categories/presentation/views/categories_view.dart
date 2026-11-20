@@ -31,7 +31,7 @@ class CategoriesView extends ConsumerWidget {
       primaryAction: AppButton(
         text: 'Add Category',
         icon: Icons.add,
-        onPressed: () => context.go('/categories/new'),
+        onPressed: () => context.go('/admin/categories/new'),
       ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
@@ -96,7 +96,7 @@ class CategoriesView extends ConsumerWidget {
           emptyMessage:
               'No product categories are currently configured in the database.',
           emptyActionLabel: 'Add Category',
-          onEmptyAction: () => context.go('/categories/new'),
+          onEmptyAction: () => context.go('/admin/categories/new'),
         ),
       ),
     );
@@ -216,7 +216,7 @@ class CategoriesView extends ConsumerWidget {
                 tooltip: 'Edit Category',
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/categories/${category.id}/edit'),
+                onPressed: () => context.go('/admin/categories/${category.id}/edit'),
               ),
               IconButton(
                 icon: Icon(

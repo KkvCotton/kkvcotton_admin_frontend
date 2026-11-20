@@ -156,7 +156,7 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
                     text: 'Back to Orders',
                     icon: Icons.arrow_back,
                     variant: AppButtonVariant.outline,
-                    onPressed: () => context.go('/orders'),
+                    onPressed: () => context.go('/admin/orders'),
                   ),
                   const Spacer(),
                   if (canCancel) ...[

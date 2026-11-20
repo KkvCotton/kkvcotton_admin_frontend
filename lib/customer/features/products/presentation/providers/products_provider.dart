@@ -63,13 +63,71 @@ final customerProductsProvider =
     FutureProvider.family<List<CustomerProduct>, ProductFilterParams>(
         (ref, params) async {
   final repo = ref.watch(customerCatalogRepositoryProvider);
-  return repo.getProducts(
+
+  int? resolvedCategoryId = params.categoryId;
+  if (resolvedCategoryId == null &&
+      params.categorySlug != null &&
+      params.categorySlug!.trim().isNotEmpty) {
+    final cat = await repo.getCategoryBySlug(params.categorySlug!.trim());
+    if (cat != null && !cat.active) {
+      // Category is inactive - customers should not see products from inactive categories
+      return <CustomerProduct>[];
+    }
+    if (cat != null && cat.id > 0) {
+      resolvedCategoryId = cat.id;
+    }
+  }
+
+  final products = await repo.getProducts(
     search: params.search,
-    categoryId: params.categoryId,
+    categoryId: resolvedCategoryId,
+    categorySlug: params.categorySlug,
     page: params.page,
     size: params.size,
     sort: params.sort,
   );
+
+  // If a category filter was requested, guarantee that only related products are returned
+  if ((params.categorySlug != null && params.categorySlug!.trim().isNotEmpty) ||
+      resolvedCategoryId != null) {
+    final targetSlug = params.categorySlug?.trim().toLowerCase() ?? '';
+    String norm(String s) =>
+        s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+    final normTarget = norm(targetSlug);
+
+    return products.where((product) {
+      // 1. Direct Category ID match
+      if (resolvedCategoryId != null && product.categoryId == resolvedCategoryId) {
+        return true;
+      }
+      // 2. Direct Category Slug match
+      if (targetSlug.isNotEmpty &&
+          product.categorySlug != null &&
+          norm(product.categorySlug!) == normTarget) {
+        return true;
+      }
+      // 3. Category Name slug match
+      if (normTarget.isNotEmpty) {
+        final catNameNorm = norm(product.categoryName);
+        if (catNameNorm == normTarget ||
+            catNameNorm.contains(normTarget) ||
+            normTarget.contains(catNameNorm)) {
+          return true;
+        }
+      }
+      // 4. Keyword tokens match in product name
+      if (normTarget.isNotEmpty) {
+        final tokens = normTarget.split('-').where((t) => t.length >= 4);
+        final prodNameNorm = norm(product.name);
+        if (tokens.any((t) => prodNameNorm.contains(t))) {
+          return true;
+        }
+      }
+      return false;
+    }).toList();
+  }
+
+  return products;
 });
 
 final customerProductDetailProvider =

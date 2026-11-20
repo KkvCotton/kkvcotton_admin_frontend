@@ -83,9 +83,8 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
       _isActive = banner.active;
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load banner: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Failed to load banner: $e')));
       }
     } finally {
       if (mounted) setState(() => _isLoadingInitial = false);
@@ -109,7 +108,11 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Upload failed: $e. You can also paste an image URL directly.')),
+            SnackBar(
+              content: Text(
+                'Upload failed: $e. You can also paste an image URL directly.',
+              ),
+            ),
           );
         }
       } finally {
@@ -126,12 +129,20 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
       final repo = ref.read(bannerRepositoryProvider);
       final data = {
         'title': _titleController.text.trim(),
-        'subtitle': _subtitleController.text.trim().isNotEmpty ? _subtitleController.text.trim() : null,
-        'description': _descriptionController.text.trim().isNotEmpty ? _descriptionController.text.trim() : null,
+        'subtitle': _subtitleController.text.trim().isNotEmpty
+            ? _subtitleController.text.trim()
+            : null,
+        'description': _descriptionController.text.trim().isNotEmpty
+            ? _descriptionController.text.trim()
+            : null,
         'desktopImageUrl': _desktopImageController.text.trim(),
-        'mobileImageUrl': _mobileImageController.text.trim().isNotEmpty ? _mobileImageController.text.trim() : null,
+        'mobileImageUrl': _mobileImageController.text.trim().isNotEmpty
+            ? _mobileImageController.text.trim()
+            : null,
         'redirectType': _redirectType,
-        'redirectUrl': _redirectUrlController.text.trim().isNotEmpty ? _redirectUrlController.text.trim() : null,
+        'redirectUrl': _redirectUrlController.text.trim().isNotEmpty
+            ? _redirectUrlController.text.trim()
+            : null,
         'displayPosition': _displayPosition,
         'displayOrder': int.tryParse(_displayOrderController.text) ?? 1,
         'startDate': _startDate?.toIso8601String(),
@@ -148,13 +159,12 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
 
       ref.invalidate(bannersListProvider);
       if (mounted) {
-        context.go('/banners');
+        context.go('/admin/banners');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save banner: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Failed to save banner: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -168,8 +178,13 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
 
     return AdminLayout(
       title: isEdit ? 'Edit Promotional Banner' : 'Create Promotional Banner',
-      subtitle: 'Configure creative imagery, scheduling, and navigation redirection',
-      breadcrumbs: ['KKV Cotton', 'Banners', isEdit ? 'Edit Banner' : 'Create Banner'],
+      subtitle:
+          'Configure creative imagery, scheduling, and navigation redirection',
+      breadcrumbs: [
+        'KKV Cotton',
+        'Banners',
+        isEdit ? 'Edit Banner' : 'Create Banner',
+      ],
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -187,9 +202,15 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Banner Creatives & Media', style: AppTypography.headlineSmall),
+                          Text(
+                            'Banner Creatives & Media',
+                            style: AppTypography.headlineSmall,
+                          ),
                           const SizedBox(height: AppSpacing.xs),
-                          Text('Provide high-resolution desktop and mobile textile banner assets', style: AppTypography.bodySmall),
+                          Text(
+                            'Provide high-resolution desktop and mobile textile banner assets',
+                            style: AppTypography.bodySmall,
+                          ),
                           const SizedBox(height: AppSpacing.lg),
 
                           // Desktop Image Input with file upload & preview
@@ -204,8 +225,14 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                                       label: 'Desktop Banner Image URL *',
                                       hint: 'https://... or upload local image',
                                       controller: _desktopImageController,
-                                      prefixIcon: const Icon(Icons.link, size: 20),
-                                      validator: (v) => FormValidators.required(v, 'Desktop image URL is required'),
+                                      prefixIcon: const Icon(
+                                        Icons.link,
+                                        size: 20,
+                                      ),
+                                      validator: (v) => FormValidators.required(
+                                        v,
+                                        'Desktop image URL is required',
+                                      ),
                                       onChanged: (_) => setState(() {}),
                                     ),
                                     const SizedBox(height: AppSpacing.sm),
@@ -213,6 +240,10 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                                       alignment: Alignment.centerLeft,
                                       child: AppButton(
                                         text: 'Upload Desktop Image File',
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: AppSpacing.md,
+                                          horizontal: AppSpacing.md,
+                                        ),
                                         icon: Icons.upload_file,
                                         variant: AppButtonVariant.outline,
                                         isLoading: _isUploadingDesktop,
@@ -230,27 +261,47 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('Asset Preview', style: AppTypography.labelMedium),
+                                    Text(
+                                      'Asset Preview',
+                                      style: AppTypography.labelMedium,
+                                    ),
                                     const SizedBox(height: 6),
                                     Container(
                                       height: 120,
                                       decoration: BoxDecoration(
                                         color: AppColors.warmCream,
                                         borderRadius: AppSpacing.roundedMd,
-                                        border: Border.all(color: AppColors.border),
+                                        border: Border.all(
+                                          color: AppColors.border,
+                                        ),
                                       ),
                                       clipBehavior: Clip.antiAlias,
-                                      child: _desktopImageController.text.isNotEmpty
+                                      child:
+                                          _desktopImageController
+                                              .text
+                                              .isNotEmpty
                                           ? Image.network(
                                               _desktopImageController.text,
                                               fit: BoxFit.cover,
                                               width: double.infinity,
-                                              errorBuilder: (context, error, stackTrace) => Center(
-                                                child: Text('Invalid image link', style: AppTypography.caption),
-                                              ),
+                                              errorBuilder:
+                                                  (
+                                                    context,
+                                                    error,
+                                                    stackTrace,
+                                                  ) => Center(
+                                                    child: Text(
+                                                      'Invalid image link',
+                                                      style:
+                                                          AppTypography.caption,
+                                                    ),
+                                                  ),
                                             )
                                           : Center(
-                                              child: Text('No image selected', style: AppTypography.caption),
+                                              child: Text(
+                                                'No image selected',
+                                                style: AppTypography.caption,
+                                              ),
                                             ),
                                     ),
                                   ],
@@ -264,7 +315,10 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                             label: 'Mobile Banner Image URL (Optional)',
                             hint: 'Optimized vertical or compact banner creative for mobile viewports',
                             controller: _mobileImageController,
-                            prefixIcon: const Icon(Icons.phone_android, size: 20),
+                            prefixIcon: const Icon(
+                              Icons.phone_android,
+                              size: 20,
+                            ),
                           ),
                         ],
                       ),
@@ -279,14 +333,20 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Banner Content & Placement', style: AppTypography.headlineSmall),
+                          Text(
+                            'Banner Content & Placement',
+                            style: AppTypography.headlineSmall,
+                          ),
                           const SizedBox(height: AppSpacing.lg),
 
                           AppTextField(
                             label: 'Banner Title *',
                             hint: 'e.g. Festive Handloom Sarees Collection',
                             controller: _titleController,
-                            validator: (v) => FormValidators.required(v, 'Banner title is required'),
+                            validator: (v) => FormValidators.required(
+                              v,
+                              'Banner title is required',
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.md),
 
@@ -311,17 +371,32 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('Display Position', style: AppTypography.labelMedium),
+                                    Text(
+                                      'Display Position',
+                                      style: AppTypography.labelMedium,
+                                    ),
                                     const SizedBox(height: 6),
                                     DropdownButtonFormField<String>(
                                       initialValue: _displayPosition,
                                       items: const [
-                                        DropdownMenuItem(value: 'HOME_HERO', child: Text('Home Hero Carousel')),
-                                        DropdownMenuItem(value: 'HOME_PROMO', child: Text('Home Promotional Strip')),
-                                        DropdownMenuItem(value: 'COLLECTION_HEADER', child: Text('Collection Header')),
+                                        DropdownMenuItem(
+                                          value: 'HOME_HERO',
+                                          child: Text('Home Hero Carousel'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'HOME_PROMO',
+                                          child: Text('Home Promotional Strip'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'COLLECTION_HEADER',
+                                          child: Text('Collection Header'),
+                                        ),
                                       ],
                                       onChanged: (val) {
-                                        if (val != null) setState(() => _displayPosition = val);
+                                        if (val != null)
+                                          setState(
+                                            () => _displayPosition = val,
+                                          );
                                       },
                                     ),
                                   ],
@@ -347,17 +422,30 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('Redirect Target Type', style: AppTypography.labelMedium),
+                                    Text(
+                                      'Redirect Target Type',
+                                      style: AppTypography.labelMedium,
+                                    ),
                                     const SizedBox(height: 6),
                                     DropdownButtonFormField<String>(
                                       initialValue: _redirectType,
                                       items: const [
-                                        DropdownMenuItem(value: 'CATEGORY', child: Text('Category Page')),
-                                        DropdownMenuItem(value: 'PRODUCT', child: Text('Specific Product')),
-                                        DropdownMenuItem(value: 'EXTERNAL', child: Text('External Custom URL')),
+                                        DropdownMenuItem(
+                                          value: 'CATEGORY',
+                                          child: Text('Category Page'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'PRODUCT',
+                                          child: Text('Specific Product'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'EXTERNAL',
+                                          child: Text('External Custom URL'),
+                                        ),
                                       ],
                                       onChanged: (val) {
-                                        if (val != null) setState(() => _redirectType = val);
+                                        if (val != null)
+                                          setState(() => _redirectType = val);
                                       },
                                     ),
                                   ],
@@ -369,7 +457,10 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                                   label: 'Redirect Target Value *',
                                   hint: 'Slug or URL, e.g. /category/pure-cotton-sarees',
                                   controller: _redirectUrlController,
-                                  validator: (v) => FormValidators.required(v, 'Redirect target is required'),
+                                  validator: (v) => FormValidators.required(
+                                    v,
+                                    'Redirect target is required',
+                                  ),
                                 ),
                               ),
                             ],
@@ -394,7 +485,8 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                                       firstDate: DateTime(2025),
                                       lastDate: DateTime(2030),
                                     );
-                                    if (picked != null) setState(() => _startDate = picked);
+                                    if (picked != null)
+                                      setState(() => _startDate = picked);
                                   },
                                 ),
                               ),
@@ -410,11 +502,16 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                                   onPressed: () async {
                                     final picked = await showDatePicker(
                                       context: context,
-                                      initialDate: _endDate ?? DateTime.now().add(const Duration(days: 30)),
+                                      initialDate:
+                                          _endDate ??
+                                          DateTime.now().add(
+                                            const Duration(days: 30),
+                                          ),
                                       firstDate: DateTime(2025),
                                       lastDate: DateTime(2030),
                                     );
-                                    if (picked != null) setState(() => _endDate = picked);
+                                    if (picked != null)
+                                      setState(() => _endDate = picked);
                                   },
                                 ),
                               ),
@@ -425,8 +522,16 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                           // Active Switch
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: Text('Banner Active Status', style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600)),
-                            subtitle: Text('When enabled, this banner is displayed live to storefront visitors', style: AppTypography.bodySmall),
+                            title: Text(
+                              'Banner Active Status',
+                              style: AppTypography.titleSmall.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              'When enabled, this banner is displayed live to storefront visitors',
+                              style: AppTypography.bodySmall,
+                            ),
                             value: _isActive,
                             activeThumbColor: AppColors.earthBrown,
                             onChanged: (val) => setState(() => _isActive = val),
@@ -445,7 +550,7 @@ class _BannerFormViewState extends ConsumerState<BannerFormView> {
                       AppButton(
                         text: 'Cancel',
                         variant: AppButtonVariant.outline,
-                        onPressed: () => context.go('/banners'),
+                        onPressed: () => context.go('/admin/banners'),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       AppButton(

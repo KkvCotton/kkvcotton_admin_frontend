@@ -81,7 +81,7 @@ class _DeliveryDetailViewState extends ConsumerState<DeliveryDetailView> {
                     text: 'Back to Deliveries',
                     icon: Icons.arrow_back,
                     variant: AppButtonVariant.outline,
-                    onPressed: () => context.go('/deliveries'),
+                    onPressed: () => context.go('/admin/deliveries'),
                   ),
                   const Spacer(),
                   if (!isDelivered && !isFailed) ...[

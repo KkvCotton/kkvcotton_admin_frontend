@@ -52,7 +52,7 @@ class PaymentDetailView extends ConsumerWidget {
                     text: 'Back to Payments',
                     icon: Icons.arrow_back,
                     variant: AppButtonVariant.outline,
-                    onPressed: () => context.go('/payments'),
+                    onPressed: () => context.go('/admin/payments'),
                   ),
                   const Spacer(),
                   if (canRefund)

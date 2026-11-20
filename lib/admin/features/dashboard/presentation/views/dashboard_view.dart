@@ -27,7 +27,8 @@ class DashboardView extends ConsumerWidget {
 
     return AdminLayout(
       title: 'Store Dashboard',
-      subtitle: 'Real-time sales, order fulfillment, and textile inventory analytics',
+      subtitle:
+          'Real-time sales, order fulfillment, and textile inventory analytics',
       breadcrumbs: const ['KKV Cotton', 'Dashboard'],
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
@@ -42,7 +43,9 @@ class DashboardView extends ConsumerWidget {
 
           // Main Dashboard Body
           metricsAsync.when(
-            loading: () => const LoadingIndicator(message: 'Retrieving live statistics from backend...'),
+            loading: () => const LoadingIndicator(
+              message: 'Retrieving live statistics from backend...',
+            ),
             error: (err, _) => ErrorStateView(
               error: err,
               onRetry: () => ref.refresh(dashboardMetricsProvider),
@@ -68,7 +71,11 @@ class DashboardView extends ConsumerWidget {
     );
   }
 
-  Widget _buildToolbar(BuildContext context, WidgetRef ref, String currentRange) {
+  Widget _buildToolbar(
+    BuildContext context,
+    WidgetRef ref,
+    String currentRange,
+  ) {
     const ranges = [
       {'key': 'today', 'label': 'Today'},
       {'key': '7days', 'label': 'Last 7 Days'},
@@ -93,7 +100,11 @@ class DashboardView extends ConsumerWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.earthBrown),
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      size: 16,
+                      color: AppColors.earthBrown,
+                    ),
                     const SizedBox(width: AppSpacing.xs),
                     Text('Date Range:', style: AppTypography.labelMedium),
                     const SizedBox(width: AppSpacing.sm),
@@ -107,16 +118,21 @@ class DashboardView extends ConsumerWidget {
                       selected: currentRange == r['key'],
                       onSelected: (selected) {
                         if (selected) {
-                          ref.read(selectedDateRangeProvider.notifier).state = r['key']!;
+                          ref.read(selectedDateRangeProvider.notifier).state =
+                              r['key']!;
                         }
                       },
                       selectedColor: AppColors.earthBrown,
                       labelStyle: AppTypography.labelMedium.copyWith(
-                        color: currentRange == r['key'] ? Colors.white : AppColors.deepCharcoal,
+                        color: currentRange == r['key']
+                            ? Colors.white
+                            : AppColors.deepCharcoal,
                       ),
                       backgroundColor: AppColors.warmCream,
                       side: BorderSide(
-                        color: currentRange == r['key'] ? AppColors.earthBrown : AppColors.border,
+                        color: currentRange == r['key']
+                            ? AppColors.earthBrown
+                            : AppColors.border,
                       ),
                     ),
                   ),
@@ -127,6 +143,10 @@ class DashboardView extends ConsumerWidget {
               icon: Icons.refresh,
               variant: AppButtonVariant.outline,
               height: 36,
+              padding: const EdgeInsets.symmetric(
+                vertical: AppSpacing.md,
+                horizontal: AppSpacing.md,
+              ),
               onPressed: () {
                 ref.invalidate(dashboardMetricsProvider);
                 ref.invalidate(salesOverviewProvider);
@@ -138,7 +158,10 @@ class DashboardView extends ConsumerWidget {
     );
   }
 
-  Widget _buildMetricCards(BuildContext context, DashboardMetricsModel metrics) {
+  Widget _buildMetricCards(
+    BuildContext context,
+    DashboardMetricsModel metrics,
+  ) {
     final isDesktop = AppSpacing.isDesktop(context);
     final isTablet = AppSpacing.isTablet(context);
 
@@ -163,11 +186,12 @@ class DashboardView extends ConsumerWidget {
         AppMetricCard(
           title: 'Total Orders',
           value: metrics.totalOrders.toString(),
-          subtitle: '${metrics.pendingOrders} pending • ${metrics.deliveredOrders} delivered',
+          subtitle:
+              '${metrics.pendingOrders} pending • ${metrics.deliveredOrders} delivered',
           icon: Icons.shopping_bag_outlined,
           iconColor: AppColors.info,
           iconBackgroundColor: AppColors.infoLight,
-          onTap: () => context.go('/orders'),
+          onTap: () => context.go('/admin/orders'),
         ),
         AppMetricCard(
           title: 'Total Customers',
@@ -176,7 +200,7 @@ class DashboardView extends ConsumerWidget {
           icon: Icons.people_outline,
           iconColor: AppColors.earthBrown,
           iconBackgroundColor: AppColors.warmCream,
-          onTap: () => context.go('/customers'),
+          onTap: () => context.go('/admin/customers'),
         ),
         AppMetricCard(
           title: 'Low Stock Alert',
@@ -185,7 +209,7 @@ class DashboardView extends ConsumerWidget {
           icon: Icons.warning_amber_rounded,
           iconColor: AppColors.warning,
           iconBackgroundColor: AppColors.warningLight,
-          onTap: () => context.go('/products'),
+          onTap: () => context.go('/admin/products'),
         ),
       ],
     );
@@ -212,7 +236,10 @@ class DashboardView extends ConsumerWidget {
                   children: [
                     Text('Sales Overview', style: AppTypography.headlineSmall),
                     const SizedBox(height: 2),
-                    Text('Revenue trajectory across period', style: AppTypography.bodySmall),
+                    Text(
+                      'Revenue trajectory across period',
+                      style: AppTypography.bodySmall,
+                    ),
                   ],
                 ),
                 const Icon(Icons.trending_up, color: AppColors.earthBrown),
@@ -224,110 +251,185 @@ class DashboardView extends ConsumerWidget {
               child: salesAsync.when(
                 loading: () => const LoadingIndicator(),
                 error: (err, _) => Center(
-                  child: Text('Sales breakdown API pending', style: AppTypography.bodySmall),
+                  child: Text(
+                    'Sales breakdown API pending',
+                    style: AppTypography.bodySmall,
+                  ),
                 ),
                 data: (points) {
                   if (points.isEmpty) {
                     return Center(
-                      child: Text('No revenue events in selected timeframe', style: AppTypography.bodySmall),
+                      child: Text(
+                        'No revenue events in selected timeframe',
+                        style: AppTypography.bodySmall,
+                      ),
                     );
                   }
 
-                  final maxAmount = points.fold<double>(0.0, (prev, p) => p.amount > prev ? p.amount : prev);
-                  final effectiveMaxY = maxAmount > 0 ? maxAmount * 1.25 : 1000.0;
-                  final int labelStep = points.length > 7 ? (points.length / 5).ceil() : 1;
+                  final maxAmount = points.fold<double>(
+                    0.0,
+                    (prev, p) => p.amount > prev ? p.amount : prev,
+                  );
+                  final effectiveMaxY = maxAmount > 0
+                      ? maxAmount * 1.25
+                      : 1000.0;
+                  final int labelStep = points.length > 7
+                      ? (points.length / 5).ceil()
+                      : 1;
 
-                  return LineChart(
-                    LineChartData(
-                      minY: 0,
-                      maxY: effectiveMaxY,
-                      gridData: const FlGridData(show: false),
-                      lineTouchData: LineTouchData(
-                        touchTooltipData: LineTouchTooltipData(
-                          getTooltipColor: (_) => AppColors.deepCharcoal,
-                          tooltipRoundedRadius: 8,
-                          getTooltipItems: (touchedSpots) {
-                            return touchedSpots.map((spot) {
-                              final index = spot.x.toInt();
-                              final rawLabel = (index >= 0 && index < points.length)
-                                  ? points[index].label
-                                  : '';
-                              return LineTooltipItem(
-                                '$rawLabel\n',
-                                AppTypography.caption.copyWith(
-                                  color: AppColors.naturalBeige,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                children: [
-                                  TextSpan(
-                                    text: CurrencyFormatter.format(spot.y),
-                                    style: AppTypography.titleSmall.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }).toList();
-                          },
-                        ),
-                      ),
-                      titlesData: FlTitlesData(
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 28,
-                            interval: 1,
-                            getTitlesWidget: (val, meta) {
-                              final index = val.toInt();
-                              if (val != index.toDouble()) return const SizedBox();
-                              if (index < 0 || index >= points.length) return const SizedBox();
-                              if (index % labelStep != 0 && index != points.length - 1) return const SizedBox();
-
-                              final raw = points[index].label;
-                              String display = raw;
-                              final parsed = DateTime.tryParse(raw);
-                              if (parsed != null) {
-                                display = '${parsed.day}/${parsed.month}';
-                              } else if (raw.contains('-') && raw.length >= 8) {
-                                final parts = raw.split('-');
-                                if (parts.length >= 3) {
-                                  display = '${int.tryParse(parts[2]) ?? parts[2]}/${int.tryParse(parts[1]) ?? parts[1]}';
+                  return Padding(
+                    padding: const EdgeInsets.only(
+                      right: 20,
+                      left: 10,
+                      top: 16,
+                      bottom: 4,
+                    ),
+                    child: LineChart(
+                      LineChartData(
+                        minY: 0,
+                        maxY: effectiveMaxY,
+                        clipData: const FlClipData.none(),
+                        gridData: const FlGridData(show: false),
+                        lineTouchData: LineTouchData(
+                          touchTooltipData: LineTouchTooltipData(
+                            getTooltipColor: (_) => AppColors.deepCharcoal,
+                            tooltipRoundedRadius: 8,
+                            tooltipPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            fitInsideHorizontally: true,
+                            fitInsideVertically: true,
+                            getTooltipItems: (touchedSpots) {
+                              return touchedSpots.map((spot) {
+                                final index = spot.x.toInt();
+                                final rawLabel =
+                                    (index >= 0 && index < points.length)
+                                    ? points[index].label
+                                    : '';
+                                String formattedDate = rawLabel;
+                                final parsed = DateTime.tryParse(rawLabel);
+                                if (parsed != null) {
+                                  const months = [
+                                    'Jan',
+                                    'Feb',
+                                    'Mar',
+                                    'Apr',
+                                    'May',
+                                    'Jun',
+                                    'Jul',
+                                    'Aug',
+                                    'Sep',
+                                    'Oct',
+                                    'Nov',
+                                    'Dec',
+                                  ];
+                                  formattedDate =
+                                      '${parsed.day} ${months[parsed.month - 1]} ${parsed.year}';
                                 }
-                              }
-
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  display,
-                                  style: AppTypography.caption.copyWith(
-                                    fontSize: 10,
-                                    color: AppColors.textSecondary,
+                                return LineTooltipItem(
+                                  '$formattedDate\n',
+                                  AppTypography.caption.copyWith(
+                                    color: AppColors.naturalBeige,
                                     fontWeight: FontWeight.w500,
+                                    fontSize: 11,
                                   ),
-                                ),
-                              );
+                                  children: [
+                                    TextSpan(
+                                      text: CurrencyFormatter.format(spot.y),
+                                      style: AppTypography.titleSmall.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList();
                             },
                           ),
                         ),
-                        leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      ),
-                      borderData: FlBorderData(show: false),
-                      lineBarsData: [
-                        LineChartBarData(
-                          spots: [
-                            for (int i = 0; i < points.length; i++)
-                              FlSpot(i.toDouble(), points[i].amount),
-                          ],
-                          isCurved: true,
-                          color: AppColors.earthBrown,
-                          barWidth: 3,
-                          dotData: const FlDotData(show: true),
+                        titlesData: FlTitlesData(
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 32,
+                              interval: 1,
+                              getTitlesWidget: (val, meta) {
+                                final index = val.toInt();
+                                if (val != index.toDouble()) {
+                                  return const SizedBox();
+                                }
+                                if (index < 0 || index >= points.length) {
+                                  return const SizedBox();
+                                }
+                                if (index % labelStep != 0 &&
+                                    index != points.length - 1) {
+                                  return const SizedBox();
+                                }
+
+                                final raw = points[index].label;
+                                String display = raw;
+                                final parsed = DateTime.tryParse(raw);
+                                if (parsed != null) {
+                                  display = '${parsed.day}/${parsed.month}';
+                                } else if (raw.contains('-') &&
+                                    raw.length >= 8) {
+                                  final parts = raw.split('-');
+                                  if (parts.length >= 3) {
+                                    display =
+                                        '${int.tryParse(parts[2]) ?? parts[2]}/${int.tryParse(parts[1]) ?? parts[1]}';
+                                  }
+                                }
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: Text(
+                                    display,
+                                    style: AppTypography.caption.copyWith(
+                                      fontSize: 10,
+                                      color: AppColors.textSecondary,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          leftTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
+                          topTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
+                          rightTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
                         ),
-                      ],
+                        borderData: FlBorderData(show: false),
+                        lineBarsData: [
+                          LineChartBarData(
+                            spots: [
+                              for (int i = 0; i < points.length; i++)
+                                FlSpot(i.toDouble(), points[i].amount),
+                            ],
+                            isCurved: true,
+                            color: AppColors.earthBrown,
+                            barWidth: 3,
+                            dotData: FlDotData(
+                              show: true,
+                              getDotPainter: (spot, percent, barData, index) {
+                                return FlDotCirclePainter(
+                                  radius: 4,
+                                  color: AppColors.earthBrown,
+                                  strokeWidth: 2,
+                                  strokeColor: Colors.white,
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -344,15 +446,24 @@ class DashboardView extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Order Fulfillment Status', style: AppTypography.headlineSmall),
+            Text(
+              'Order Fulfillment Status',
+              style: AppTypography.headlineSmall,
+            ),
             const SizedBox(height: 2),
-            Text('Distribution of recorded orders', style: AppTypography.bodySmall),
+            Text(
+              'Distribution of recorded orders',
+              style: AppTypography.bodySmall,
+            ),
             const SizedBox(height: AppSpacing.xl),
             SizedBox(
               height: 240,
               child: metrics.totalOrders == 0
                   ? Center(
-                      child: Text('No orders recorded yet', style: AppTypography.bodySmall),
+                      child: Text(
+                        'No orders recorded yet',
+                        style: AppTypography.bodySmall,
+                      ),
                     )
                   : PieChart(
                       PieChartData(
@@ -426,22 +537,22 @@ class DashboardView extends ConsumerWidget {
             _QuickActionItem(
               icon: Icons.add_box_outlined,
               label: 'Add Product',
-              onTap: () => context.go('/products/new'),
+              onTap: () => context.go('/admin/products/new'),
             ),
             _QuickActionItem(
               icon: Icons.add_photo_alternate_outlined,
               label: 'Create Banner',
-              onTap: () => context.go('/banners/new'),
+              onTap: () => context.go('/admin/banners/new'),
             ),
             _QuickActionItem(
               icon: Icons.local_shipping_outlined,
               label: 'Assign Delivery',
-              onTap: () => context.go('/deliveries'),
+              onTap: () => context.go('/admin/deliveries'),
             ),
             _QuickActionItem(
               icon: Icons.receipt_long_outlined,
               label: 'Review Payments',
-              onTap: () => context.go('/payments'),
+              onTap: () => context.go('/admin/payments'),
             ),
           ],
         ),
@@ -467,7 +578,10 @@ class _QuickActionItem extends StatelessWidget {
       onTap: onTap,
       borderRadius: AppSpacing.roundedMd,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
         child: Column(
           children: [
             Container(

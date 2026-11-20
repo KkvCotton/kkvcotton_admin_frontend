@@ -36,7 +36,7 @@ class ProductsView extends ConsumerWidget {
       primaryAction: AppButton(
         text: 'Add Product',
         icon: Icons.add,
-        onPressed: () => context.go('/products/new'),
+        onPressed: () => context.go('/admin/products/new'),
       ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
@@ -132,7 +132,7 @@ class ProductsView extends ConsumerWidget {
           emptyTitle: 'No Products Found',
           emptyMessage: 'No products currently match your search or filter criteria in the database.',
           emptyActionLabel: 'Add Product',
-          onEmptyAction: () => context.go('/products/new'),
+          onEmptyAction: () => context.go('/admin/products/new'),
         ),
       ),
     );
@@ -289,7 +289,7 @@ class ProductsView extends ConsumerWidget {
                 tooltip: 'Edit Product',
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/products/${product.id}/edit'),
+                onPressed: () => context.go('/admin/products/${product.id}/edit'),
               ),
               IconButton(
                 icon: const Icon(Icons.tune_rounded, size: 18, color: AppColors.earthBrown),

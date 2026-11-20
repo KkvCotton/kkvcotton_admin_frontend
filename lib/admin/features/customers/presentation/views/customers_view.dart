@@ -179,7 +179,7 @@ class CustomersView extends ConsumerWidget {
                 tooltip: 'View Profile & Orders',
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/customers/${customer.id}'),
+                onPressed: () => context.go('/admin/customers/${customer.id}'),
               ),
               IconButton(
                 icon: Icon(

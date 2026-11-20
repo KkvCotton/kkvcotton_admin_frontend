@@ -75,7 +75,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton.icon(
-                          onPressed: () => context.go('/login'),
+                          onPressed: () => context.go('/admin/login'),
                           icon: const Icon(Icons.arrow_back, size: 16),
                           label: const Text('Back to Login'),
                         ),
@@ -136,7 +136,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
                                 AppButton(
                                   text: 'Proceed to Reset Password',
                                   variant: AppButtonVariant.secondary,
-                                  onPressed: () => context.go('/reset-password?token=$_dispatchedToken'),
+                                  onPressed: () => context.go('/admin/reset-password?token=$_dispatchedToken'),
                                 ),
                               ],
                             ],
