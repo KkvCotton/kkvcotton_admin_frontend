@@ -131,20 +131,34 @@ class CustomerHeader extends ConsumerWidget implements PreferredSizeWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 36),
+            const SizedBox(width: 16),
 
             // Navigation Links
-            _NavLink(label: 'Home', path: '/'),
-            _NavLink(label: 'All Products', path: '/products'),
-            _NavLink(label: 'Categories', path: '/categories'),
-            _NavLink(label: 'Handloom Sarees', path: '/categories/cotton-sarees'),
-            _NavLink(label: 'Traditional Dhotis', path: '/categories/traditional-dhotis'),
-
-            const Spacer(),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      _NavLink(label: 'Home', path: '/'),
+                      _NavLink(label: 'All Products', path: '/products'),
+                      _NavLink(label: 'Categories', path: '/categories'),
+                      _NavLink(label: 'Handloom Sarees', path: '/categories/cotton-sarees'),
+                      _NavLink(label: 'Traditional Dhotis', path: '/categories/traditional-dhotis'),
+                      _NavLink(label: 'Traceability', path: '/traceability'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
 
             // Desktop Search Bar
             SizedBox(
-              width: 220,
+              width: MediaQuery.sizeOf(context).width >= AppDimensions.desktopBreakpoint ? 210 : 170,
               height: 40,
               child: TextField(
                 onSubmitted: (query) {
@@ -166,7 +180,7 @@ class CustomerHeader extends ConsumerWidget implements PreferredSizeWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 12),
 
             // Wishlist Button with Badge
             IconButton(
@@ -202,11 +216,16 @@ class CustomerHeader extends ConsumerWidget implements PreferredSizeWidget {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      auth.customerName ?? 'Account',
-                      style: AppTypography.bodySmall.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 110),
+                      child: Text(
+                        auth.customerName ?? 'Account',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                     const Icon(Icons.arrow_drop_down, size: 18),
@@ -274,7 +293,7 @@ class _NavLink extends StatelessWidget {
     final isSelected = currentPath == path;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: InkWell(
         onTap: () => context.go(path),
         borderRadius: AppDimensions.borderRadiusSmall,

@@ -132,6 +132,8 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
       title: 'Order Details',
       subtitle: 'Order tracking, itemized breakdown, tax/discounts, and historical fulfillment timeline',
       breadcrumbs: ['KKV Cotton', 'Sales', 'Orders', '#${widget.orderId}'],
+      backLabel: 'Back to Orders',
+      onBack: () => context.go('/admin/orders'),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -149,35 +151,30 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Top Action Row
-              Row(
-                children: [
-                  AppButton(
-                    text: 'Back to Orders',
-                    icon: Icons.arrow_back,
-                    variant: AppButtonVariant.outline,
-                    onPressed: () => context.go('/admin/orders'),
-                  ),
-                  const Spacer(),
-                  if (canCancel) ...[
-                    AppButton(
-                      text: 'Cancel Order',
-                      variant: AppButtonVariant.danger,
-                      isLoading: _isUpdating,
-                      onPressed: _cancelOrder,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
+              if (canCancel || nextStatus != null) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (canCancel) ...[
+                      AppButton(
+                        text: 'Cancel Order',
+                        variant: AppButtonVariant.danger,
+                        isLoading: _isUpdating,
+                        onPressed: _cancelOrder,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                    ],
+                    if (nextStatus != null)
+                      AppButton(
+                        text: _getNextStatusActionLabel(nextStatus),
+                        icon: Icons.check,
+                        isLoading: _isUpdating,
+                        onPressed: () => _advanceStatus(nextStatus),
+                      ),
                   ],
-                  if (nextStatus != null)
-                    AppButton(
-                      text: _getNextStatusActionLabel(nextStatus),
-                      icon: Icons.check,
-                      isLoading: _isUpdating,
-                      onPressed: () => _advanceStatus(nextStatus),
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
 
               // Order Overview Banner
               Card(

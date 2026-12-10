@@ -10,20 +10,30 @@ import 'package:kkvcotton_admin_frontend/admin/features/auth/presentation/views/
 import 'package:kkvcotton_admin_frontend/admin/features/auth/presentation/views/reset_password_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/banners/presentation/views/banner_form_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/banners/presentation/views/banners_view.dart';
-import 'package:kkvcotton_admin_frontend/admin/features/categories/presentation/views/categories_view.dart' as admin_cat;
+import 'package:kkvcotton_admin_frontend/admin/features/categories/presentation/views/categories_view.dart'
+    as admin_cat;
 import 'package:kkvcotton_admin_frontend/admin/features/categories/presentation/views/category_form_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/customers/presentation/views/customer_detail_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/customers/presentation/views/customers_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/dashboard/presentation/views/dashboard_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/deliveries/presentation/views/deliveries_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/deliveries/presentation/views/delivery_detail_view.dart';
-import 'package:kkvcotton_admin_frontend/admin/features/orders/presentation/views/order_detail_view.dart' as admin_ord;
+import 'package:kkvcotton_admin_frontend/admin/features/orders/presentation/views/order_detail_view.dart'
+    as admin_ord;
 import 'package:kkvcotton_admin_frontend/admin/features/orders/presentation/views/orders_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/payments/presentation/views/payment_detail_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/payments/presentation/views/payments_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/products/presentation/views/product_form_view.dart';
-import 'package:kkvcotton_admin_frontend/admin/features/products/presentation/views/products_view.dart' as admin_prod;
-import 'package:kkvcotton_admin_frontend/admin/features/settings/presentation/views/settings_view.dart' as admin_set;
+import 'package:kkvcotton_admin_frontend/admin/features/products/presentation/views/product_restock_view.dart';
+import 'package:kkvcotton_admin_frontend/admin/features/products/presentation/views/products_view.dart'
+    as admin_prod;
+import 'package:kkvcotton_admin_frontend/admin/features/settings/presentation/views/settings_view.dart'
+    as admin_set;
+import 'package:kkvcotton_admin_frontend/admin/features/traceability/presentation/views/lot_lifecycle_view.dart';
+import 'package:kkvcotton_admin_frontend/admin/features/traceability/presentation/views/record_lifecycle_stage_view.dart';
+import 'package:kkvcotton_admin_frontend/admin/features/traceability/presentation/views/register_cotton_lot_view.dart';
+import 'package:kkvcotton_admin_frontend/admin/features/traceability/presentation/views/traceability_view.dart'
+    as admin_trace;
 
 // Customer Imports
 import 'package:kkvcotton_admin_frontend/customer/features/home/presentation/views/customer_home_view.dart';
@@ -43,6 +53,7 @@ import 'package:kkvcotton_admin_frontend/customer/features/authentication/presen
 import 'package:kkvcotton_admin_frontend/customer/features/profile/presentation/views/customer_profile_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/addresses/presentation/views/customer_addresses_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/support/presentation/views/customer_support_view.dart';
+import 'package:kkvcotton_admin_frontend/customer/features/traceability/presentation/views/traceability_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/settings/presentation/views/customer_settings_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/notifications/presentation/views/notifications_view.dart';
 
@@ -61,12 +72,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           return '/admin/login';
         }
 
-        final isAdminPublicRoute = location == '/admin/login' ||
+        final isAdminPublicRoute =
+            location == '/admin/login' ||
             location == '/admin/forgot-password' ||
             location == '/admin/reset-password';
 
         // 1. If not authenticated as Admin, redirect to /admin/login
-        if (!authState.isAuthenticated && authState.status != AuthStatus.initial) {
+        if (!authState.isAuthenticated &&
+            authState.status != AuthStatus.initial) {
           if (!isAdminPublicRoute) {
             return '/admin/login';
           }
@@ -75,7 +88,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 
         // 2. Super Admin role guard
         if (authState.isAuthenticated) {
-          if (location.startsWith('/admin/admin-users') && !authState.isSuperAdmin) {
+          if (location.startsWith('/admin/admin-users') &&
+              !authState.isSuperAdmin) {
             return '/admin/dashboard';
           }
         }
@@ -96,10 +110,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // =======================================================================
       // 1. CUSTOMER STOREFRONT ROUTES (Root Scoped)
       // =======================================================================
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const CustomerHomeView(),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const CustomerHomeView()),
       GoRoute(
         path: '/login',
         builder: (context, state) => const CustomerLoginView(),
@@ -129,7 +140,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/products',
         builder: (context, state) {
           final cat = state.uri.queryParameters['category'];
-          final search = state.uri.queryParameters['search'] ?? state.uri.queryParameters['q'];
+          final search =
+              state.uri.queryParameters['search'] ??
+              state.uri.queryParameters['q'];
           return ProductsView(initialCategorySlug: cat, initialSearch: search);
         },
         routes: [
@@ -149,10 +162,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return SearchView(initialQuery: query);
         },
       ),
-      GoRoute(
-        path: '/cart',
-        builder: (context, state) => const CartView(),
-      ),
+      GoRoute(path: '/cart', builder: (context, state) => const CartView()),
       GoRoute(
         path: '/wishlist',
         builder: (context, state) => const WishlistView(),
@@ -164,9 +174,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/payment/result',
         builder: (context, state) {
-          final orderId = state.uri.queryParameters['orderId'] ?? 'KKV-ORD-2026';
+          final orderId =
+              state.uri.queryParameters['orderId'] ?? 'KKV-ORD-2026';
           final status = state.uri.queryParameters['status'] ?? 'success';
-          final method = state.uri.queryParameters['paymentMethod'] ?? 'RAZORPAY';
+          final method =
+              state.uri.queryParameters['paymentMethod'] ?? 'RAZORPAY';
           return PaymentResultView(
             orderId: orderId,
             status: status,
@@ -204,6 +216,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const CustomerSupportView(),
       ),
       GoRoute(
+        path: '/traceability',
+        builder: (context, state) => const TraceabilityView(),
+      ),
+      GoRoute(
         path: '/settings',
         builder: (context, state) => const CustomerSettingsView(),
       ),
@@ -211,10 +227,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // =======================================================================
       // 2. ADMIN PORTAL ROUTES (Strictly Scoped under /admin)
       // =======================================================================
-      GoRoute(
-        path: '/admin',
-        redirect: (context, state) => '/admin/login',
-      ),
+      GoRoute(path: '/admin', redirect: (context, state) => '/admin/login'),
       GoRoute(
         path: '/admin/login',
         builder: (context, state) => const LoginView(),
@@ -282,6 +295,40 @@ final routerProvider = Provider<GoRouter>((ref) {
               final id = int.tryParse(state.pathParameters['id'] ?? '');
               return ProductFormView(productId: id);
             },
+          ),
+          GoRoute(
+            path: ':id/restock',
+            builder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+              return ProductRestockView(productId: id);
+            },
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/admin/traceability',
+        builder: (context, state) => const admin_trace.TraceabilityView(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (context, state) => const RegisterCottonLotView(),
+          ),
+          GoRoute(
+            path: ':id',
+            builder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+              return LotLifecycleView(lotId: id);
+            },
+            routes: [
+              GoRoute(
+                path: 'record-stage',
+                builder: (context, state) {
+                  final id =
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+                  return RecordLifecycleStageView(lotId: id);
+                },
+              ),
+            ],
           ),
         ],
       ),

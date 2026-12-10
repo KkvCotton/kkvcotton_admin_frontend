@@ -153,8 +153,7 @@ class DeliveriesView extends ConsumerWidget {
             delivery.deliveryPersonName != null
                 ? '${delivery.deliveryPersonName} (${delivery.deliveryPersonPhone ?? ""})'
                 : 'Unassigned',
-            style: AppTypography.tableCell.copyWith(
-              fontSize: 12,
+            style: AppTypography.tableCellBold.copyWith(
               fontWeight: delivery.deliveryPersonName != null ? FontWeight.w600 : FontWeight.w400,
               color: delivery.deliveryPersonName != null ? AppColors.textPrimary : AppColors.textTertiary,
             ),

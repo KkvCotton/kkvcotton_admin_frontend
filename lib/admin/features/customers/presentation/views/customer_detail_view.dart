@@ -28,6 +28,8 @@ class CustomerDetailView extends ConsumerWidget {
       title: 'Customer Details',
       subtitle: 'Customer profile, contact records, delivery addresses, and purchasing timeline',
       breadcrumbs: ['KKV Cotton', 'Users', 'Customer #$customerId'],
+      backLabel: 'Back to Customers',
+      onBack: () => context.go('/admin/customers'),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -43,14 +45,8 @@ class CustomerDetailView extends ConsumerWidget {
           children: [
             // Top Action Row
             Row(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                AppButton(
-                  text: 'Back to Customers',
-                  icon: Icons.arrow_back,
-                  variant: AppButtonVariant.outline,
-                  onPressed: () => context.go('/admin/customers'),
-                ),
-                const Spacer(),
                 AppStatusBadge.active(customer.active),
               ],
             ),
@@ -183,7 +179,7 @@ class CustomerDetailView extends ConsumerWidget {
                                               color: AppColors.successLight,
                                               borderRadius: AppSpacing.roundedSm,
                                             ),
-                                            child: Text('Default', style: AppTypography.labelSmall.copyWith(color: AppColors.success, fontSize: 10, fontWeight: FontWeight.bold)),
+                                            child: Text('Default', style: AppTypography.labelSmall.copyWith(color: AppColors.success, fontWeight: FontWeight.bold)),
                                           ),
                                         ],
                                       ],

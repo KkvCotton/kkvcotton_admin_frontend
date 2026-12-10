@@ -329,11 +329,15 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
           borderRadius: AppDimensions.borderRadiusLarge,
           border: Border.all(color: AppColors.borderSubtle),
         ),
-        child: isMobile
-            ? Column(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            if (width < 540) {
+              // Narrow mobile: vertical stacked list
+              return Column(
                 children: badges
                     .map((b) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          padding: const EdgeInsets.symmetric(vertical: 6.0),
                           child: _buildBadgeItem(
                             b['icon'] as IconData,
                             b['title'] as String,
@@ -341,8 +345,55 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                           ),
                         ))
                     .toList(),
-              )
-            : Row(
+              );
+            } else if (width < 960) {
+              // Medium / tablet screens: 2x2 grid
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildBadgeItem(
+                          badges[0]['icon'] as IconData,
+                          badges[0]['title'] as String,
+                          badges[0]['sub'] as String,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildBadgeItem(
+                          badges[1]['icon'] as IconData,
+                          badges[1]['title'] as String,
+                          badges[1]['sub'] as String,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildBadgeItem(
+                          badges[2]['icon'] as IconData,
+                          badges[2]['title'] as String,
+                          badges[2]['sub'] as String,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildBadgeItem(
+                          badges[3]['icon'] as IconData,
+                          badges[3]['title'] as String,
+                          badges[3]['sub'] as String,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            } else {
+              // Wide desktop screens: single 4-item row
+              return Row(
                 children: badges
                     .map((b) => Expanded(
                           child: _buildBadgeItem(
@@ -352,14 +403,17 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                           ),
                         ))
                     .toList(),
-              ),
+              );
+            }
+          },
+        ),
       ),
     );
   }
 
   Widget _buildBadgeItem(IconData icon, String title, String subtitle) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           padding: const EdgeInsets.all(8),
@@ -371,24 +425,31 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
           child: Icon(icon, size: 20, color: AppColors.earthBrown),
         ),
         const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: AppTypography.titleSmall.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppColors.deepCharcoal,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleSmall.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.deepCharcoal,
+                ),
               ),
-            ),
-            Text(
-              subtitle,
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-                fontSize: 11,
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );

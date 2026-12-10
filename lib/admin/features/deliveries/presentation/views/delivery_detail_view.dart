@@ -57,6 +57,8 @@ class _DeliveryDetailViewState extends ConsumerState<DeliveryDetailView> {
       title: 'Consignment Tracking Details',
       subtitle: 'Real-time logistics location updates, driver assignment, and proof-of-delivery receipts',
       breadcrumbs: ['KKV Cotton', 'Logistics', 'Deliveries', '#${widget.deliveryId}'],
+      backLabel: 'Back to Deliveries',
+      onBack: () => context.go('/admin/deliveries'),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -74,17 +76,10 @@ class _DeliveryDetailViewState extends ConsumerState<DeliveryDetailView> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Top Action Row
-              Row(
-                children: [
-                  AppButton(
-                    text: 'Back to Deliveries',
-                    icon: Icons.arrow_back,
-                    variant: AppButtonVariant.outline,
-                    onPressed: () => context.go('/admin/deliveries'),
-                  ),
-                  const Spacer(),
-                  if (!isDelivered && !isFailed) ...[
+              if (!isDelivered && !isFailed) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
                     AppButton(
                       text: 'Mark Out for Delivery',
                       variant: AppButtonVariant.secondary,
@@ -99,9 +94,9 @@ class _DeliveryDetailViewState extends ConsumerState<DeliveryDetailView> {
                       onPressed: () => _updateStatus('DELIVERED', notes: 'Package handed to recipient'),
                     ),
                   ],
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
 
               // Overview Header Card
               Card(

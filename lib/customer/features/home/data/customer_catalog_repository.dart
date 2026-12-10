@@ -84,6 +84,23 @@ class CustomerCatalogRepository {
     return [];
   }
 
+  List<CustomerCategory>? _cachedActiveCategories;
+  DateTime? _lastCategoriesFetch;
+
+  /// Fetch active category IDs with 30s cache
+  Future<Set<int>> getActiveCategoryIds() async {
+    final now = DateTime.now();
+    if (_cachedActiveCategories != null &&
+        _lastCategoriesFetch != null &&
+        now.difference(_lastCategoriesFetch!) < const Duration(seconds: 30)) {
+      return _cachedActiveCategories!.where((c) => c.active).map((c) => c.id).toSet();
+    }
+    final cats = await getAllCategories();
+    _cachedActiveCategories = cats;
+    _lastCategoriesFetch = now;
+    return cats.where((c) => c.active).map((c) => c.id).toSet();
+  }
+
   /// Fetch categories hierarchy tree (returns all active categories)
   Future<List<CustomerCategory>> getCategoryTree() async {
     return getAllCategories();
@@ -119,6 +136,8 @@ class CustomerCatalogRepository {
     final query = <String, dynamic>{
       'page': page,
       'size': size,
+      'status': 'ACTIVE',
+      'activeCategoryOnly': true,
       if (search != null && search.isNotEmpty) 'search': search,
       if (categoryId != null && categoryId > 0) 'categoryId': categoryId,
       if (categorySlug != null && categorySlug.isNotEmpty) 'categorySlug': categorySlug,
@@ -131,7 +150,17 @@ class CustomerCatalogRepository {
       fromJson: (item) => CustomerProduct.fromJson(item),
     );
 
-    return response.data?.content ?? [];
+    final rawProducts = response.data?.content ?? [];
+    if (rawProducts.isEmpty) return [];
+
+    // Filter out products belonging to inactive categories
+    final activeCategoryIds = await getActiveCategoryIds();
+    return rawProducts.where((product) {
+      if (product.categoryId != null && product.categoryId! > 0) {
+        return activeCategoryIds.contains(product.categoryId);
+      }
+      return true;
+    }).toList();
   }
 
   /// Fetch single product details by URL slug
@@ -140,7 +169,17 @@ class CustomerCatalogRepository {
       ApiEndpoints.productBySlug(slug),
       fromJson: (data) => CustomerProduct.fromJson(data),
     );
-    return response.data;
+    final product = response.data;
+    if (product == null) return null;
+
+    // Inactive category products must not be exposed to customers
+    if (product.categoryId != null && product.categoryId! > 0) {
+      final activeCategoryIds = await getActiveCategoryIds();
+      if (!activeCategoryIds.contains(product.categoryId)) {
+        return null;
+      }
+    }
+    return product;
   }
 
   /// Fetch single product details by ID
@@ -149,6 +188,16 @@ class CustomerCatalogRepository {
       ApiEndpoints.product(id),
       fromJson: (data) => CustomerProduct.fromJson(data),
     );
-    return response.data;
+    final product = response.data;
+    if (product == null) return null;
+
+    // Inactive category products must not be exposed to customers
+    if (product.categoryId != null && product.categoryId! > 0) {
+      final activeCategoryIds = await getActiveCategoryIds();
+      if (!activeCategoryIds.contains(product.categoryId)) {
+        return null;
+      }
+    }
+    return product;
   }
 }

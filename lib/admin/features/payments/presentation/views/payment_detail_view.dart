@@ -29,6 +29,8 @@ class PaymentDetailView extends ConsumerWidget {
       title: 'Payment Transaction Details',
       subtitle: 'Complete Razorpay transaction logs, verification payload audit, and refund reference records',
       breadcrumbs: ['KKV Cotton', 'Finance', 'Payments', 'PAY-$paymentId'],
+      backLabel: 'Back to Payments',
+      onBack: () => context.go('/admin/payments'),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -45,17 +47,10 @@ class PaymentDetailView extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Top Bar
-              Row(
-                children: [
-                  AppButton(
-                    text: 'Back to Payments',
-                    icon: Icons.arrow_back,
-                    variant: AppButtonVariant.outline,
-                    onPressed: () => context.go('/admin/payments'),
-                  ),
-                  const Spacer(),
-                  if (canRefund)
+              if (canRefund) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
                     AppButton(
                       text: 'Initiate Refund',
                       icon: Icons.currency_exchange,
@@ -79,9 +74,10 @@ class PaymentDetailView extends ConsumerWidget {
                         }
                       },
                     ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
 
               // Overview Banner
               Card(

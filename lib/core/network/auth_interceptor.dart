@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import '../config/app_config.dart';
 import '../constants/api_endpoints.dart';
+import '../exceptions/app_exception.dart';
 import '../storage/token_storage.dart';
 
 class AuthInterceptor extends QueuedInterceptor {
@@ -19,7 +20,10 @@ class AuthInterceptor extends QueuedInterceptor {
   });
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     // Skip authorization header for public auth routes
     final isPublicEndpoint = options.path.contains(ApiEndpoints.login) ||
         options.path.contains(ApiEndpoints.refresh) ||
@@ -27,7 +31,34 @@ class AuthInterceptor extends QueuedInterceptor {
         options.path.contains(ApiEndpoints.resetPassword);
 
     if (!isPublicEndpoint) {
-      final token = tokenStorage.getAccessToken();
+      final isLogoutEndpoint = options.path.contains(ApiEndpoints.logout);
+      var token = tokenStorage.getAccessToken();
+
+      if (token == null || token.isEmpty || tokenStorage.isAccessTokenExpired()) {
+        final refreshToken = tokenStorage.getRefreshToken();
+        if (refreshToken != null && refreshToken.isNotEmpty && !isLogoutEndpoint) {
+          final refreshedToken = await _executeTokenRefresh(refreshToken);
+          if (refreshedToken != null && refreshedToken.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $refreshedToken';
+            return handler.next(options);
+          }
+          await _handleLogout();
+          return _rejectUnauthorized(
+            options,
+            handler,
+            'Authentication session is invalid or expired. Please sign in.',
+          );
+        } else if (!isLogoutEndpoint) {
+          await _handleLogout();
+          return _rejectUnauthorized(
+            options,
+            handler,
+            'Authentication required. Please sign in.',
+          );
+        }
+      }
+
+      token = tokenStorage.getAccessToken();
       if (token != null && token.isNotEmpty) {
         options.headers['Authorization'] = 'Bearer $token';
       }
@@ -47,6 +78,19 @@ class AuthInterceptor extends QueuedInterceptor {
     final alreadyRetried = request.extra['retried'] == true;
 
     if (response?.statusCode == 401 && !isRefreshEndpoint && !isLoginEndpoint && !alreadyRetried) {
+      final latestAccessToken = tokenStorage.getAccessToken();
+      final sentAuth = request.headers['Authorization']?.toString();
+      if (latestAccessToken != null &&
+          latestAccessToken.isNotEmpty &&
+          !tokenStorage.isAccessTokenExpired() &&
+          sentAuth != 'Bearer $latestAccessToken') {
+        request.headers['Authorization'] = 'Bearer $latestAccessToken';
+        request.extra['retried'] = true;
+
+        final retryResponse = await tokenDio.fetch(request);
+        return handler.resolve(retryResponse);
+      }
+
       final refreshToken = tokenStorage.getRefreshToken();
 
       if (refreshToken == null || refreshToken.isEmpty) {
@@ -129,6 +173,26 @@ class AuthInterceptor extends QueuedInterceptor {
     } finally {
       _isRefreshing = false;
     }
+  }
+
+  void _rejectUnauthorized(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+    String message,
+  ) {
+    handler.reject(
+      DioException(
+        requestOptions: options,
+        response: Response(
+          requestOptions: options,
+          statusCode: 401,
+          data: {'message': message},
+        ),
+        type: DioExceptionType.badResponse,
+        error: UnauthorizedException(message),
+        message: message,
+      ),
+    );
   }
 
   Future<void> _handleLogout() async {

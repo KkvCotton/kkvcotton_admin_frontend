@@ -74,39 +74,65 @@ class AppTextField extends StatelessWidget {
           style: AppTypography.bodyMedium.copyWith(
             color: enabled ? AppColors.textPrimary : AppColors.textDisabled,
           ),
-          decoration: InputDecoration(
-            hintText: hint,
+          decoration: AppInputDecorations.form(
+            hint: hint,
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
-            filled: true,
-            fillColor: enabled ? AppColors.surface : AppColors.surfaceVariant.withValues(alpha: 0.5),
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: maxLines > 1 ? 14 : 12,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: AppSpacing.roundedMd,
-              borderSide: const BorderSide(color: AppColors.border, width: 1),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: AppSpacing.roundedMd,
-              borderSide: const BorderSide(color: AppColors.border, width: 1),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: AppSpacing.roundedMd,
-              borderSide: const BorderSide(color: AppColors.earthBrown, width: 1.5),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: AppSpacing.roundedMd,
-              borderSide: const BorderSide(color: AppColors.error, width: 1),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: AppSpacing.roundedMd,
-              borderSide: const BorderSide(color: AppColors.error, width: 1.5),
-            ),
+            enabled: enabled,
+            maxLines: maxLines,
           ),
         ),
       ],
+    );
+  }
+}
+
+class AppInputDecorations {
+  AppInputDecorations._();
+
+  static InputDecoration form({
+    String? hint,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+    bool enabled = true,
+    int maxLines = 1,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: AppTypography.bodyMedium.copyWith(
+        color: AppColors.textTertiary,
+      ),
+      prefixIcon: prefixIcon,
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: enabled
+          ? AppColors.surface
+          : AppColors.surfaceVariant.withValues(alpha: 0.5),
+      isDense: true,
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: maxLines > 1 ? 14 : 12,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: AppSpacing.roundedMd,
+        borderSide: const BorderSide(color: AppColors.border, width: 1),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: AppSpacing.roundedMd,
+        borderSide: const BorderSide(color: AppColors.border, width: 1),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: AppSpacing.roundedMd,
+        borderSide: const BorderSide(color: AppColors.earthBrown, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: AppSpacing.roundedMd,
+        borderSide: const BorderSide(color: AppColors.error, width: 1),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: AppSpacing.roundedMd,
+        borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+      ),
     );
   }
 }

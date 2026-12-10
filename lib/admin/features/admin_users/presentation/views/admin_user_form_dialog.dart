@@ -245,7 +245,7 @@ class _AdminUserFormDialogState extends State<AdminUserFormDialog> {
                           dense: true,
                           title: Text(
                             role.name.replaceFirst('ROLE_', ''),
-                            style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600, fontSize: 13),
+                            style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.w600),
                           ),
                           subtitle: role.description != null ? Text(role.description!, style: AppTypography.caption) : null,
                           value: _selectedRoles.contains(role.name),

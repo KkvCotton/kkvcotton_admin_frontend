@@ -40,6 +40,8 @@ class ApiEndpoints {
   // Product Catalog
   static const String products = '/products';
   static String product(int id) => '/products/$id';
+  static String productDependencies(int id) => '/products/$id/dependencies';
+  static String productPermanentDelete(int id) => '/products/$id/permanent';
   static String productBySlug(String slug) => '/products/slug/$slug';
   static String productBySku(String sku) => '/products/sku/$sku';
   static String productStatus(int id) => '/products/$id/status';
@@ -49,6 +51,12 @@ class ApiEndpoints {
   static const String inventoryAdjust = '/inventory/adjust';
   static const String inventoryHistory = '/inventory/history';
   static const String inventoryLowStock = '/inventory/low-stock';
+
+  // Traceability Management
+  static const String traceabilityOverview = '/traceability/overview';
+  static const String traceabilityLots = '/traceability/lots';
+  static String traceabilityLot(int id) => '/traceability/lots/$id';
+  static String traceabilityLotStages(int id) => '/traceability/lots/$id/stages';
 
   // Customer Management
   static const String customers = '/customers';
