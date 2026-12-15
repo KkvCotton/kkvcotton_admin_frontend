@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_dimensions.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
+import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
 import 'package:kkvcotton_admin_frontend/customer/core/layout/customer_scaffold.dart';
 import 'package:kkvcotton_admin_frontend/customer/shared/models/customer_models.dart';
@@ -138,7 +139,12 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                         children: [
                           if (banner.imageUrl.isNotEmpty)
                             Image.network(
-                              banner.imageUrl,
+                              (isMobile &&
+                                      banner.mobileImageUrl != null &&
+                                      !banner.mobileImageUrl!
+                                          .contains('/uploads/'))
+                                  ? banner.mobileImageUrl!
+                                  : banner.imageUrl,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) =>
                                   _buildDefaultHero(bannerHeight, isMobile),
@@ -522,19 +528,30 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            CircleAvatar(
-                              radius: 28,
-                              backgroundColor: AppColors.warmCream,
-                              backgroundImage: (cat.imageUrl != null && cat.imageUrl!.isNotEmpty)
-                                  ? NetworkImage(cat.imageUrl!)
-                                  : null,
-                              child: (cat.imageUrl == null || cat.imageUrl!.isEmpty)
-                                  ? const Icon(
+                            Container(
+                              width: 56,
+                              height: 56,
+                              clipBehavior: Clip.antiAlias,
+                              decoration: const BoxDecoration(
+                                color: AppColors.warmCream,
+                                shape: BoxShape.circle,
+                              ),
+                              child: (cat.imageUrl != null &&
+                                      cat.imageUrl!.trim().isNotEmpty)
+                                  ? Image.network(
+                                      AppConfig.resolveMediaUrl(cat.imageUrl!),
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) => const Icon(
+                                        Icons.texture,
+                                        color: AppColors.earthBrown,
+                                        size: 28,
+                                      ),
+                                    )
+                                  : const Icon(
                                       Icons.texture,
                                       color: AppColors.earthBrown,
                                       size: 28,
-                                    )
-                                  : null,
+                                    ),
                             ),
                             const SizedBox(height: 8),
                             Text(
@@ -644,13 +661,12 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
       child: Container(
         padding: EdgeInsets.all(isMobile ? 24 : 40),
         decoration: BoxDecoration(
-          color: AppColors.earthBrown,
-          borderRadius: AppDimensions.borderRadiusLarge,
-          image: const DecorationImage(
-            image: NetworkImage('https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=1200&q=80'),
-            fit: BoxFit.cover,
-            opacity: 0.15,
+          gradient: const LinearGradient(
+            colors: [AppColors.earthBrown, AppColors.earthBrownDark],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
+          borderRadius: AppDimensions.borderRadiusLarge,
         ),
         child: Row(
           children: [

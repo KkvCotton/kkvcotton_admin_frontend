@@ -55,12 +55,16 @@ import 'package:kkvcotton_admin_frontend/customer/features/addresses/presentatio
 import 'package:kkvcotton_admin_frontend/customer/features/support/presentation/views/customer_support_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/traceability/presentation/views/traceability_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/settings/presentation/views/customer_settings_view.dart';
+import 'package:kkvcotton_admin_frontend/common/components/not_found_view.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/notifications/presentation/views/notifications_view.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
     refreshListenable: _AuthListenable(ref),
+    errorBuilder: (context, state) => NotFoundView(
+      isAdminRoute: state.uri.path.startsWith('/admin'),
+    ),
     redirect: (BuildContext context, GoRouterState state) {
       final authState = ref.read(authNotifierProvider);
       final location = state.uri.path;
