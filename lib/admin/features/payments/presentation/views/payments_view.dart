@@ -15,7 +15,6 @@ import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/auth/presentation/providers/auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/payments/data/models/payment_model.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/payments/presentation/providers/payment_provider.dart';
-import 'initiate_refund_dialog.dart';
 
 class PaymentsView extends ConsumerWidget {
   const PaymentsView({super.key});
@@ -183,25 +182,7 @@ class PaymentsView extends ConsumerWidget {
                   tooltip: 'Initiate Refund',
                   constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                   padding: const EdgeInsets.all(4),
-                  onPressed: () async {
-                    final refunded = await InitiateRefundDialog.show(
-                      context,
-                      payment: payment,
-                      onInitiateRefund: (amount, reason) async {
-                        final repo = ref.read(paymentRepositoryProvider);
-                        await repo.initiateRefund(
-                          paymentId: payment.id,
-                          orderId: payment.orderId,
-                          amount: amount,
-                          reason: reason,
-                        );
-                      },
-                    );
-
-                    if (refunded == true) {
-                      ref.invalidate(paymentsListProvider);
-                    }
-                  },
+                  onPressed: () => context.go('/admin/payments/${payment.id}/refund'),
                 ),
             ],
           ),

@@ -200,4 +200,19 @@ class CustomerCatalogRepository {
     }
     return product;
   }
+
+  /// Fetch verified public QR Cotton Passport by lot code, SKU, or latest active batch
+  Future<CustomerCottonLotPassport?> getTraceabilityPassport({
+    String? query,
+  }) async {
+    final trimmed = query?.trim();
+    final response = await _client.get(
+      ApiEndpoints.customerTraceabilityPassport,
+      queryParameters: (trimmed != null && trimmed.isNotEmpty)
+          ? {'query': trimmed}
+          : null,
+      fromJson: (data) => CustomerCottonLotPassport.fromJson(data),
+    );
+    return response.data;
+  }
 }

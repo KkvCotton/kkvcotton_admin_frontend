@@ -42,13 +42,21 @@ class AdminLayout extends StatefulWidget {
 }
 
 class _AdminLayoutState extends State<AdminLayout> {
-  bool _isSidebarCollapsed = false;
+  static bool _persistedSidebarCollapsed = false;
+  late bool _isSidebarCollapsed;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _isSidebarCollapsed = _persistedSidebarCollapsed;
+  }
 
   void _toggleSidebar() {
     if (AppSpacing.isDesktop(context)) {
       setState(() {
         _isSidebarCollapsed = !_isSidebarCollapsed;
+        _persistedSidebarCollapsed = _isSidebarCollapsed;
       });
     } else {
       if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {

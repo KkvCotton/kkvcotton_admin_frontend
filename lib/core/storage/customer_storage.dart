@@ -14,6 +14,9 @@ class CustomerStorage {
   static const String _guestCartKey = 'kkv_customer_cart_items';
   static const String _wishlistKey = 'kkv_customer_wishlist_ids';
   static const String _savedAddressesKey = 'kkv_customer_saved_addresses';
+  static const String _recentSearchesKey = 'kkv_customer_recent_searches';
+  static const String _readNotificationsKey = 'kkv_customer_read_notifications';
+  static const String _accountSettingsKey = 'kkv_customer_account_settings';
 
   // Customer Auth
   String? getCustomerToken() => _prefs.getString(_customerTokenKey);
@@ -89,4 +92,49 @@ class CustomerStorage {
 
   Future<bool> saveAddresses(List<Map<String, dynamic>> addresses) =>
       _prefs.setString(_savedAddressesKey, jsonEncode(addresses));
+
+  // Recent Searches
+  List<String> getRecentSearches() =>
+      _prefs.getStringList(_recentSearchesKey) ?? const <String>[];
+
+  Future<bool> saveRecentSearches(List<String> searches) =>
+      _prefs.setStringList(_recentSearchesKey, searches);
+
+  Future<bool> addRecentSearch(String term, {int maxItems = 6}) {
+    final trimmed = term.trim();
+    if (trimmed.isEmpty) return Future.value(false);
+    final updated = getRecentSearches()
+        .where((item) => item.toLowerCase() != trimmed.toLowerCase())
+        .toList();
+    updated.insert(0, trimmed);
+    if (updated.length > maxItems) {
+      updated.removeRange(maxItems, updated.length);
+    }
+    return saveRecentSearches(updated);
+  }
+
+  Future<bool> clearRecentSearches() => _prefs.remove(_recentSearchesKey);
+
+  // Read Notification IDs
+  Set<String> getReadNotificationIds() =>
+      (_prefs.getStringList(_readNotificationsKey) ?? const <String>[]).toSet();
+
+  Future<bool> markNotificationsRead(Iterable<String> ids) {
+    final merged = getReadNotificationIds()..addAll(ids);
+    return _prefs.setStringList(_readNotificationsKey, merged.toList());
+  }
+
+  // Account Settings & Notification Preferences
+  Map<String, dynamic> getAccountSettings() {
+    final raw = _prefs.getString(_accountSettingsKey);
+    if (raw == null) return const <String, dynamic>{};
+    try {
+      return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    } catch (_) {
+      return const <String, dynamic>{};
+    }
+  }
+
+  Future<bool> saveAccountSettings(Map<String, dynamic> settings) =>
+      _prefs.setString(_accountSettingsKey, jsonEncode(settings));
 }

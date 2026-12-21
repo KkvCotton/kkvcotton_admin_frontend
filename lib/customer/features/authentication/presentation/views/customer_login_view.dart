@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
-import 'package:kkvcotton_admin_frontend/theme/app_dimensions.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
-import 'package:kkvcotton_admin_frontend/core/validators/form_validators.dart';
-import 'package:kkvcotton_admin_frontend/customer/core/layout/customer_scaffold.dart';
 import '../providers/customer_auth_provider.dart';
+import 'customer_auth_shell.dart';
 
 class CustomerLoginView extends ConsumerStatefulWidget {
   const CustomerLoginView({super.key});
@@ -17,27 +18,56 @@ class CustomerLoginView extends ConsumerStatefulWidget {
 
 class _CustomerLoginViewState extends ConsumerState<CustomerLoginView> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _keepSignedIn = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(customerAuthProvider.notifier).clearError();
+    });
+  }
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
+  String? _validateIdentifier(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) {
+      return 'Email or mobile number is required';
+    }
+    if (v.contains('@')) {
+      final emailRegex = RegExp(r'^[\w\-.]+@([\w\-]+\.)+[\w\-]{2,4}$');
+      if (!emailRegex.hasMatch(v)) {
+        return 'Enter a valid email address';
+      }
+      return null;
+    }
+    final digits = v.replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 10) {
+      return 'Enter a valid email or 10-digit mobile number';
+    }
+    return null;
+  }
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final success = await ref.read(customerAuthProvider.notifier).login(
-          _emailController.text.trim(),
+          _identifierController.text.trim(),
           _passwordController.text,
         );
 
     if (success && mounted) {
-      final redirect = GoRouterState.of(context).uri.queryParameters['redirect'];
+      final redirect =
+          GoRouterState.of(context).uri.queryParameters['redirect'];
       if (redirect != null && redirect.isNotEmpty) {
         context.go(redirect);
       } else {
@@ -49,167 +79,122 @@ class _CustomerLoginViewState extends ConsumerState<CustomerLoginView> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(customerAuthProvider);
+    final redirect = GoRouterState.of(context).uri.queryParameters['redirect'];
 
-    return CustomerScaffold(
-      showBottomNav: false,
-      body: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 440),
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 48),
-          padding: const EdgeInsets.all(32),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceCard,
-            borderRadius: AppDimensions.borderRadiusLarge,
-            border: Border.all(color: AppColors.borderSubtle),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CustomerAuthShell(
+      heroAsset: 'assets/images/auth_loom_hero.jpg',
+      heroEyebrow: 'WELCOME BACK',
+      heroTitle: 'Pure natural weaves, crafted for everyday calm.',
+      heroSubtitle:
+          'Sign in to view your active shipments, saved cotton pieces, and verified batch passports.',
+      backLabel: 'Back to Store',
+      onBack: () => context.go('/'),
+      topRightLabel: 'Customer Sign In',
+      title: 'Sign in to KKV Cotton',
+      subtitleWidget: Text(
+        'Enter your email or mobile number to access your account.',
+        style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+      ),
+      errorMessage: auth.errorMessage,
+      formContent: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
+              label: 'Email or Mobile',
+              hint: 'ananya.krishnan@kkvmail.in',
+              controller: _identifierController,
+              keyboardType: TextInputType.emailAddress,
+              validator: _validateIdentifier,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.warmCream,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.spa, color: AppColors.earthBrown, size: 32),
-                  ),
-                ),
-                const SizedBox(height: 16),
                 Text(
-                  'Welcome to KKV Cotton',
-                  style: AppTypography.headlineSmall.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.deepCharcoal,
+                  'Password',
+                  style: AppTypography.labelMedium.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
                   ),
-                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  'Sign in to manage your cotton orders and wishlist',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 28),
-
-                if (auth.errorMessage != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.errorLight,
-                      borderRadius: AppDimensions.borderRadiusSmall,
-                      border: Border.all(color: AppColors.errorBorder),
-                    ),
+                InkWell(
+                  onTap: () {
+                    final prefill = _identifierController.text.trim();
+                    context.go(
+                      prefill.isNotEmpty
+                          ? '/forgot-password?identifier=${Uri.encodeComponent(prefill)}'
+                          : '/forgot-password',
+                    );
+                  },
+                  borderRadius: AppSpacing.roundedSm,
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
                     child: Text(
-                      auth.errorMessage!,
-                      style: AppTypography.bodySmall.copyWith(color: AppColors.error),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-
-                // Email
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email Address',
-                    prefixIcon: Icon(Icons.email_outlined, size: 20),
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: FormValidators.email,
-                ),
-                const SizedBox(height: 16),
-
-                // Password
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: const Icon(Icons.lock_outline, size: 20),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                        size: 20,
+                      'Forgot password?',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w500,
                       ),
-                      onPressed: () =>
-                          setState(() => _obscurePassword = !_obscurePassword),
-                    ),
-                    border: const OutlineInputBorder(),
-                  ),
-                  validator: (v) => FormValidators.password(v, minLength: 6),
-                ),
-
-                // Forgot Password Link
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => context.push('/forgot-password'),
-                    child: const Text('Forgot Password?'),
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // Submit Button
-                ElevatedButton(
-                  onPressed: auth.isLoading ? null : _submit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.earthBrown,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppDimensions.borderRadiusMedium,
                     ),
                   ),
-                  child: auth.isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                        )
-                      : const Text('Sign In'),
-                ),
-                const SizedBox(height: 20),
-
-                // Register Link
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Don't have an account?",
-                      style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        final redirect =
-                            GoRouterState.of(context).uri.queryParameters['redirect'];
-                        if (redirect != null && redirect.isNotEmpty) {
-                          context.push(
-                              '/register?redirect=${Uri.encodeComponent(redirect)}');
-                        } else {
-                          context.push('/register');
-                        }
-                      },
-                      child: const Text('Register Here'),
-                    ),
-                  ],
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 6),
+            AppTextField(
+              hint: 'Enter your password',
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  size: 18,
+                  color: AppColors.textTertiary,
+                ),
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
+              ),
+              validator: (v) {
+                if (v == null || v.isEmpty) return 'Password is required';
+                return null;
+              },
+              onFieldSubmitted: (_) => _submit(),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            CustomerAuthCheckboxRow(
+              value: _keepSignedIn,
+              onChanged: (val) => setState(() => _keepSignedIn = val),
+              label: Text(
+                'Keep me signed in on this device',
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            AppButton(
+              text: 'Sign In',
+              variant: AppButtonVariant.primary,
+              width: double.infinity,
+              height: 46,
+              isLoading: auth.isLoading,
+              onPressed: _submit,
+            ),
+            CustomerAuthFooterPrompt(
+              prompt: 'New to KKV Cotton?',
+              actionText: 'Create Account',
+              onTap: () => context.go(
+                redirect != null && redirect.isNotEmpty
+                    ? '/register?redirect=${Uri.encodeComponent(redirect)}'
+                    : '/register',
+              ),
+            ),
+          ],
         ),
       ),
     );
