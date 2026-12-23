@@ -7,6 +7,8 @@ import 'package:kkvcotton_admin_frontend/admin/features/banners/data/models/bann
 abstract class BannerRepository {
   Future<PagedResponse<BannerModel>> getBanners({
     String? search,
+    String? position,
+    bool? activeOnly,
     int page = 0,
     int size = 10,
   });
@@ -29,6 +31,8 @@ class BannerRepositoryImpl implements BannerRepository {
   @override
   Future<PagedResponse<BannerModel>> getBanners({
     String? search,
+    String? position,
+    bool? activeOnly,
     int page = 0,
     int size = 10,
   }) async {
@@ -38,6 +42,12 @@ class BannerRepositoryImpl implements BannerRepository {
     };
     if (search != null && search.isNotEmpty) {
       params['search'] = search;
+    }
+    if (position != null && position.isNotEmpty) {
+      params['position'] = position;
+    }
+    if (activeOnly != null) {
+      params['activeOnly'] = activeOnly;
     }
 
     final response = await _apiClient.getPaged<BannerModel>(

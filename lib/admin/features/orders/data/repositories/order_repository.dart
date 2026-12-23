@@ -18,6 +18,7 @@ abstract class OrderRepository {
   Future<OrderModel> updateOrderStatus(int id, {
     required String newStatus,
     String? comment,
+    String? trackingNumber,
   });
   Future<OrderModel> cancelOrder(int id, {required String reason});
   Future<List<OrderStatusHistoryModel>> getOrderTimeline(int id);
@@ -84,13 +85,17 @@ class OrderRepositoryImpl implements OrderRepository {
   Future<OrderModel> updateOrderStatus(int id, {
     required String newStatus,
     String? comment,
+    String? trackingNumber,
   }) async {
+    final payload = <String, dynamic>{
+      'status': newStatus,
+      if (comment != null && comment.trim().isNotEmpty) 'comment': comment.trim(),
+      if (trackingNumber != null && trackingNumber.trim().isNotEmpty)
+        'trackingNumber': trackingNumber.trim(),
+    };
     final response = await _apiClient.patch<OrderModel>(
       ApiEndpoints.orderStatus(id),
-      data: {
-        'status': newStatus,
-        'comment': comment,
-      },
+      data: payload,
       fromJson: (res) => OrderModel.fromJson(res as Map<String, dynamic>),
     );
     return response.data!;

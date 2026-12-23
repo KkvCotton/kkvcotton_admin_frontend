@@ -8,6 +8,7 @@ class OrderItemModel {
   final int quantity;
   final double totalPrice;
   final String? attributes;
+  final String? imageUrl;
 
   const OrderItemModel({
     required this.id,
@@ -19,6 +20,7 @@ class OrderItemModel {
     required this.quantity,
     required this.totalPrice,
     this.attributes,
+    this.imageUrl,
   });
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
@@ -32,6 +34,7 @@ class OrderItemModel {
       quantity: (json['quantity'] as num?)?.toInt() ?? 1,
       totalPrice: (json['totalPrice'] as num?)?.toDouble() ?? 0.0,
       attributes: json['attributesSnapshot'] as String? ?? json['attributes'] as String?,
+      imageUrl: json['imageUrl'] as String? ?? json['productImageUrl'] as String?,
     );
   }
 }

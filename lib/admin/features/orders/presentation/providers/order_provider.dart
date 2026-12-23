@@ -27,14 +27,17 @@ class OrderFilterState {
   OrderFilterState copyWith({
     String? search,
     String? orderStatus,
+    bool clearOrderStatus = false,
     String? paymentStatus,
+    bool clearPaymentStatus = false,
     int? page,
     int? size,
   }) {
     return OrderFilterState(
       search: search ?? this.search,
-      orderStatus: orderStatus ?? this.orderStatus,
-      paymentStatus: paymentStatus ?? this.paymentStatus,
+      orderStatus: clearOrderStatus ? null : (orderStatus ?? this.orderStatus),
+      paymentStatus:
+          clearPaymentStatus ? null : (paymentStatus ?? this.paymentStatus),
       page: page ?? this.page,
       size: size ?? this.size,
     );

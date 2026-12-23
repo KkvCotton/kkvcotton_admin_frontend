@@ -40,6 +40,8 @@ class ApiEndpoints {
   // Product Catalog
   static const String products = '/products';
   static String product(int id) => '/products/$id';
+  static String productDependencies(int id) => '/products/$id/dependencies';
+  static String productPermanentDelete(int id) => '/products/$id/permanent';
   static String productBySlug(String slug) => '/products/slug/$slug';
   static String productBySku(String sku) => '/products/sku/$sku';
   static String productStatus(int id) => '/products/$id/status';
@@ -49,6 +51,12 @@ class ApiEndpoints {
   static const String inventoryAdjust = '/inventory/adjust';
   static const String inventoryHistory = '/inventory/history';
   static const String inventoryLowStock = '/inventory/low-stock';
+
+  // Traceability Management
+  static const String traceabilityOverview = '/traceability/overview';
+  static const String traceabilityLots = '/traceability/lots';
+  static String traceabilityLot(int id) => '/traceability/lots/$id';
+  static String traceabilityLotStages(int id) => '/traceability/lots/$id/stages';
 
   // Customer Management
   static const String customers = '/customers';
@@ -70,6 +78,7 @@ class ApiEndpoints {
   static const String createPaymentOrder = '/payments/create-order';
   static const String verifyPayment = '/payments/verify';
   static String payment(int id) => '/payments/$id';
+  static String reverifyPayment(int id) => '/payments/$id/reverify';
   static String paymentsForOrder(int orderId) => '/payments/order/$orderId';
 
   // Refund Management
@@ -84,6 +93,7 @@ class ApiEndpoints {
   static String deliveryByOrder(int orderId) => '/delivery/order/$orderId';
   static String deliveryByTracking(String tracking) => '/delivery/tracking/$tracking';
   static String deliveryStatus(int id) => '/delivery/$id/status';
+  static String deliveryReassign(int id) => '/delivery/$id/reassign';
 
   // Delivery Personnel
   static const String deliveryPersonnel = '/delivery/personnel';
@@ -98,6 +108,7 @@ class ApiEndpoints {
   static const String customerRegister = '/customer/auth/register';
   static const String customerLogin = '/customer/auth/login';
   static const String customerForgotPassword = '/customer/auth/forgot-password';
+  static const String customerResetPassword = '/customer/auth/reset-password';
   static const String customerProfile = '/customer/profile';
   static const String customerMyAddresses = '/customer/addresses';
   static String customerMyAddressById(int id) => '/customer/addresses/$id';
@@ -106,6 +117,7 @@ class ApiEndpoints {
   static String customerCartItem(int id) => '/customer/cart/items/$id';
   static const String customerOrders = '/customer/orders';
   static String customerOrder(int id) => '/customer/orders/$id';
+  static const String customerTraceabilityPassport = '/customer/traceability/passport';
   static const String customerRazorpayOrder = '/customer/payments/razorpay/order';
   static const String customerRazorpayVerify = '/customer/payments/razorpay/verify';
 }

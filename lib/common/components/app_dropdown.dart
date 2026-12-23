@@ -33,10 +33,10 @@ class AppDropdown<T> extends StatelessWidget {
         (hint != null
             ? Text(
                 hint!,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w400,
+                style: AppTypography.searchSmall.copyWith(
+                  color: AppColors.textTertiary,
                 ),
+                overflow: TextOverflow.ellipsis,
               )
             : null);
 
@@ -54,9 +54,8 @@ class AppDropdown<T> extends StatelessWidget {
           size: 20,
           color: AppColors.textSecondary,
         ),
-        style: AppTypography.bodySmall.copyWith(
+        style: AppTypography.searchSmall.copyWith(
           color: AppColors.textPrimary,
-          fontWeight: FontWeight.w500,
         ),
         hint: effectiveHint,
       ),
@@ -87,5 +86,98 @@ class AppDropdown<T> extends StatelessWidget {
       return SizedBox(width: width, child: container);
     }
     return container;
+  }
+}
+
+class AppFormDropdown<T> extends StatelessWidget {
+  final String? label;
+  final String? hint;
+  final T? value;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?>? onChanged;
+  final FormFieldValidator<T>? validator;
+
+  const AppFormDropdown({
+    super.key,
+    this.label,
+    this.hint,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (label != null) ...[
+          Text(
+            label!,
+            style: AppTypography.labelMedium.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
+        DropdownButtonFormField<T>(
+          initialValue: value,
+          isExpanded: true,
+          isDense: true,
+          dropdownColor: AppColors.surface,
+          borderRadius: AppSpacing.roundedMd,
+          validator: validator,
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textPrimary,
+          ),
+          icon: const Icon(
+            Icons.keyboard_arrow_down,
+            size: 20,
+            color: AppColors.textSecondary,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: AppTypography.bodyMedium.copyWith(
+              color: AppColors.textTertiary,
+            ),
+            filled: true,
+            fillColor: AppColors.surface,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: AppSpacing.roundedMd,
+              borderSide: const BorderSide(color: AppColors.border, width: 1),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: AppSpacing.roundedMd,
+              borderSide: const BorderSide(color: AppColors.border, width: 1),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppSpacing.roundedMd,
+              borderSide: const BorderSide(
+                color: AppColors.earthBrown,
+                width: 1.5,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: AppSpacing.roundedMd,
+              borderSide: const BorderSide(color: AppColors.error, width: 1),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: AppSpacing.roundedMd,
+              borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+            ),
+          ),
+          items: items,
+          onChanged: onChanged,
+        ),
+      ],
+    );
   }
 }

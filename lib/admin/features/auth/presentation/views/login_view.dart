@@ -82,10 +82,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
                           child: Center(
                             child: Text(
                               'KKV',
-                              style: AppTypography.displaySmall.copyWith(
+                              style: AppTypography.headlineSmall.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 18,
                                 letterSpacing: 1.0,
                               ),
                             ),
@@ -237,7 +236,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textTertiary,
-                          fontSize: 11,
                         ),
                       ),
                     ],

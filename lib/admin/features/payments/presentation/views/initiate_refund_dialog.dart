@@ -188,7 +188,7 @@ class _InitiateRefundDialogState extends State<InitiateRefundDialog> {
                 ),
                 child: Text(
                   'The refund request will be securely communicated to the backend Razorpay integration. Duplicate submission prevention is strictly enforced.',
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.warning, fontSize: 11),
+                  style: AppTypography.bodySmall.copyWith(color: AppColors.warning),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),

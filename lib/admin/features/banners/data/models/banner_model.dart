@@ -8,7 +8,9 @@ class BannerModel {
   final String redirectType; // 'CATEGORY', 'PRODUCT', 'EXTERNAL'
   final String? redirectUrl;
   final int? categoryId;
+  final String? categoryName;
   final int? productId;
+  final String? productName;
   final String displayPosition; // 'HOME_HERO', 'HOME_PROMO', 'COLLECTION_HEADER'
   final int displayOrder;
   final DateTime? startDate;
@@ -26,7 +28,9 @@ class BannerModel {
     required this.redirectType,
     this.redirectUrl,
     this.categoryId,
+    this.categoryName,
     this.productId,
+    this.productName,
     required this.displayPosition,
     required this.displayOrder,
     this.startDate,
@@ -34,6 +38,14 @@ class BannerModel {
     required this.active,
     this.createdAt,
   });
+
+  String get computedStatus {
+    if (!active) return 'INACTIVE';
+    final now = DateTime.now();
+    if (startDate != null && startDate!.isAfter(now)) return 'SCHEDULED';
+    if (endDate != null && endDate!.isBefore(now)) return 'EXPIRED';
+    return 'ACTIVE';
+  }
 
   factory BannerModel.fromJson(Map<String, dynamic> json) {
     return BannerModel(
@@ -46,13 +58,21 @@ class BannerModel {
       redirectType: json['redirectType'] as String? ?? 'CATEGORY',
       redirectUrl: json['redirectUrl'] as String?,
       categoryId: (json['categoryId'] as num?)?.toInt(),
+      categoryName: json['categoryName'] as String?,
       productId: (json['productId'] as num?)?.toInt(),
+      productName: json['productName'] as String?,
       displayPosition: json['displayPosition'] as String? ?? 'HOME_HERO',
       displayOrder: (json['displayOrder'] as num?)?.toInt() ?? 0,
-      startDate: json['startDate'] != null ? DateTime.tryParse(json['startDate'].toString()) : null,
-      endDate: json['endDate'] != null ? DateTime.tryParse(json['endDate'].toString()) : null,
+      startDate: json['startDate'] != null
+          ? DateTime.tryParse(json['startDate'].toString())
+          : null,
+      endDate: json['endDate'] != null
+          ? DateTime.tryParse(json['endDate'].toString())
+          : null,
       active: json['active'] as bool? ?? (json['isActive'] as bool? ?? true),
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'].toString())
+          : null,
     );
   }
 

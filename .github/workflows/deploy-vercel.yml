@@ -1,0 +1,59 @@
+name: Deploy Frontend to Vercel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze code
+        run: dart analyze
+
+      - name: Build Flutter Web
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL }}
+        run: |
+          if [ -z "$API_BASE_URL" ]; then
+            echo "Error: API_BASE_URL variable or secret must be set (e.g. https://kkvcotton-backend.onrender.com/api/v1)"
+            exit 1
+          fi
+          flutter build web \
+            --release \
+            --base-href "/" \
+            --dart-define="API_BASE_URL=${API_BASE_URL}"
+
+      - name: Prepare build/web/vercel.json for static upload
+        run: |
+          node -e '
+            const fs = require("fs");
+            const cfg = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
+            delete cfg.buildCommand;
+            delete cfg.outputDirectory;
+            delete cfg.framework;
+            fs.writeFileSync("build/web/vercel.json", JSON.stringify(cfg, null, 2));
+          '
+
+      - name: Deploy prebuilt bundle to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npm install -g vercel@latest
+          cd build/web
+          vercel deploy --prod --yes --token="$VERCEL_TOKEN"

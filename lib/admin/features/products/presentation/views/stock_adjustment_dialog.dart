@@ -71,15 +71,17 @@ class _StockAdjustmentDialogState extends State<StockAdjustmentDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       shape: const RoundedRectangleBorder(borderRadius: AppSpacing.roundedLg),
-      child: Container(
-        width: 440,
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
               Row(
                 children: [
                   Container(
@@ -172,6 +174,8 @@ class _StockAdjustmentDialogState extends State<StockAdjustmentDialog> {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }
