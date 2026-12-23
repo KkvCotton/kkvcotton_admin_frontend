@@ -15,10 +15,15 @@ flutter --version
 flutter config --enable-web --no-analytics
 flutter pub get
 
-API_URL="${API_BASE_URL:-http://localhost:8100/api/v1}"
-echo "Building Flutter Web with API_BASE_URL=${API_URL}"
-
-flutter build web \
-  --release \
-  --base-href "/" \
-  --dart-define="API_BASE_URL=${API_URL}"
+if [ -n "${API_BASE_URL:-}" ]; then
+  echo "Building Flutter Web with explicit API_BASE_URL=${API_BASE_URL}"
+  flutter build web \
+    --release \
+    --base-href "/" \
+    --dart-define="API_BASE_URL=${API_BASE_URL}"
+else
+  echo "Building Flutter Web with automatic local/live API URL detection"
+  flutter build web \
+    --release \
+    --base-href "/"
+fi

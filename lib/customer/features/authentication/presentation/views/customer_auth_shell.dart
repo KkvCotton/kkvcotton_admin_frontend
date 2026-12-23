@@ -150,6 +150,9 @@ class _HeroPanel extends StatelessWidget {
         Image.asset(
           heroAsset,
           fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => Container(
+            color: AppColors.earthBrownDark,
+          ),
         ),
         DecoratedBox(
           decoration: BoxDecoration(

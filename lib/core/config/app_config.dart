@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 class AppConfig {
   AppConfig._();
 
@@ -6,11 +8,33 @@ class AppConfig {
   static const String adminAppName = 'KKV Cotton Admin';
   static const String appVersion = '1.0.0';
 
-  // Overridable at compile/run time via: flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8100/api/v1
-  static const String apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'https://kkvcotton-admin-backend.onrender.com/api/v1/',
-  );
+  static const String localApiBaseUrl = 'http://localhost:8100/api/v1';
+  static const String liveApiBaseUrl =
+      'https://kkvcotton-admin-backend.onrender.com/api/v1';
+
+  // Overridable at compile/run time via:
+  // flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8100/api/v1
+  static const String _envApiBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  static String get apiBaseUrl {
+    final override = _envApiBaseUrl.trim();
+    if (override.isNotEmpty) {
+      return override.replaceFirst(RegExp(r'/+$'), '');
+    }
+
+    if (kIsWeb) {
+      final host = Uri.base.host.toLowerCase();
+      final isLocalHost = host.isEmpty ||
+          host == 'localhost' ||
+          host == '127.0.0.1' ||
+          host == '0.0.0.0' ||
+          host == '::1' ||
+          host == '[::1]';
+      return isLocalHost ? localApiBaseUrl : liveApiBaseUrl;
+    }
+
+    return kReleaseMode ? liveApiBaseUrl : localApiBaseUrl;
+  }
 
   static String resolveMediaUrl(String rawUrl) {
     final trimmed = rawUrl.trim();

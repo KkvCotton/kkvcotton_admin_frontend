@@ -28,14 +28,11 @@ jobs:
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL }}
         run: |
-          if [ -z "$API_BASE_URL" ]; then
-            echo "Error: API_BASE_URL variable or secret must be set (e.g. https://kkvcotton-backend.onrender.com/api/v1)"
-            exit 1
-          fi
+          API_URL="${API_BASE_URL:-https://kkvcotton-admin-backend.onrender.com/api/v1}"
           flutter build web \
             --release \
             --base-href "/" \
-            --dart-define="API_BASE_URL=${API_BASE_URL}"
+            --dart-define="API_BASE_URL=${API_URL}"
 
       - name: Prepare build/web/vercel.json for static upload
         run: |
