@@ -48,15 +48,15 @@ class CategoriesView extends ConsumerWidget {
             ),
           ),
           data: (categories) {
-            final activeCategories =
-                categories.where((c) => c.active).toList();
+            final activeCategories = categories.where((c) => c.active).toList();
             final totalProducts = activeCategories.fold<int>(
               0,
               (sum, c) => sum + (c.productCount ?? 0),
             );
             final screenWidth = MediaQuery.of(context).size.width;
-            final colCount =
-                screenWidth >= 980 ? 3 : (screenWidth >= 640 ? 2 : 1);
+            final colCount = screenWidth >= 980
+                ? 3
+                : (screenWidth >= 640 ? 2 : 1);
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,13 +81,14 @@ class CategoriesView extends ConsumerWidget {
                         const SizedBox(height: 4),
                         Text(
                           'All Cotton Categories',
-                          style: (isMobile
-                                  ? AppTypography.headlineLarge
-                                  : AppTypography.displayMedium)
-                              .copyWith(
-                            color: AppColors.deepCharcoal,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style:
+                              (isMobile
+                                      ? AppTypography.headlineLarge
+                                      : AppTypography.displayMedium)
+                                  .copyWith(
+                                    color: AppColors.deepCharcoal,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -102,9 +103,7 @@ class CategoriesView extends ConsumerWidget {
                       onPressed: () => context.push('/products'),
                       icon: const Icon(Icons.tune, size: 16),
                       label: Text(
-                        totalProducts > 0
-                            ? 'Filter All $totalProducts Products'
-                            : 'Browse All Products',
+                        'Browse All Categories',
                         style: AppTypography.labelLarge.copyWith(
                           color: AppColors.deepCharcoal,
                           fontWeight: FontWeight.w600,
@@ -154,7 +153,8 @@ class CategoriesView extends ConsumerWidget {
                       final cat = activeCategories[index];
                       return _CategoryDirectoryCard(
                         category: cat,
-                        onTap: () => context.push('/categories/${_slugFor(cat)}'),
+                        onTap: () =>
+                            context.push('/categories/${_slugFor(cat)}'),
                       );
                     },
                   ),
@@ -172,18 +172,16 @@ class _CategoryDirectoryCard extends StatelessWidget {
   final CustomerCategory category;
   final VoidCallback onTap;
 
-  const _CategoryDirectoryCard({
-    required this.category,
-    required this.onTap,
-  });
+  const _CategoryDirectoryCard({required this.category, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final itemCount = category.productCount ?? 0;
     final descriptionText =
-        (category.description != null && category.description!.trim().isNotEmpty)
-            ? category.description!.trim()
-            : '100% pure handcrafted organic cotton textiles woven in Tamil Nadu.';
+        (category.description != null &&
+            category.description!.trim().isNotEmpty)
+        ? category.description!.trim()
+        : '100% pure handcrafted organic cotton textiles woven in Tamil Nadu.';
     final shortWord = category.name.trim().split(RegExp(r'\s+')).first;
 
     return InkWell(
@@ -203,7 +201,8 @@ class _CategoryDirectoryCard extends StatelessWidget {
               flex: 56,
               child: Container(
                 color: AppColors.warmCream,
-                child: (category.imageUrl != null &&
+                child:
+                    (category.imageUrl != null &&
                         category.imageUrl!.trim().isNotEmpty)
                     ? Image.network(
                         AppConfig.resolveMediaUrl(category.imageUrl!),

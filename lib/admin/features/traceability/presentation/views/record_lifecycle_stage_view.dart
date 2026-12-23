@@ -109,9 +109,9 @@ class _RecordLifecycleStageViewState
         'completionDate': DateFormat('yyyy-MM-dd').format(_completionDate),
         if (_facilityController.text.trim().isNotEmpty)
           'facilityName': _facilityController.text.trim(),
-        if (inputQty != null) 'inputQuantity': inputQty,
-        if (outputYield != null) 'outputYield': outputYield,
-        if (unitsProduced != null) 'unitsProduced': unitsProduced,
+        'inputQuantity': ?inputQty,
+        'outputYield': ?outputYield,
+        'unitsProduced': ?unitsProduced,
         'inspectionResult': _inspectionResult,
         if (_selectedProductId != null) 'linkedProductId': _selectedProductId,
         if (_notesController.text.trim().isNotEmpty)

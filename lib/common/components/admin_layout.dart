@@ -131,9 +131,12 @@ class _AdminLayoutState extends State<AdminLayout> {
                                   padding: const EdgeInsets.only(
                                     bottom: AppSpacing.md,
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: AppSpacing.md,
+                                    runSpacing: AppSpacing.xs,
                                     children: [
                                       if (widget.backLabel != null &&
                                           widget.onBack != null)

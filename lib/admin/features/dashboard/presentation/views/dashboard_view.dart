@@ -501,16 +501,45 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final columns = width >= 900 ? 4 : (width >= 560 ? 2 : 1);
+        final columns = width >= 990 ? 4 : (width >= 560 ? 2 : 1);
         const spacing = AppSpacing.md;
-        final itemWidth = (width - spacing * (columns - 1)) / columns;
 
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: [
-            for (final card in cards) SizedBox(width: itemWidth, child: card),
-          ],
+        if (columns == 1) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (int i = 0; i < cards.length; i++) ...[
+                cards[i],
+                if (i < cards.length - 1) const SizedBox(height: spacing),
+              ],
+            ],
+          );
+        }
+
+        final rows = <Widget>[];
+        for (int i = 0; i < cards.length; i += columns) {
+          final rowCards = cards.skip(i).take(columns).toList();
+          rows.add(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int j = 0; j < rowCards.length; j++) ...[
+                    Expanded(child: rowCards[j]),
+                    if (j < rowCards.length - 1) const SizedBox(width: spacing),
+                  ],
+                ],
+              ),
+            ),
+          );
+          if (i + columns < cards.length) {
+            rows.add(const SizedBox(height: spacing));
+          }
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: rows,
         );
       },
     );
@@ -527,13 +556,18 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Payment Summary',
-                style: AppTypography.titleMedium.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.deepCharcoal,
+              Expanded(
+                child: Text(
+                  'Payment Summary',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleMedium.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.deepCharcoal,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -553,7 +587,9 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: AppColors.borderSubtle),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
@@ -589,13 +625,18 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Delivery Performance',
-                style: AppTypography.titleMedium.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.deepCharcoal,
+              Expanded(
+                child: Text(
+                  'Delivery Performance',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleMedium.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.deepCharcoal,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               const Icon(
                 Icons.local_shipping_outlined,
                 size: 18,
@@ -603,7 +644,9 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: AppColors.borderSubtle),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
@@ -643,13 +686,18 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Order Pipeline',
-                style: AppTypography.titleMedium.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.deepCharcoal,
+              Expanded(
+                child: Text(
+                  'Order Pipeline',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleMedium.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.deepCharcoal,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => context.go('/admin/orders'),
                 borderRadius: AppSpacing.roundedSm,
@@ -669,7 +717,9 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: AppColors.borderSubtle),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
@@ -706,7 +756,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth >= 960) {
+        if (constraints.maxWidth >= 990) {
           return IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -720,7 +770,27 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             ),
           );
         }
+        if (constraints.maxWidth >= 640) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: paymentCard),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: deliveryCard),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              pipelineCard,
+            ],
+          );
+        }
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             paymentCard,
             const SizedBox(height: AppSpacing.md),
@@ -774,12 +844,15 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.start,
+                  spacing: 12,
+                  runSpacing: 6,
+                  children: [
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
@@ -798,20 +871,19 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Avg. ${_formatInr(avgDaily)} / day',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w500,
+                    Text(
+                      'Avg. ${_formatInr(avgDaily)} / day',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 24),
               SizedBox(
-                height: 230,
+                height: AppSpacing.isMobile(context) ? 200 : 230,
                 child: !hasRevenue
                     ? Center(
                         child: Text(
@@ -1017,235 +1089,257 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
   ) {
     final visibleOrders = metrics.recentOrders.take(5).toList();
 
-    final recentOrdersCard = _DashboardCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Recent Orders',
-                        style: AppTypography.titleLarge.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.deepCharcoal,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Latest customer transactions synced from backend',
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                InkWell(
-                  onTap: () => context.go('/admin/orders'),
-                  borderRadius: AppSpacing.roundedSm,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 2,
-                    ),
-                    child: Text(
-                      'Manage Orders',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.earthBrown,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (visibleOrders.isEmpty)
+    Widget buildRecentOrdersCard(double availableCardWidth) {
+      final tableWidth = availableCardWidth > 580 ? availableCardWidth : 580.0;
+      return _DashboardCard(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.xl,
-              ),
-              child: Center(
-                child: Text(
-                  'No customer orders recorded yet.',
-                  style: AppTypography.bodySmall,
-                ),
-              ),
-            )
-          else
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 580),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      color: AppColors.warmCream.withValues(alpha: 0.65),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Recent Orders',
+                          style: AppTypography.titleLarge.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.deepCharcoal,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Latest customer transactions synced from backend',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  InkWell(
+                    onTap: () => context.go('/admin/orders'),
+                    borderRadius: AppSpacing.roundedSm,
+                    child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg,
-                        vertical: 10,
+                        horizontal: 4,
+                        vertical: 2,
                       ),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 115,
-                            child: Text(
-                              'Order',
-                              style: AppTypography.tableHeader,
-                            ),
-                          ),
-                          SizedBox(
-                            width: 150,
-                            child: Text(
-                              'Customer',
-                              style: AppTypography.tableHeader,
-                            ),
-                          ),
-                          SizedBox(
-                            width: 90,
-                            child: Text(
-                              'Total',
-                              style: AppTypography.tableHeader,
-                            ),
-                          ),
-                          SizedBox(
-                            width: 110,
-                            child: Text(
-                              'Payment',
-                              style: AppTypography.tableHeader,
-                            ),
-                          ),
-                          SizedBox(
-                            width: 115,
-                            child: Text(
-                              'Status',
-                              style: AppTypography.tableHeader,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'Manage Orders',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.earthBrown,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                    for (int i = 0; i < visibleOrders.length; i++) ...[
-                      InkWell(
-                        onTap: () => context.go(
-                          '/admin/orders/${visibleOrders[i].orderId}',
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg,
-                            vertical: 13,
-                          ),
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: 115,
-                                child: Text(
-                                  '#${visibleOrders[i].orderNumber}',
-                                  style: AppTypography.tableCellBold,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              SizedBox(
-                                width: 150,
-                                child: Text(
-                                  visibleOrders[i].customerName,
-                                  style: AppTypography.tableCell,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              SizedBox(
-                                width: 90,
-                                child: Text(
-                                  _formatInr(visibleOrders[i].totalAmount),
-                                  style: AppTypography.tableCellBold,
-                                ),
-                              ),
-                              SizedBox(
-                                width: 110,
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: _buildPaymentPill(
-                                    visibleOrders[i].paymentStatus,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                width: 115,
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: _buildOrderStatusPill(
-                                    visibleOrders[i].orderStatus,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (i < visibleOrders.length - 1)
-                        const Divider(height: 1, color: AppColors.borderSubtle),
-                    ],
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-        ],
-      ),
-    );
+            const SizedBox(height: 16),
+            if (visibleOrders.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.xl,
+                ),
+                child: Center(
+                  child: Text(
+                    'No customer orders recorded yet.',
+                    style: AppTypography.bodySmall,
+                  ),
+                ),
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: tableWidth,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        color: AppColors.warmCream.withValues(alpha: 0.65),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 115,
+                              child: Text(
+                                'Order',
+                                style: AppTypography.tableHeader,
+                              ),
+                            ),
+                            Expanded(
+                              flex: 150,
+                              child: Text(
+                                'Customer',
+                                style: AppTypography.tableHeader,
+                              ),
+                            ),
+                            Expanded(
+                              flex: 90,
+                              child: Text(
+                                'Total',
+                                style: AppTypography.tableHeader,
+                              ),
+                            ),
+                            Expanded(
+                              flex: 110,
+                              child: Text(
+                                'Payment',
+                                style: AppTypography.tableHeader,
+                              ),
+                            ),
+                            Expanded(
+                              flex: 115,
+                              child: Text(
+                                'Status',
+                                style: AppTypography.tableHeader,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      for (int i = 0; i < visibleOrders.length; i++) ...[
+                        InkWell(
+                          onTap: () => context.go(
+                            '/admin/orders/${visibleOrders[i].orderId}',
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                              vertical: 13,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 115,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: Text(
+                                      '#${visibleOrders[i].orderNumber}',
+                                      style: AppTypography.tableCellBold,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 150,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: Text(
+                                      visibleOrders[i].customerName,
+                                      style: AppTypography.tableCell,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 90,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: Text(
+                                      _formatInr(visibleOrders[i].totalAmount),
+                                      style: AppTypography.tableCellBold,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 110,
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: _buildPaymentPill(
+                                      visibleOrders[i].paymentStatus,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 115,
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: _buildOrderStatusPill(
+                                      visibleOrders[i].orderStatus,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (i < visibleOrders.length - 1)
+                          const Divider(
+                            height: 1,
+                            color: AppColors.borderSubtle,
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
 
     final catalogPulseCard = _DashboardCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Text(
-                'Catalog Pulse',
-                style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.deepCharcoal,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Text(
+                  'Catalog Pulse',
+                  style: AppTypography.titleLarge.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.deepCharcoal,
+                  ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: AppColors.warmCream.withValues(alpha: 0.75),
-                  borderRadius: AppSpacing.roundedMd,
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _CatalogToggleChip(
-                      label: 'Top Selling',
-                      selected: _catalogTabIndex == 0,
-                      onTap: () => setState(() => _catalogTabIndex = 0),
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: AppColors.warmCream.withValues(alpha: 0.75),
+                    borderRadius: AppSpacing.roundedMd,
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _CatalogToggleChip(
+                          label: 'Top Selling',
+                          selected: _catalogTabIndex == 0,
+                          onTap: () => setState(() => _catalogTabIndex = 0),
+                        ),
+                        _CatalogToggleChip(
+                          label: 'Low Stock (${metrics.lowStockProducts})',
+                          selected: _catalogTabIndex == 1,
+                          onTap: () => setState(() => _catalogTabIndex = 1),
+                        ),
+                      ],
                     ),
-                    _CatalogToggleChip(
-                      label: 'Low Stock (${metrics.lowStockProducts})',
-                      selected: _catalogTabIndex == 1,
-                      onTap: () => setState(() => _catalogTabIndex = 1),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           const Divider(height: 1, color: AppColors.borderSubtle),
@@ -1260,18 +1354,22 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= 960) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 3, child: recentOrdersCard),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(flex: 2, child: catalogPulseCard),
-            ],
+          final leftCardWidth =
+              ((constraints.maxWidth - AppSpacing.md) * 3 / 5) - 2;
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 3, child: buildRecentOrdersCard(leftCardWidth)),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(flex: 2, child: catalogPulseCard),
+              ],
+            ),
           );
         }
         return Column(
           children: [
-            recentOrdersCard,
+            buildRecentOrdersCard(constraints.maxWidth - 2),
             const SizedBox(height: AppSpacing.md),
             catalogPulseCard,
           ],
@@ -1722,13 +1820,18 @@ class _StatusProgressRow extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              data.label,
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.deepCharcoal,
-                fontWeight: FontWeight.w500,
+            Expanded(
+              child: Text(
+                data.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.deepCharcoal,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               '$pctText% (${intFormat.format(data.count)})',
               style: AppTypography.bodySmall.copyWith(

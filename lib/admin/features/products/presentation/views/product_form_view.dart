@@ -1453,7 +1453,7 @@ class _SectionCard extends StatelessWidget {
                   color: AppColors.deepCharcoal,
                 ),
               ),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
           const SizedBox(height: 18),

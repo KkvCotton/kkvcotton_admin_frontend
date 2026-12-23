@@ -386,9 +386,17 @@ class _NavLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentPath = GoRouterState.of(context).matchedLocation;
-    final isSelected = path == '/'
-        ? currentPath == '/'
-        : currentPath.startsWith(path);
+    final normalizedPath = currentPath.length > 1 && currentPath.endsWith('/')
+        ? currentPath.substring(0, currentPath.length - 1)
+        : currentPath;
+    final bool isSelected = switch (path) {
+      '/' => normalizedPath == '/',
+      '/categories' => normalizedPath == '/categories',
+      '/products' =>
+        normalizedPath.startsWith('/products') ||
+            normalizedPath.startsWith('/categories/'),
+      _ => normalizedPath.startsWith(path),
+    };
 
     return InkWell(
       onTap: () => context.go(path),

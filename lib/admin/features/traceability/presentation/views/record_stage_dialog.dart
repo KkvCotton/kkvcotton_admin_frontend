@@ -81,7 +81,7 @@ class _RecordStageDialogState extends ConsumerState<RecordStageDialog> {
           'location': _locationController.text.trim(),
         if (_operatorController.text.trim().isNotEmpty)
           'operatorName': _operatorController.text.trim(),
-        if (parsedWeight != null) 'outputWeightKg': parsedWeight,
+        'outputWeightKg': ?parsedWeight,
         if (_selectedProductId != null) 'linkedProductId': _selectedProductId,
         'certificationType': _certificationType,
         'certificationCode': _certCodeController.text.trim(),

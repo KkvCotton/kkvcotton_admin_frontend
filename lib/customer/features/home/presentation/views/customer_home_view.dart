@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import 'package:kkvcotton_admin_frontend/customer/shared/widgets/customer_produc
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
+
 import '../providers/home_provider.dart';
 
 class CustomerHomeView extends ConsumerStatefulWidget {
@@ -97,8 +99,7 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
         isMobile: isMobile,
         eyebrow: 'Winter Harvest Collection 2026',
         title: 'Unbleached organic cotton, woven for quiet mornings.',
-        subtitle:
-            'Breathable 300-thread-count percale, handloom mulmul, and combed bath linens—every piece carries a QR passport back to its Coimbatore farm lot.',
+        subtitle: 'Breathable 300-thread-count percale, handloom mulmul, and combed bath linens—every piece carries a QR passport back to its Coimbatore farm lot.',
         imageUrl: null,
         targetUrl: '/products',
       ),
@@ -106,8 +107,7 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
         isMobile: isMobile,
         eyebrow: 'Winter Harvest Collection 2026',
         title: 'Unbleached organic cotton, woven for quiet mornings.',
-        subtitle:
-            'Breathable 300-thread-count percale, handloom mulmul, and combed bath linens—every piece carries a QR passport back to its Coimbatore farm lot.',
+        subtitle: 'Breathable 300-thread-count percale, handloom mulmul, and combed bath linens—every piece carries a QR passport back to its Coimbatore farm lot.',
         imageUrl: null,
         targetUrl: '/products',
       ),
@@ -117,8 +117,7 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
             isMobile: isMobile,
             eyebrow: 'Winter Harvest Collection 2026',
             title: 'Unbleached organic cotton, woven for quiet mornings.',
-            subtitle:
-                'Breathable 300-thread-count percale, handloom mulmul, and combed bath linens—every piece carries a QR passport back to its Coimbatore farm lot.',
+            subtitle: 'Breathable 300-thread-count percale, handloom mulmul, and combed bath linens—every piece carries a QR passport back to its Coimbatore farm lot.',
             imageUrl: null,
             targetUrl: '/products',
           );
@@ -126,7 +125,8 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
 
         if (banners.length == 1) {
           final b = banners.first;
-          final resolvedImg = (isMobile &&
+          final resolvedImg =
+              (isMobile &&
                   b.mobileImageUrl != null &&
                   b.mobileImageUrl!.trim().isNotEmpty)
               ? b.mobileImageUrl!
@@ -160,7 +160,8 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                 },
                 itemBuilder: (context, idx) {
                   final b = banners[idx % banners.length];
-                  final resolvedImg = (isMobile &&
+                  final resolvedImg =
+                      (isMobile &&
                           b.mobileImageUrl != null &&
                           b.mobileImageUrl!.trim().isNotEmpty)
                       ? b.mobileImageUrl!
@@ -169,8 +170,7 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                     isMobile: isMobile,
                     eyebrow: 'Featured Collection',
                     title: b.title,
-                    subtitle: b.subtitle ??
-                        'Breathable handloom cotton woven directly from Coimbatore farms.',
+                    subtitle: b.subtitle ?? 'Breathable handloom cotton woven directly from Coimbatore farms.',
                     imageUrl: resolvedImg,
                     targetUrl: (b.targetUrl != null && b.targetUrl!.isNotEmpty)
                         ? b.targetUrl!
@@ -190,8 +190,9 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                   width: selected ? 20 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color:
-                        selected ? AppColors.earthBrown : AppColors.naturalBeige,
+                    color: selected
+                        ? AppColors.earthBrown
+                        : AppColors.naturalBeige,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 );
@@ -235,14 +236,15 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
           const SizedBox(height: AppSpacing.md),
           Text(
             title,
-            style: (isMobile
-                    ? AppTypography.headlineLarge
-                    : AppTypography.displayLarge)
-                .copyWith(
-              color: AppColors.deepCharcoal,
-              fontWeight: FontWeight.w700,
-              height: 1.15,
-            ),
+            style:
+                (isMobile
+                        ? AppTypography.headlineLarge
+                        : AppTypography.displayLarge)
+                    .copyWith(
+                      color: AppColors.deepCharcoal,
+                      fontWeight: FontWeight.w700,
+                      height: 1.15,
+                    ),
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
@@ -317,10 +319,7 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
               fit: BoxFit.cover,
             ),
           )
-        : Image.asset(
-            'assets/images/auth_linen_hero.jpg',
-            fit: BoxFit.cover,
-          );
+        : Image.asset('assets/images/auth_linen_hero.jpg', fit: BoxFit.cover);
 
     return Container(
       decoration: BoxDecoration(
@@ -359,7 +358,8 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
       children: [
         _SectionHeader(
           title: 'Shop by Category',
-          subtitle: 'Natural weaves tailored for bedroom, bath, and daily wear.',
+          subtitle:
+              'Natural weaves tailored for bedroom, bath, and daily wear.',
           actionLabel: 'View All Categories',
           onAction: () => context.push('/categories'),
         ),
@@ -371,7 +371,8 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
               child: CircularProgressIndicator(color: AppColors.earthBrown),
             ),
           ),
-          error: (_, _) => _buildEmptySection('Categories currently unavailable.'),
+          error: (_, _) =>
+              _buildEmptySection('Categories currently unavailable.'),
           data: (categories) {
             final active = categories.where((c) => c.active).toList();
             if (active.isEmpty) {
@@ -409,8 +410,7 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
       children: [
         _SectionHeader(
           title: 'Featured Cotton Pieces',
-          subtitle:
-              'GOTS-certified weaves from our Pollachi and Tiruppur partner looms.',
+          subtitle: 'GOTS-certified weaves from our Pollachi and Tiruppur partner looms.',
           actionLabel: 'Browse All',
           onAction: () => context.push('/products'),
         ),
@@ -474,14 +474,15 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             'Every KKV Cotton label unlocks its real harvest story.',
-            style: (isMobile
-                    ? AppTypography.headlineSmall
-                    : AppTypography.displaySmall)
-                .copyWith(
-              color: AppColors.deepCharcoal,
-              fontWeight: FontWeight.w700,
-              height: 1.2,
-            ),
+            style:
+                (isMobile
+                        ? AppTypography.headlineSmall
+                        : AppTypography.displaySmall)
+                    .copyWith(
+                      color: AppColors.deepCharcoal,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                    ),
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
@@ -577,56 +578,70 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.end,
-      spacing: AppSpacing.md,
-      runSpacing: AppSpacing.sm,
+    final isMobile = ResponsiveLayout.isMobile(context);
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Text(
+          title,
+          style: AppTypography.headlineMedium.copyWith(
+            color: AppColors.deepCharcoal,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          subtitle,
+          style: AppTypography.bodySmall.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+
+    final actionWidget = InkWell(
+      onTap: onAction,
+      borderRadius: AppSpacing.roundedSm,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              title,
-              style: AppTypography.headlineMedium.copyWith(
+              actionLabel,
+              style: AppTypography.labelLarge.copyWith(
                 color: AppColors.deepCharcoal,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.arrow_forward,
+              size: 15,
+              color: AppColors.deepCharcoal,
             ),
           ],
         ),
-        InkWell(
-          onTap: onAction,
-          borderRadius: AppSpacing.roundedSm,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  actionLabel,
-                  style: AppTypography.labelLarge.copyWith(
-                    color: AppColors.deepCharcoal,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                const Icon(
-                  Icons.arrow_forward,
-                  size: 15,
-                  color: AppColors.deepCharcoal,
-                ),
-              ],
-            ),
-          ),
-        ),
+      ),
+    );
+
+    if (isMobile) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          titleBlock,
+          const SizedBox(height: AppSpacing.xs),
+          Align(alignment: Alignment.centerRight, child: actionWidget),
+        ],
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(child: titleBlock),
+        const SizedBox(width: AppSpacing.md),
+        actionWidget,
       ],
     );
   }
@@ -660,7 +675,8 @@ class _CategoryCard extends StatelessWidget {
             Expanded(
               child: Container(
                 color: AppColors.warmCream,
-                child: (category.imageUrl != null &&
+                child:
+                    (category.imageUrl != null &&
                         category.imageUrl!.trim().isNotEmpty)
                     ? Image.network(
                         AppConfig.resolveMediaUrl(category.imageUrl!),

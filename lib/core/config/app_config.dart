@@ -25,9 +25,9 @@ class AppConfig {
     return '$origin/$trimmed';
   }
 
-  static const Duration connectTimeout = Duration(seconds: 15);
-  static const Duration receiveTimeout = Duration(seconds: 15);
-  static const Duration sendTimeout = Duration(seconds: 20);
+  static const Duration connectTimeout = Duration(seconds: 45);
+  static const Duration receiveTimeout = Duration(seconds: 45);
+  static const Duration sendTimeout = Duration(seconds: 45);
 
   // Pagination defaults matching Spring Boot backend
   static const int defaultPageSize = 10;

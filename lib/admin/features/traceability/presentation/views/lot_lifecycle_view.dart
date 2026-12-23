@@ -489,7 +489,7 @@ class LotLifecycleView extends ConsumerWidget {
                           Text(
                             [
                               stageLabel,
-                              if (sizeMb != null) sizeMb,
+                              ?sizeMb,
                             ].join(' · '),
                             style: AppTypography.caption.copyWith(
                               color: AppColors.textSecondary,

@@ -101,8 +101,8 @@ class _RegisterCottonLotViewState extends ConsumerState<RegisterCottonLotView> {
           'farmLocation': _regionController.text.trim(),
         'cottonVariety': _cottonVariety,
         'rawWeightKg': weight,
-        if (staple != null) 'stapleLengthMm': staple,
-        if (moisture != null) 'moisturePercent': moisture,
+        'stapleLengthMm': ?staple,
+        'moisturePercent': ?moisture,
         'certificationType': _certificationStandard,
         if (_certCodeController.text.trim().isNotEmpty)
           'certificationCode': _certCodeController.text.trim(),
