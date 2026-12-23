@@ -46,10 +46,9 @@ class AppMetricCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title,
-                      style: AppTypography.titleSmall.copyWith(
+                      style: AppTypography.titleMedium.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w500,
-                        fontSize: 13,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -83,10 +82,9 @@ class AppMetricCard extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     value,
-                    style: AppTypography.displaySmall.copyWith(
+                    style: AppTypography.displayMedium.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w700,
-                      fontSize: 26,
                     ),
                     maxLines: 1,
                   ),
@@ -97,7 +95,6 @@ class AppMetricCard extends StatelessWidget {
                   subtitle!,
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textTertiary,
-                    fontSize: 11,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

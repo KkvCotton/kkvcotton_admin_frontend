@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
+import 'package:kkvcotton_admin_frontend/customer/shared/widgets/customer_search_overlay.dart';
 
 class CustomerBottomNav extends ConsumerWidget {
   const CustomerBottomNav({super.key});
@@ -60,7 +61,7 @@ class CustomerBottomNav extends ConsumerWidget {
               context.go('/categories');
               break;
             case 2:
-              context.go('/search');
+              showCustomerSearchOverlay(context);
               break;
             case 3:
               context.go('/wishlist');

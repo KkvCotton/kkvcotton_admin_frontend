@@ -162,7 +162,7 @@ class AdminUsersView extends ConsumerWidget {
                   ),
                   child: Text(
                     r.replaceFirst('ROLE_', ''),
-                    style: AppTypography.labelSmall.copyWith(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.deepCharcoal),
+                    style: AppTypography.labelSmall.copyWith(fontWeight: FontWeight.bold, color: AppColors.deepCharcoal),
                   ),
                 ),
             ],

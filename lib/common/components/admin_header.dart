@@ -29,6 +29,7 @@ class AdminHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = AppSpacing.isMobile(context);
+    final isDesktop = AppSpacing.isDesktop(context);
 
     return Container(
       height: 64,
@@ -44,12 +45,18 @@ class AdminHeader extends StatelessWidget {
           // Sidebar Toggle Button
           IconButton(
             icon: Icon(
-              isSidebarCollapsed ? Icons.chevron_right : Icons.chevron_left,
+              isDesktop
+                  ? (isSidebarCollapsed
+                      ? Icons.chevron_right
+                      : Icons.chevron_left)
+                  : Icons.menu,
               color: AppColors.deepCharcoal,
               size: 24,
             ),
             onPressed: onToggleSidebar,
-            tooltip: isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar',
+            tooltip: isDesktop
+                ? (isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar')
+                : 'Open Navigation',
           ),
           const SizedBox(width: AppSpacing.sm),
 

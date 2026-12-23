@@ -54,6 +54,11 @@ class AdminSidebar extends StatelessWidget {
       route: '/admin/products',
     ),
     NavItemData(
+      title: 'Traceability Management',
+      icon: Icons.verified_outlined,
+      route: '/admin/traceability',
+    ),
+    NavItemData(
       title: 'Customer Management',
       icon: Icons.people_outline_rounded,
       route: '/admin/customers',
@@ -96,7 +101,7 @@ class AdminSidebar extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.sidebarBackground,
         border: Border(
-          right: BorderSide(color: Color(0xFF33302C), width: 1),
+          right: BorderSide(color: AppColors.sidebarBorder, width: 1),
         ),
       ),
       child: Column(
@@ -109,7 +114,7 @@ class AdminSidebar extends StatelessWidget {
             alignment: Alignment.centerLeft,
             decoration: const BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: Color(0xFF2C2926), width: 1),
+                bottom: BorderSide(color: AppColors.sidebarDivider, width: 1),
               ),
             ),
             child: Row(
@@ -124,10 +129,9 @@ class AdminSidebar extends StatelessWidget {
                   child: Center(
                     child: Text(
                       'KKV',
-                      style: AppTypography.displaySmall.copyWith(
+                      style: AppTypography.labelLarge.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
-                        fontSize: 13,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -153,7 +157,6 @@ class AdminSidebar extends StatelessWidget {
                           'Admin Portal',
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.naturalBeige.withValues(alpha: 0.8),
-                            fontSize: 11,
                           ),
                           maxLines: 1,
                         ),
@@ -186,7 +189,7 @@ class AdminSidebar extends StatelessWidget {
             ),
           ),
 
-          const Divider(color: Color(0xFF2C2926), height: 1),
+          const Divider(color: AppColors.sidebarDivider, height: 1),
 
           // Logout Action
           Padding(
@@ -201,13 +204,13 @@ class AdminSidebar extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.logout_rounded, size: 20, color: Color(0xFFE57373)),
+                    const Icon(Icons.logout_rounded, size: 20, color: AppColors.sidebarLogout),
                     if (!isCollapsed) ...[
                       const SizedBox(width: AppSpacing.md),
                       Text(
                         'Logout',
                         style: AppTypography.labelLarge.copyWith(
-                          color: const Color(0xFFE57373),
+                          color: AppColors.sidebarLogout,
                         ),
                       ),
                     ],
@@ -264,7 +267,7 @@ class _SidebarTile extends StatelessWidget {
                 Icon(
                   item.icon,
                   size: 20,
-                  color: isActive ? AppColors.cottonWhite : const Color(0xFFB5AFA4),
+                  color: isActive ? AppColors.cottonWhite : AppColors.sidebarIconMuted,
                 ),
                 if (!isCollapsed) ...[
                   const SizedBox(width: AppSpacing.md),
@@ -272,7 +275,7 @@ class _SidebarTile extends StatelessWidget {
                     child: Text(
                       item.title,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: isActive ? AppColors.cottonWhite : const Color(0xFFDFDACF),
+                        color: isActive ? AppColors.cottonWhite : AppColors.sidebarTextMuted,
                         fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
                       ),
                       maxLines: 1,

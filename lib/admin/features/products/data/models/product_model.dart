@@ -201,3 +201,27 @@ class ProductModel {
     };
   }
 }
+
+class ProductDependenciesModel {
+  final int productId;
+  final int totalOrders;
+  final int pendingOrders;
+  final bool eligibleForPermanentDelete;
+
+  const ProductDependenciesModel({
+    required this.productId,
+    required this.totalOrders,
+    required this.pendingOrders,
+    required this.eligibleForPermanentDelete,
+  });
+
+  factory ProductDependenciesModel.fromJson(Map<String, dynamic> json) {
+    return ProductDependenciesModel(
+      productId: (json['productId'] as num?)?.toInt() ?? 0,
+      totalOrders: (json['totalOrders'] as num?)?.toInt() ?? 0,
+      pendingOrders: (json['pendingOrders'] as num?)?.toInt() ?? 0,
+      eligibleForPermanentDelete:
+          json['eligibleForPermanentDelete'] as bool? ?? false,
+    );
+  }
+}

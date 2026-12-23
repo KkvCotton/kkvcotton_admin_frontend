@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/common/components/loading_indicator.dart';
 import 'package:kkvcotton_admin_frontend/core/validators/form_validators.dart';
@@ -193,6 +194,8 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
         'Categories',
         isEdit ? 'Edit Category' : 'New Category',
       ],
+      backLabel: 'Back to Categories',
+      onBack: () => context.go('/admin/categories'),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -259,16 +262,10 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    'Parent Category (Optional)',
-                                    style: AppTypography.labelMedium,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  DropdownButtonFormField<int?>(
-                                    initialValue: _selectedParentId,
-                                    decoration: const InputDecoration(
-                                      hintText: 'None (Root Category)',
-                                    ),
+                                  AppFormDropdown<int?>(
+                                    label: 'Parent Category (Optional)',
+                                    hint: 'None (Root Category)',
+                                    value: _selectedParentId,
                                     items: [
                                       const DropdownMenuItem<int?>(
                                         value: null,
@@ -277,7 +274,10 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
                                       for (final c in eligibleParents)
                                         DropdownMenuItem<int?>(
                                           value: c.id,
-                                          child: Text(c.name),
+                                          child: Text(
+                                            c.name,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
                                     ],
                                     onChanged: (val) =>

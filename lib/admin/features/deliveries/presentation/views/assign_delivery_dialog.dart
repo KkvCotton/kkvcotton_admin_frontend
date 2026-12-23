@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/date_formatter.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
@@ -108,16 +109,18 @@ class _AssignDeliveryDialogState extends State<AssignDeliveryDialog> {
             ),
             const SizedBox(height: AppSpacing.lg),
 
-            Text('Delivery Executive *', style: AppTypography.labelMedium),
-            const SizedBox(height: 6),
-            DropdownButtonFormField<int>(
-              initialValue: _selectedPersonnelId,
-              decoration: const InputDecoration(hintText: 'Select Delivery Executive'),
+            AppFormDropdown<int>(
+              label: 'Delivery Executive *',
+              hint: 'Select Delivery Executive',
+              value: _selectedPersonnelId,
               items: [
                 for (final p in widget.personnelList)
                   DropdownMenuItem(
                     value: p.id,
-                    child: Text('${p.fullName} (${p.phoneNumber})'),
+                    child: Text(
+                      '${p.fullName} (${p.phoneNumber})',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: (val) => setState(() => _selectedPersonnelId = val),

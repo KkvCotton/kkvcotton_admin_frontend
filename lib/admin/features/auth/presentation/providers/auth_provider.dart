@@ -75,19 +75,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> checkAuthStatus() async {
-    final hasToken = tokenStorage.hasValidSession();
-    if (!hasToken) {
+    final hasSession = tokenStorage.hasValidSession();
+    if (!hasSession) {
+      await tokenStorage.clearSession();
       state = state.copyWith(status: AuthStatus.unauthenticated, admin: null);
       return;
     }
 
-    // Try loading cached profile first for instant UI response
-    final rawProfile = tokenStorage.getAdminProfileRaw();
-    if (rawProfile != null) {
-      try {
-        final cached = AdminProfileModel.fromJson(jsonDecode(rawProfile) as Map<String, dynamic>);
-        state = state.copyWith(status: AuthStatus.authenticated, admin: cached);
-      } catch (_) {}
+    // Try loading cached profile first only when access token is still active
+    if (!tokenStorage.isAccessTokenExpired()) {
+      final rawProfile = tokenStorage.getAdminProfileRaw();
+      if (rawProfile != null) {
+        try {
+          final cached = AdminProfileModel.fromJson(
+              jsonDecode(rawProfile) as Map<String, dynamic>);
+          state = state.copyWith(status: AuthStatus.authenticated, admin: cached);
+        } catch (_) {}
+      }
     }
 
     // Authoritative check against Spring Boot backend GET /api/v1/auth/me
@@ -99,8 +103,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         admin: currentProfile,
       );
     } catch (_) {
-      // If fetching fails with 401 or network error
-      if (!tokenStorage.hasValidSession()) {
+      // If fetching fails with 401 or network error without an active session
+      if (!tokenStorage.hasValidSession() ||
+          tokenStorage.isAccessTokenExpired() ||
+          !state.isAuthenticated) {
         state = state.copyWith(status: AuthStatus.unauthenticated, admin: null);
       }
     }

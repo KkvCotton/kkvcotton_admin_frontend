@@ -8,7 +8,7 @@ class AppTypography {
 
   // Headings & Display: Manrope
   static TextStyle get displayLarge => GoogleFonts.manrope(
-    fontSize: 32,
+    fontSize: 26,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     letterSpacing: -0.5,
@@ -16,7 +16,7 @@ class AppTypography {
   );
 
   static TextStyle get displayMedium => GoogleFonts.manrope(
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     letterSpacing: -0.4,
@@ -24,7 +24,7 @@ class AppTypography {
   );
 
   static TextStyle get displaySmall => GoogleFonts.manrope(
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     letterSpacing: -0.3,
@@ -32,7 +32,7 @@ class AppTypography {
   );
 
   static TextStyle get headlineLarge => GoogleFonts.manrope(
-    fontSize: 22,
+    fontSize: 21,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     letterSpacing: -0.2,
@@ -55,70 +55,70 @@ class AppTypography {
 
   // Body, Inputs, Labels & Tables: Inter
   static TextStyle get titleLarge => GoogleFonts.inter(
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     height: 1.4,
   );
 
   static TextStyle get titleMedium => GoogleFonts.inter(
-    fontSize: 15,
+    fontSize: 12,
     fontWeight: FontWeight.w500,
     color: AppColors.textPrimary,
     height: 1.4,
   );
 
   static TextStyle get titleSmall => GoogleFonts.inter(
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
     height: 1.4,
   );
 
   static TextStyle get bodyLarge => GoogleFonts.inter(
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
     height: 1.5,
   );
 
   static TextStyle get bodyMedium => GoogleFonts.inter(
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
     height: 1.5,
   );
 
   static TextStyle get bodySmall => GoogleFonts.inter(
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: FontWeight.w400,
     color: AppColors.textTertiary,
     height: 1.5,
   );
 
   static TextStyle get labelLarge => GoogleFonts.inter(
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     letterSpacing: 0.1,
   );
 
   static TextStyle get labelMedium => GoogleFonts.inter(
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
     letterSpacing: 0.2,
   );
 
   static TextStyle get labelSmall => GoogleFonts.inter(
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: FontWeight.w500,
     color: AppColors.textTertiary,
     letterSpacing: 0.3,
   );
 
   static TextStyle get searchSmall => GoogleFonts.inter(
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: FontWeight.w500,
     color: AppColors.textTertiary,
     letterSpacing: 0.3,
@@ -126,64 +126,64 @@ class AppTypography {
 
   // Specialized UI Typography Tokens (Inter)
   static TextStyle get tableHeader => GoogleFonts.inter(
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: FontWeight.w600,
     color: AppColors.deepCharcoal,
     letterSpacing: 0.2,
   );
 
   static TextStyle get tableCell => GoogleFonts.inter(
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
   );
 
   static TextStyle get tableCellBold => GoogleFonts.inter(
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
   static TextStyle get tableCellSecondary => GoogleFonts.inter(
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
   );
 
   static TextStyle get caption => GoogleFonts.inter(
-    fontSize: 11,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textTertiary,
-  );
-
-  static TextStyle get captionSmall => GoogleFonts.inter(
     fontSize: 10,
     fontWeight: FontWeight.w400,
     color: AppColors.textTertiary,
   );
 
+  static TextStyle get captionSmall => GoogleFonts.inter(
+    fontSize: 9,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textTertiary,
+  );
+
   static TextStyle get captionBold => GoogleFonts.inter(
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
   static TextStyle get codeSmall => GoogleFonts.inter(
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
     letterSpacing: 0.3,
   );
 
   static TextStyle get codeMedium => GoogleFonts.inter(
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     letterSpacing: 0.2,
   );
 
   static TextStyle get avatarInitials => GoogleFonts.inter(
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: FontWeight.w700,
     color: Colors.white,
   );

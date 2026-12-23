@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:kkvcotton_admin_frontend/core/constants/api_endpoints.dart';
 import 'package:kkvcotton_admin_frontend/core/network/api_client.dart';
 import 'package:kkvcotton_admin_frontend/core/network/api_response.dart';
@@ -20,12 +21,17 @@ abstract class DeliveryRepository {
     DateTime? expectedDate,
     int? orderId,
   });
+  Future<DeliveryModel> reassignDelivery(int id, {
+    required int deliveryPersonId,
+    String? notes,
+  });
   Future<DeliveryModel> updateDeliveryStatus(int id, {
     required String newStatus,
     String? locationNotes,
     String? failureReason,
     String? proofOfDeliveryUrl,
   });
+  Future<String> uploadProofOfDelivery(Uint8List bytes, String fileName);
   Future<List<DeliveryPersonModel>> getAllDeliveryPersonnel();
 }
 
@@ -104,6 +110,22 @@ class DeliveryRepositoryImpl implements DeliveryRepository {
   }
 
   @override
+  Future<DeliveryModel> reassignDelivery(int id, {
+    required int deliveryPersonId,
+    String? notes,
+  }) async {
+    final response = await _apiClient.patch<DeliveryModel>(
+      ApiEndpoints.deliveryReassign(id),
+      data: {
+        'deliveryPersonId': deliveryPersonId,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      },
+      fromJson: (data) => DeliveryModel.fromJson(data as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
   Future<DeliveryModel> updateDeliveryStatus(int id, {
     required String newStatus,
     String? locationNotes,
@@ -121,6 +143,17 @@ class DeliveryRepositoryImpl implements DeliveryRepository {
       fromJson: (data) => DeliveryModel.fromJson(data as Map<String, dynamic>),
     );
     return response.data!;
+  }
+
+  @override
+  Future<String> uploadProofOfDelivery(Uint8List bytes, String fileName) async {
+    final response = await _apiClient.uploadFile(
+      path: ApiEndpoints.fileUpload,
+      fileBytes: bytes,
+      fileName: fileName,
+      additionalFields: {'folder': 'deliveries'},
+    );
+    return response.data ?? '';
   }
 
   @override

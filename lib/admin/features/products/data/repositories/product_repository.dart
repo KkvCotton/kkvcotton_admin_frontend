@@ -9,7 +9,7 @@ abstract class ProductRepository {
     String? search,
     int? categoryId,
     String? status,
-    bool? lowStock,
+    String? stockFilter,
     int page = 0,
     int size = 10,
   });
@@ -20,6 +20,8 @@ abstract class ProductRepository {
   Future<ProductModel> createProduct(Map<String, dynamic> data);
   Future<ProductModel> updateProduct(int id, Map<String, dynamic> data);
   Future<void> deleteProduct(int id);
+  Future<void> permanentlyDeleteProduct(int id);
+  Future<ProductDependenciesModel> getProductDependencies(int id);
   Future<ProductModel> toggleProductStatus(int id, String status);
   Future<void> updateBulkStatus(List<int> productIds, String status);
   Future<void> adjustInventory(int id, {
@@ -41,7 +43,7 @@ class ProductRepositoryImpl implements ProductRepository {
     String? search,
     int? categoryId,
     String? status,
-    bool? lowStock,
+    String? stockFilter,
     int page = 0,
     int size = 10,
   }) async {
@@ -52,7 +54,13 @@ class ProductRepositoryImpl implements ProductRepository {
     if (search != null && search.isNotEmpty) params['search'] = search;
     if (categoryId != null) params['categoryId'] = categoryId;
     if (status != null && status.isNotEmpty) params['status'] = status;
-    if (lowStock != null) params['inStockOnly'] = !lowStock;
+    if (stockFilter == 'IN_STOCK') {
+      params['inStockOnly'] = true;
+    } else if (stockFilter == 'LOW_STOCK') {
+      params['lowStockOnly'] = true;
+    } else if (stockFilter == 'OUT_OF_STOCK') {
+      params['inStockOnly'] = false;
+    }
 
     final response = await _apiClient.getPaged<ProductModel>(
       ApiEndpoints.products,
@@ -112,6 +120,21 @@ class ProductRepositoryImpl implements ProductRepository {
   @override
   Future<void> deleteProduct(int id) async {
     await _apiClient.delete<void>(ApiEndpoints.product(id));
+  }
+
+  @override
+  Future<void> permanentlyDeleteProduct(int id) async {
+    await _apiClient.delete<void>(ApiEndpoints.productPermanentDelete(id));
+  }
+
+  @override
+  Future<ProductDependenciesModel> getProductDependencies(int id) async {
+    final response = await _apiClient.get<ProductDependenciesModel>(
+      ApiEndpoints.productDependencies(id),
+      fromJson: (data) =>
+          ProductDependenciesModel.fromJson(data as Map<String, dynamic>),
+    );
+    return response.data!;
   }
 
   @override

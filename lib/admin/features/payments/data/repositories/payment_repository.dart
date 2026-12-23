@@ -12,12 +12,15 @@ abstract class PaymentRepository {
   });
 
   Future<PaymentModel> getPaymentById(int id);
+  Future<PaymentModel> reverifyPayment(int id);
   Future<List<PaymentModel>> getPaymentsForOrder(int orderId);
   Future<RefundModel> initiateRefund({
     required int paymentId,
     required int orderId,
     required double amount,
     required String reason,
+    String speed = 'normal',
+    String? internalNote,
   });
   Future<List<RefundModel>> getRefundsForOrder(int orderId);
   Future<PagedResponse<RefundModel>> getAllRefunds({
@@ -65,6 +68,15 @@ class PaymentRepositoryImpl implements PaymentRepository {
   }
 
   @override
+  Future<PaymentModel> reverifyPayment(int id) async {
+    final response = await _apiClient.post<PaymentModel>(
+      ApiEndpoints.reverifyPayment(id),
+      fromJson: (data) => PaymentModel.fromJson(data as Map<String, dynamic>),
+    );
+    return response.data!;
+  }
+
+  @override
   Future<List<PaymentModel>> getPaymentsForOrder(int orderId) async {
     final response = await _apiClient.get<List<PaymentModel>>(
       ApiEndpoints.paymentsForOrder(orderId),
@@ -81,6 +93,8 @@ class PaymentRepositoryImpl implements PaymentRepository {
     required int orderId,
     required double amount,
     required String reason,
+    String speed = 'normal',
+    String? internalNote,
   }) async {
     final response = await _apiClient.post<RefundModel>(
       ApiEndpoints.refunds,
@@ -88,6 +102,9 @@ class PaymentRepositoryImpl implements PaymentRepository {
         'paymentId': paymentId,
         'amount': amount,
         'reason': reason,
+        'speed': speed,
+        if (internalNote != null && internalNote.trim().isNotEmpty)
+          'internalNote': internalNote.trim(),
       },
       fromJson: (data) => RefundModel.fromJson(data as Map<String, dynamic>),
     );

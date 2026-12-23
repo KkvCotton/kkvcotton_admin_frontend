@@ -3,8 +3,16 @@ import 'package:kkvcotton_admin_frontend/core/network/api_client.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/dashboard/data/models/dashboard_metrics_model.dart';
 
 abstract class DashboardRepository {
-  Future<DashboardMetricsModel> getMetrics({String range = 'LAST_7_DAYS'});
-  Future<List<SalesDataPoint>> getSalesOverview({String range = 'LAST_7_DAYS'});
+  Future<DashboardMetricsModel> getMetrics({
+    String range = 'LAST_30_DAYS',
+    DateTime? startDate,
+    DateTime? endDate,
+  });
+  Future<List<SalesDataPoint>> getSalesOverview({
+    String range = 'LAST_30_DAYS',
+    DateTime? startDate,
+    DateTime? endDate,
+  });
 }
 
 class DashboardRepositoryImpl implements DashboardRepository {
@@ -33,30 +41,55 @@ class DashboardRepositoryImpl implements DashboardRepository {
     }
   }
 
-  @override
-  Future<DashboardMetricsModel> getMetrics({String range = 'LAST_7_DAYS'}) async {
+  Map<String, dynamic> _buildQueryParams(
+    String range,
+    DateTime? startDate,
+    DateTime? endDate,
+  ) {
     final filter = _normalizeFilter(range);
+    final params = <String, dynamic>{'filter': filter};
+    if (filter == 'CUSTOM' && startDate != null && endDate != null) {
+      final startUtc = DateTime.utc(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+      final endUtc = DateTime.utc(endDate.year, endDate.month, endDate.day, 23, 59, 59);
+      params['startDate'] = startUtc.toIso8601String();
+      params['endDate'] = endUtc.toIso8601String();
+    }
+    return params;
+  }
+
+  @override
+  Future<DashboardMetricsModel> getMetrics({
+    String range = 'LAST_30_DAYS',
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
     final response = await _apiClient.get<DashboardMetricsModel>(
       ApiEndpoints.dashboardOverview,
-      queryParameters: {'filter': filter},
-      fromJson: (data) => DashboardMetricsModel.fromJson(data as Map<String, dynamic>),
+      queryParameters: _buildQueryParams(range, startDate, endDate),
+      fromJson: (data) =>
+          DashboardMetricsModel.fromJson(data as Map<String, dynamic>),
     );
     return response.data!;
   }
 
   @override
-  Future<List<SalesDataPoint>> getSalesOverview({String range = 'LAST_7_DAYS'}) async {
-    final filter = _normalizeFilter(range);
+  Future<List<SalesDataPoint>> getSalesOverview({
+    String range = 'LAST_30_DAYS',
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
     final response = await _apiClient.get<List<SalesDataPoint>>(
       ApiEndpoints.dashboardSalesAnalytics,
-      queryParameters: {'filter': filter},
+      queryParameters: _buildQueryParams(range, startDate, endDate),
       fromJson: (data) {
         if (data is Map && data.containsKey('trend')) {
           return (data['trend'] as List<dynamic>)
               .map((e) => SalesDataPoint.fromJson(e as Map<String, dynamic>))
               .toList();
         } else if (data is List) {
-          return data.map((e) => SalesDataPoint.fromJson(e as Map<String, dynamic>)).toList();
+          return data
+              .map((e) => SalesDataPoint.fromJson(e as Map<String, dynamic>))
+              .toList();
         }
         return [];
       },

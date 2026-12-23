@@ -69,12 +69,18 @@ final customerProductsProvider =
       params.categorySlug != null &&
       params.categorySlug!.trim().isNotEmpty) {
     final cat = await repo.getCategoryBySlug(params.categorySlug!.trim());
-    if (cat != null && !cat.active) {
-      // Category is inactive - customers should not see products from inactive categories
+    if (cat == null || !cat.active) {
+      // Category is inactive or not found - customers should not see products from inactive categories
       return <CustomerProduct>[];
     }
-    if (cat != null && cat.id > 0) {
+    if (cat.id > 0) {
       resolvedCategoryId = cat.id;
+    }
+  } else if (resolvedCategoryId != null) {
+    final activeIds = await repo.getActiveCategoryIds();
+    if (!activeIds.contains(resolvedCategoryId)) {
+      // Direct category ID requested is inactive - do not show products
+      return <CustomerProduct>[];
     }
   }
 

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
-import 'package:kkvcotton_admin_frontend/theme/app_dimensions.dart';
-import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
 import 'package:kkvcotton_admin_frontend/customer/core/layout/customer_scaffold.dart';
-import 'package:kkvcotton_admin_frontend/customer/shared/models/customer_models.dart';
+import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/cart/presentation/providers/cart_provider.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/wishlist/presentation/providers/wishlist_provider.dart';
-import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
+import 'package:kkvcotton_admin_frontend/customer/shared/models/customer_models.dart';
 import 'package:kkvcotton_admin_frontend/customer/shared/widgets/customer_auth_dialog.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
+import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 import '../providers/products_provider.dart';
 
 class ProductDetailView extends ConsumerStatefulWidget {
@@ -26,6 +26,101 @@ class ProductDetailView extends ConsumerStatefulWidget {
 class _ProductDetailViewState extends ConsumerState<ProductDetailView> {
   int _selectedImageIndex = 0;
   int _quantity = 1;
+  String? _selectedSize;
+  String? _selectedColour;
+
+  Color _resolveSwatchColor(String colourName) {
+    final normalized = colourName.trim().toLowerCase();
+    if (normalized.contains('ivory') ||
+        normalized.contains('white') ||
+        normalized.contains('unbleached') ||
+        normalized.contains('cream')) {
+      return AppColors.cottonWhite;
+    }
+    if (normalized.contains('beige') ||
+        normalized.contains('sand') ||
+        normalized.contains('oat') ||
+        normalized.contains('ecru') ||
+        normalized.contains('natural')) {
+      return AppColors.naturalBeige;
+    }
+    if (normalized.contains('brown') ||
+        normalized.contains('khadi') ||
+        normalized.contains('earth') ||
+        normalized.contains('bark')) {
+      return AppColors.earthBrown;
+    }
+    if (normalized.contains('charcoal') || normalized.contains('black')) {
+      return AppColors.deepCharcoal;
+    }
+    if (normalized.contains('green') ||
+        normalized.contains('olive') ||
+        normalized.contains('sage')) {
+      return AppColors.successDark;
+    }
+    if (normalized.contains('indigo') || normalized.contains('blue')) {
+      return AppColors.info;
+    }
+    if (normalized.contains('terracotta') || normalized.contains('rust')) {
+      return AppColors.warningDark;
+    }
+    return AppColors.chartTrack;
+  }
+
+  void _syncDefaults(CustomerProduct product) {
+    if (_selectedSize == null && product.sizes.isNotEmpty) {
+      _selectedSize = product.sizes.first;
+    }
+    if (_selectedColour == null && product.colours.isNotEmpty) {
+      _selectedColour = product.colours.first;
+    }
+  }
+
+  void _addProductToCart(CustomerProduct product, {bool goToCheckout = false}) {
+    final variantParts = <String>[
+      if (_selectedSize != null && _selectedSize!.isNotEmpty) _selectedSize!,
+      if (_selectedColour != null && _selectedColour!.isNotEmpty)
+        _selectedColour!,
+      product.fabricComposition,
+    ];
+
+    ref.read(cartProvider.notifier).addItem(
+          CartItem(
+            productId: product.id,
+            name: product.name,
+            slug: product.slug,
+            unitPrice: product.price,
+            imageUrl: product.primaryImageUrl,
+            quantity: _quantity,
+            stockQuantity: product.stockQuantity,
+            fabricInfo: variantParts.join(' · '),
+            lotCode: product.lotCode,
+          ),
+        );
+
+    if (goToCheckout) {
+      final auth = ref.read(customerAuthProvider);
+      if (auth.isAuthenticated) {
+        context.push('/checkout');
+      } else {
+        CustomerAuthDialog.show(context, redirectPath: '/checkout');
+      }
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Added $_quantity × "${product.name}" to cart'),
+        backgroundColor: AppColors.deepCharcoal,
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(
+          label: 'View Cart',
+          textColor: AppColors.naturalBeige,
+          onPressed: () => context.push('/cart'),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +131,20 @@ class _ProductDetailViewState extends ConsumerState<ProductDetailView> {
 
     return CustomerScaffold(
       body: productAsync.when(
+        loading: () => const SizedBox(
+          height: 450,
+          child: Center(
+            child: CircularProgressIndicator(color: AppColors.earthBrown),
+          ),
+        ),
+        error: (_, _) => Container(
+          height: 300,
+          alignment: Alignment.center,
+          child: Text(
+            'Unable to load product details.',
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.error),
+          ),
+        ),
         data: (product) {
           if (product == null) {
             return Container(
@@ -44,72 +153,146 @@ class _ProductDetailViewState extends ConsumerState<ProductDetailView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.search_off, size: 48, color: AppColors.textTertiary),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Product not found',
-                    style: AppTypography.titleMedium,
+                  const Icon(
+                    Icons.search_off,
+                    size: 48,
+                    color: AppColors.textTertiary,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text('Product not found', style: AppTypography.titleLarge),
+                  const SizedBox(height: AppSpacing.md),
                   ElevatedButton(
                     onPressed: () => context.go('/products'),
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.earthBrown),
-                    child: const Text('Back to Catalog', style: TextStyle(color: Colors.white)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.earthBrownDark,
+                      foregroundColor: AppColors.cottonWhite,
+                    ),
+                    child: const Text('Back to Catalog'),
                   ),
                 ],
               ),
             );
           }
 
+          _syncDefaults(product);
           final isWishlisted = wishlist.contains(product.id);
+          final catSlug = product.categorySlug ??
+              product.categoryName
+                  .toLowerCase()
+                  .replaceAll(RegExp(r'[^a-z0-9]+'), '-');
 
           return ResponsiveContainer(
             padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? 16 : 24,
-              vertical: isMobile ? 16 : 32,
+              horizontal: isMobile ? AppSpacing.md : AppSpacing.xl,
+              vertical: AppSpacing.lg,
             ),
-            child: isDesktop
-                ? Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Breadcrumbs Row
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    InkWell(
+                      onTap: () => context.go('/'),
+                      child: Text(
+                        'Home',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 14,
+                      color: AppColors.textTertiary,
+                    ),
+                    InkWell(
+                      onTap: () => context.go('/categories/$catSlug'),
+                      child: Text(
+                        product.categoryName,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 14,
+                      color: AppColors.textTertiary,
+                    ),
+                    Text(
+                      product.name,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.deepCharcoal,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+
+                // 2-Column Main Split: Gallery Left + Purchase Card Right
+                if (isDesktop)
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Left: Gallery (55%)
                       Expanded(
-                        flex: 11,
+                        flex: 52,
                         child: _buildGallery(product, isMobile),
                       ),
-                      const SizedBox(width: 48),
-
-                      // Right: Details & Purchase Actions (45%)
+                      const SizedBox(width: AppSpacing.xl),
                       Expanded(
-                        flex: 9,
-                        child: _buildPurchasePanel(product, isWishlisted),
+                        flex: 48,
+                        child: _buildPurchaseCard(product, isWishlisted),
                       ),
                     ],
                   )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildGallery(product, isMobile),
-                      const SizedBox(height: 24),
-                      _buildPurchasePanel(product, isWishlisted),
-                    ],
+                else ...[
+                  _buildGallery(product, isMobile),
+                  const SizedBox(height: AppSpacing.lg),
+                  _buildPurchaseCard(product, isWishlisted),
+                ],
+
+                if (product.description.trim().isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: AppSpacing.roundedXl,
+                      border: Border.all(color: AppColors.borderSubtle),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Craft & Material Notes',
+                          style: AppTypography.headlineSmall.copyWith(
+                            color: AppColors.deepCharcoal,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          product.description,
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textSecondary,
+                            height: 1.6,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                ],
+
+                const SizedBox(height: AppSpacing.xl),
+              ],
+            ),
           );
         },
-        loading: () => const SizedBox(
-          height: 450,
-          child: Center(
-            child: CircularProgressIndicator(color: AppColors.earthBrown),
-          ),
-        ),
-        error: (err, _) => Container(
-          height: 300,
-          alignment: Alignment.center,
-          child: Text(
-            'Unable to load product details.',
-            style: AppTypography.bodyMedium.copyWith(color: Colors.red),
-          ),
-        ),
       ),
     );
   }
@@ -121,17 +304,16 @@ class _ProductDetailViewState extends ConsumerState<ProductDetailView> {
         ? images[_selectedImageIndex.clamp(0, images.length - 1)]
         : '';
 
-    final double mainHeight = isMobile ? 320.0 : 480.0;
+    final mainHeight = isMobile ? 310.0 : 450.0;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Main Image Viewport
         Container(
           height: mainHeight,
-          width: double.infinity,
           decoration: BoxDecoration(
             color: AppColors.warmCream,
-            borderRadius: AppDimensions.borderRadiusLarge,
+            borderRadius: AppSpacing.roundedXl,
             border: Border.all(color: AppColors.borderSubtle),
           ),
           clipBehavior: Clip.antiAlias,
@@ -139,35 +321,31 @@ class _ProductDetailViewState extends ConsumerState<ProductDetailView> {
               ? Image.network(
                   currentImage,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
+                  errorBuilder: (_, _, _) => _buildPlaceholder(),
                 )
               : _buildPlaceholder(),
         ),
-
-        // Thumbnails Strip
         if (images.length > 1) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           SizedBox(
-            height: 72,
+            height: 82,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: images.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 10),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final isSelected = _selectedImageIndex == index;
                 return InkWell(
-                  onTap: () {
-                    setState(() {
-                      _selectedImageIndex = index;
-                    });
-                  },
-                  borderRadius: AppDimensions.borderRadiusSmall,
+                  onTap: () => setState(() => _selectedImageIndex = index),
+                  borderRadius: AppSpacing.roundedMd,
                   child: Container(
-                    width: 72,
+                    width: 112,
                     decoration: BoxDecoration(
-                      borderRadius: AppDimensions.borderRadiusSmall,
+                      borderRadius: AppSpacing.roundedMd,
                       border: Border.all(
-                        color: isSelected ? AppColors.earthBrown : AppColors.borderSubtle,
+                        color: isSelected
+                            ? AppColors.earthBrownDark
+                            : AppColors.borderSubtle,
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -175,7 +353,10 @@ class _ProductDetailViewState extends ConsumerState<ProductDetailView> {
                     child: Image.network(
                       images[index],
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.texture),
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.texture,
+                        color: AppColors.earthBrown,
+                      ),
                     ),
                   ),
                 );
@@ -187,354 +368,495 @@ class _ProductDetailViewState extends ConsumerState<ProductDetailView> {
     );
   }
 
-  Widget _buildPurchasePanel(CustomerProduct product, bool isWishlisted) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Category Pill
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.warmCream,
-            borderRadius: AppDimensions.borderRadiusSmall,
-          ),
-          child: Text(
-            product.categoryName.toUpperCase(),
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.earthBrown,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              fontSize: 11,
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
+  Widget _buildPurchaseCard(CustomerProduct product, bool isWishlisted) {
+    final hasLot = product.lotCode != null && product.lotCode!.trim().isNotEmpty;
+    final badgeLabel = hasLot
+        ? 'GOTS Traceable · Lot #${product.lotCode}'
+        : product.categoryName;
 
-        // Title
-        Text(
-          product.name,
-          style: AppTypography.displaySmall.copyWith(
-            fontWeight: FontWeight.w800,
-            color: AppColors.deepCharcoal,
-            height: 1.25,
-          ),
-        ),
-        const SizedBox(height: 6),
-
-        // SKU & Rating
-        Row(
-          children: [
-            Text(
-              'SKU: ${product.sku}',
-              style: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary),
-            ),
-            const SizedBox(width: 16),
-            const Icon(Icons.star, size: 16, color: Colors.amber),
-            const SizedBox(width: 4),
-            Text(
-              '${product.averageRating} (${product.reviewsCount} reviews)',
-              style: AppTypography.bodySmall.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 16),
-        const Divider(color: AppColors.borderSubtle),
-        const SizedBox(height: 16),
-
-        // Price Section
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              CurrencyFormatter.format(product.price),
-              style: AppTypography.displayMedium.copyWith(
-                color: AppColors.deepCharcoal,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            if (product.hasDiscount) ...[
-              const SizedBox(width: 12),
-              Text(
-                CurrencyFormatter.format(product.compareAtPrice),
-                style: AppTypography.headlineSmall.copyWith(
-                  color: AppColors.textTertiary,
-                  decoration: TextDecoration.lineThrough,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.earthBrown,
-                  borderRadius: AppDimensions.borderRadiusSmall,
-                ),
-                child: Text(
-                  '${product.discountPercentage}% OFF',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Inclusive of all taxes (5% GST on cotton handloom textiles)',
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textTertiary,
-            fontSize: 11,
-          ),
-        ),
-
-        const SizedBox(height: 20),
-
-        // Stock status
-        Row(
-          children: [
-            Icon(
-              product.inStock ? Icons.check_circle : Icons.cancel,
-              size: 16,
-              color: product.inStock ? AppColors.success : AppColors.error,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              product.inStock
-                  ? 'In Stock (${product.stockQuantity} pieces woven & ready to dispatch)'
-                  : 'Currently Out of Stock',
-              style: AppTypography.bodySmall.copyWith(
-                color: product.inStock ? AppColors.success : AppColors.error,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 24),
-
-        // Textile Attributes Strip
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.warmCream.withValues(alpha: 0.5),
-            borderRadius: AppDimensions.borderRadiusMedium,
-            border: Border.all(color: AppColors.borderSubtle),
-          ),
-          child: Column(
-            children: [
-              _buildSpecRow('Fabric Composition', product.fabricComposition),
-              const Divider(color: AppColors.borderSubtle, height: 16),
-              _buildSpecRow('Weave Style', product.weaveType ?? 'Traditional Handloom'),
-              const Divider(color: AppColors.borderSubtle, height: 16),
-              _buildSpecRow('Yarn Count', '${product.threadCount}s Combed Cotton'),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 28),
-
-        // Quantity Selector
-        if (product.inStock) ...[
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: AppSpacing.roundedXl,
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Top Badges Row
           Row(
             children: [
-              Text(
-                'Quantity:',
-                style: AppTypography.titleSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(width: 16),
               Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  borderRadius: AppDimensions.borderRadiusMedium,
-                  border: Border.all(color: AppColors.border),
+                  color: AppColors.successLight,
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.remove, size: 16),
-                      onPressed: _quantity > 1
-                          ? () => setState(() => _quantity--)
-                          : null,
+                    const Icon(
+                      Icons.verified_outlined,
+                      size: 14,
+                      color: AppColors.successDark,
                     ),
+                    const SizedBox(width: 4),
                     Text(
-                      '$_quantity',
-                      style: AppTypography.titleMedium.copyWith(
+                      badgeLabel,
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.successDark,
                         fontWeight: FontWeight.w700,
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.add, size: 16),
-                      onPressed: _quantity < product.stockQuantity
-                          ? () => setState(() => _quantity++)
-                          : null,
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 28),
-        ],
-
-        // Action Buttons
-        Row(
-          children: [
-            // Add to Cart
-            Expanded(
-              flex: 3,
-              child: ElevatedButton.icon(
-                onPressed: product.inStock
-                    ? () {
-                        ref.read(cartProvider.notifier).addItem(
-                              CartItem(
-                                productId: product.id,
-                                name: product.name,
-                                slug: product.slug,
-                                unitPrice: product.price,
-                                imageUrl: product.primaryImageUrl,
-                                quantity: _quantity,
-                                stockQuantity: product.stockQuantity,
-                                fabricInfo: product.fabricComposition,
-                              ),
-                            );
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Added $_quantity x "${product.name}" to cart'),
-                            backgroundColor: AppColors.deepCharcoal,
-                            behavior: SnackBarBehavior.floating,
-                            action: SnackBarAction(
-                              label: 'View Cart',
-                              textColor: AppColors.naturalBeige,
-                              onPressed: () => context.push('/cart'),
-                            ),
-                          ),
-                        );
-                      }
-                    : null,
-                icon: const Icon(Icons.shopping_bag_outlined),
-                label: const Text('Add to Cart'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.earthBrown,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppDimensions.borderRadiusMedium,
-                  ),
+              const Spacer(),
+              Text(
+                product.inStock
+                    ? 'In Stock (${product.stockQuantity} available)'
+                    : 'Out of Stock',
+                style: AppTypography.labelMedium.copyWith(
+                  color: product.inStock ? AppColors.successDark : AppColors.error,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
 
-            // Buy Now
-            if (product.inStock) ...[
-              Expanded(
-                flex: 3,
-                child: ElevatedButton(
-                  onPressed: () {
-                    ref.read(cartProvider.notifier).addItem(
-                          CartItem(
-                            productId: product.id,
-                            name: product.name,
-                            slug: product.slug,
-                            unitPrice: product.price,
-                            imageUrl: product.primaryImageUrl,
-                            quantity: _quantity,
-                            stockQuantity: product.stockQuantity,
-                            fabricInfo: product.fabricComposition,
-                          ),
-                        );
-                    final auth = ref.read(customerAuthProvider);
-                    if (auth.isAuthenticated) {
-                      context.push('/checkout');
-                    } else {
-                      CustomerAuthDialog.show(context, redirectPath: '/checkout');
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.deepCharcoal,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppDimensions.borderRadiusMedium,
+          // Title & SKU Spec Line
+          Text(
+            product.name,
+            style: AppTypography.displaySmall.copyWith(
+              color: AppColors.deepCharcoal,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'SKU: ${product.sku} · ${product.fabricComposition}',
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+
+          // Price Row
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: 4,
+            children: [
+              Text(
+                CurrencyFormatter.format(product.price),
+                style: AppTypography.displayMedium.copyWith(
+                  color: AppColors.deepCharcoal,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (product.hasDiscount)
+                Text(
+                  CurrencyFormatter.format(product.compareAtPrice),
+                  style: AppTypography.titleLarge.copyWith(
+                    color: AppColors.textTertiary,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+              Text(
+                'Inclusive of GST · Free shipping above ₹1,500',
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+
+          // Select Size
+          if (product.sizes.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              'Select Size',
+              style: AppTypography.labelMedium.copyWith(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final size in product.sizes)
+                  InkWell(
+                    onTap: () => setState(() => _selectedSize = size),
+                    borderRadius: AppSpacing.roundedMd,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: 9,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _selectedSize == size
+                            ? AppColors.warmCream
+                            : AppColors.surface,
+                        borderRadius: AppSpacing.roundedMd,
+                        border: Border.all(
+                          color: _selectedSize == size
+                              ? AppColors.earthBrownDark
+                              : AppColors.border,
+                          width: _selectedSize == size ? 1.5 : 1,
+                        ),
+                      ),
+                      child: Text(
+                        size,
+                        style: AppTypography.labelMedium.copyWith(
+                          color: AppColors.deepCharcoal,
+                          fontWeight: _selectedSize == size
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
                     ),
                   ),
-                  child: const Text('Buy Now'),
-                ),
-              ),
-              const SizedBox(width: 12),
-            ],
-
-            // Wishlist Heart Button
-            IconButton.outlined(
-              icon: Icon(
-                isWishlisted ? Icons.favorite : Icons.favorite_border,
-                color: isWishlisted ? Colors.red : AppColors.textPrimary,
-              ),
-              onPressed: () {
-                ref.read(wishlistProvider.notifier).toggleWishlist(product.id);
-              },
-              style: IconButton.styleFrom(
-                padding: const EdgeInsets.all(14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppDimensions.borderRadiusMedium,
-                ),
-                side: const BorderSide(color: AppColors.border),
-              ),
+              ],
             ),
           ],
-        ),
 
-        const SizedBox(height: 36),
+          // Shade Selector
+          if (product.colours.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              'Shade: ${_selectedColour ?? product.colours.first}',
+              style: AppTypography.labelMedium.copyWith(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final colour in product.colours)
+                  Tooltip(
+                    message: colour,
+                    child: InkWell(
+                      onTap: () => setState(() => _selectedColour = colour),
+                      customBorder: const CircleBorder(),
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: _selectedColour == colour
+                                ? AppColors.earthBrownDark
+                                : AppColors.borderSubtle,
+                            width: _selectedColour == colour ? 2 : 1,
+                          ),
+                        ),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _resolveSwatchColor(colour),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
 
-        // Description
-        Text(
-          'Product Description',
-          style: AppTypography.titleMedium.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppColors.deepCharcoal,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          product.description,
-          style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
-            height: 1.6,
-          ),
-        ),
-      ],
-    );
-  }
+          // Quantity & Add to Cart Row
+          const SizedBox(height: AppSpacing.lg),
+          if (product.inStock) ...[
+            Row(
+              children: [
+                Container(
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: AppSpacing.roundedMd,
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.remove, size: 16),
+                        onPressed: _quantity > 1
+                            ? () => setState(() => _quantity--)
+                            : null,
+                        constraints:
+                            const BoxConstraints(minWidth: 32, minHeight: 36),
+                        padding: EdgeInsets.zero,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Text(
+                          '$_quantity',
+                          style: AppTypography.titleLarge.copyWith(
+                            color: AppColors.deepCharcoal,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.add, size: 16),
+                        onPressed: _quantity < product.stockQuantity
+                            ? () => setState(() => _quantity++)
+                            : null,
+                        constraints:
+                            const BoxConstraints(minWidth: 32, minHeight: 36),
+                        padding: EdgeInsets.zero,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: SizedBox(
+                    height: 44,
+                    child: ElevatedButton.icon(
+                      onPressed: () => _addProductToCart(product),
+                      icon: const Icon(Icons.shopping_bag_outlined, size: 18),
+                      label: Text(
+                        'Add to Cart',
+                        style: AppTypography.labelLarge.copyWith(
+                          color: AppColors.cottonWhite,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.earthBrownDark,
+                        foregroundColor: AppColors.cottonWhite,
+                        elevation: 0,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: AppSpacing.roundedMd,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                InkWell(
+                  onTap: () => ref
+                      .read(wishlistProvider.notifier)
+                      .toggleWishlist(product.id),
+                  borderRadius: AppSpacing.roundedMd,
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: AppSpacing.roundedMd,
+                      border: Border.all(
+                        color: isWishlisted
+                            ? AppColors.errorBorder
+                            : AppColors.border,
+                      ),
+                    ),
+                    child: Icon(
+                      isWishlisted ? Icons.favorite : Icons.favorite_border,
+                      size: 18,
+                      color: isWishlisted
+                          ? AppColors.error
+                          : AppColors.deepCharcoal,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              height: 42,
+              child: OutlinedButton(
+                onPressed: () => _addProductToCart(product, goToCheckout: true),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.deepCharcoal,
+                  side: const BorderSide(color: AppColors.border),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppSpacing.roundedMd,
+                  ),
+                ),
+                child: Text(
+                  'Buy Now',
+                  style: AppTypography.labelLarge.copyWith(
+                    color: AppColors.deepCharcoal,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ] else
+            SizedBox(
+              height: 44,
+              child: ElevatedButton(
+                onPressed: null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.warmCream,
+                  disabledBackgroundColor: AppColors.warmCream,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppSpacing.roundedMd,
+                  ),
+                ),
+                child: Text(
+                  'Currently Out of Stock',
+                  style: AppTypography.labelLarge.copyWith(
+                    color: AppColors.textDisabled,
+                  ),
+                ),
+              ),
+            ),
 
-  Widget _buildSpecRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
-        ),
-        Text(
-          value,
-          style: AppTypography.bodySmall.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppColors.deepCharcoal,
+          // Farm-to-Loom Passport Strip
+          const SizedBox(height: AppSpacing.lg),
+          InkWell(
+            onTap: () {
+              final q = (product.lotCode != null && product.lotCode!.trim().isNotEmpty)
+                  ? product.lotCode!.trim()
+                  : product.sku;
+              context.push('/traceability?q=${Uri.encodeComponent(q)}');
+            },
+            borderRadius: AppSpacing.roundedLg,
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.warmCream.withValues(alpha: 0.65),
+                borderRadius: AppSpacing.roundedLg,
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Farm-to-Loom Passport',
+                          style: AppTypography.titleLarge.copyWith(
+                            color: AppColors.deepCharcoal,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          hasLot
+                              ? 'Batch Lot #${product.lotCode} · Verified Handloom Co-op'
+                              : 'Trace raw harvest origin, mill logs & weaver certificates',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Inspect Batch',
+                        style: AppTypography.labelMedium.copyWith(
+                          color: AppColors.deepCharcoal,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.arrow_forward,
+                        size: 14,
+                        color: AppColors.deepCharcoal,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+
+          // 2x2 Textile Specification Grid
+          const Divider(height: AppSpacing.xl, color: AppColors.divider),
+          Row(
+            children: [
+              Expanded(
+                child: _SpecBlock(
+                  label: 'Fabric Weight',
+                  value: product.weightGrams != null
+                      ? '${product.weightGrams!.toStringAsFixed(0)} g'
+                      : '${product.threadCount ?? 80}s Combed Yarn',
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _SpecBlock(
+                  label: 'Composition',
+                  value: product.fabricComposition,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: _SpecBlock(
+                  label: 'Weave Style',
+                  value: product.weaveType ?? 'Traditional Handloom',
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _SpecBlock(
+                  label: 'Quality Assurance',
+                  value: '${product.averageRating} ★ (${product.reviewsCount} reviews)',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildPlaceholder() {
     return const Center(
       child: Icon(Icons.texture, size: 64, color: AppColors.naturalBeige),
+    );
+  }
+}
+
+class _SpecBlock extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _SpecBlock({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.titleMedium.copyWith(
+            color: AppColors.deepCharcoal,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }

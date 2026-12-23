@@ -93,6 +93,14 @@ class CustomerDrawer extends ConsumerWidget {
                     },
                   ),
                   _DrawerItem(
+                    icon: Icons.verified_outlined,
+                    label: 'Traceability',
+                    onTap: () {
+                      Navigator.pop(context);
+                      context.push('/traceability');
+                    },
+                  ),
+                  _DrawerItem(
                     icon: Icons.favorite_border,
                     label: 'Wishlist',
                     onTap: () {

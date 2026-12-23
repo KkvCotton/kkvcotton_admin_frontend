@@ -7,6 +7,8 @@ import 'package:kkvcotton_admin_frontend/admin/features/categories/data/models/c
 abstract class CategoryRepository {
   Future<PagedResponse<CategoryModel>> getCategories({
     String? search,
+    String? hierarchy,
+    bool? activeOnly,
     int page = 0,
     int size = 10,
   });
@@ -30,6 +32,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
   @override
   Future<PagedResponse<CategoryModel>> getCategories({
     String? search,
+    String? hierarchy,
+    bool? activeOnly,
     int page = 0,
     int size = 10,
   }) async {
@@ -37,8 +41,14 @@ class CategoryRepositoryImpl implements CategoryRepository {
       'page': page,
       'size': size,
     };
-    if (search != null && search.isNotEmpty) {
-      params['search'] = search;
+    if (search != null && search.trim().isNotEmpty) {
+      params['search'] = search.trim();
+    }
+    if (hierarchy != null && hierarchy.isNotEmpty) {
+      params['hierarchy'] = hierarchy;
+    }
+    if (activeOnly != null) {
+      params['activeOnly'] = activeOnly;
     }
 
     final response = await _apiClient.getPaged<CategoryModel>(

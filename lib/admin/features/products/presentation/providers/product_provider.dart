@@ -13,7 +13,7 @@ class ProductFilterState {
   final String search;
   final int? categoryId;
   final String? status;
-  final bool? lowStock;
+  final String? stockFilter; // 'IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK'
   final int page;
   final int size;
 
@@ -21,7 +21,7 @@ class ProductFilterState {
     this.search = '',
     this.categoryId,
     this.status,
-    this.lowStock,
+    this.stockFilter,
     this.page = 0,
     this.size = 10,
   });
@@ -29,32 +29,37 @@ class ProductFilterState {
   ProductFilterState copyWith({
     String? search,
     int? categoryId,
+    bool clearCategory = false,
     String? status,
-    bool? lowStock,
+    bool clearStatus = false,
+    String? stockFilter,
+    bool clearStockFilter = false,
     int? page,
     int? size,
   }) {
     return ProductFilterState(
       search: search ?? this.search,
-      categoryId: categoryId ?? this.categoryId,
-      status: status ?? this.status,
-      lowStock: lowStock ?? this.lowStock,
+      categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
+      status: clearStatus ? null : (status ?? this.status),
+      stockFilter: clearStockFilter ? null : (stockFilter ?? this.stockFilter),
       page: page ?? this.page,
       size: size ?? this.size,
     );
   }
 }
 
-final productFilterProvider = StateProvider<ProductFilterState>((ref) => const ProductFilterState());
+final productFilterProvider =
+    StateProvider<ProductFilterState>((ref) => const ProductFilterState());
 
-final productsListProvider = FutureProvider.autoDispose<PagedResponse<ProductModel>>((ref) async {
+final productsListProvider =
+    FutureProvider.autoDispose<PagedResponse<ProductModel>>((ref) async {
   final repo = ref.watch(productRepositoryProvider);
   final filter = ref.watch(productFilterProvider);
   return repo.getProducts(
     search: filter.search,
     categoryId: filter.categoryId,
     status: filter.status,
-    lowStock: filter.lowStock,
+    stockFilter: filter.stockFilter,
     page: filter.page,
     size: filter.size,
   );

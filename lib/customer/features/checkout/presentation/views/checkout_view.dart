@@ -4,12 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_dimensions.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
+import 'package:kkvcotton_admin_frontend/core/constants/api_endpoints.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
 import 'package:kkvcotton_admin_frontend/core/validators/form_validators.dart';
 import 'package:kkvcotton_admin_frontend/customer/core/layout/customer_scaffold.dart';
+import 'package:kkvcotton_admin_frontend/customer/core/network/customer_api_client.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/cart/presentation/providers/cart_provider.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
+import 'package:kkvcotton_admin_frontend/customer/features/orders/presentation/views/my_orders_view.dart';
 
 class CheckoutView extends ConsumerStatefulWidget {
   const CheckoutView({super.key});
@@ -37,7 +40,11 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
     super.initState();
     final auth = ref.read(customerAuthProvider);
     if (auth.customerName != null) _nameController.text = auth.customerName!;
-    if (auth.customerPhone != null) _phoneController.text = auth.customerPhone!;
+    if (auth.customerPhone != null && auth.customerPhone!.isNotEmpty) {
+      final digits = auth.customerPhone!.replaceAll(RegExp(r'\D'), '');
+      _phoneController.text =
+          digits.length > 10 ? digits.substring(digits.length - 10) : digits;
+    }
   }
 
   @override
@@ -65,19 +72,77 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
 
     setState(() => _isSubmitting = true);
 
-    // Simulate standard order creation / Razorpay launch
-    await Future.delayed(const Duration(seconds: 1));
+    try {
+      final auth = ref.read(customerAuthProvider);
+      final client = ref.read(customerApiClientProvider);
+      final cleanPhone = _phoneController.text.replaceAll(RegExp(r'\D'), '');
 
-    final orderId = 'KKV-ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
+      final payload = <String, dynamic>{
+        'fullName': _nameController.text.trim(),
+        if (auth.customerEmail != null && auth.customerEmail!.trim().isNotEmpty)
+          'email': auth.customerEmail!.trim(),
+        'phoneNumber': cleanPhone,
+        'addressLine1': _address1Controller.text.trim(),
+        if (_address2Controller.text.trim().isNotEmpty)
+          'addressLine2': _address2Controller.text.trim(),
+        'city': _cityController.text.trim(),
+        'state': _stateController.text.trim(),
+        'postalCode': _postalCodeController.text.trim(),
+        'country': 'India',
+        'paymentMethod': _paymentMethod,
+        'items': cart.items
+            .map((item) => {
+                  'productId': item.productId,
+                  'quantity': item.quantity,
+                })
+            .toList(),
+      };
 
-    // Clear cart on success
-    ref.read(cartProvider.notifier).clearCart();
-
-    if (mounted) {
-      setState(() => _isSubmitting = false);
-      context.go(
-        '/payment/result?orderId=$orderId&status=success&paymentMethod=$_paymentMethod',
+      final response = await client.post<Map<String, dynamic>>(
+        ApiEndpoints.customerOrders,
+        data: payload,
+        fromJson: (json) => json as Map<String, dynamic>,
       );
+
+      if (!response.success || response.data == null) {
+        if (mounted) {
+          setState(() => _isSubmitting = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: AppColors.error,
+              content: Text(
+                response.message ?? 'Could not place order. Please try again.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+
+      final orderNumber = response.data!['orderNumber']?.toString() ??
+          'ORD-${response.data!['id'] ?? ''}';
+      final paidTotal = (response.data!['totalAmount'] as num?)?.toDouble() ??
+          cart.total;
+
+      ref.read(cartProvider.notifier).clearCart();
+      ref.invalidate(customerMyOrdersProvider);
+
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+        context.go(
+          '/payment/result?orderId=$orderNumber&status=success&paymentMethod=$_paymentMethod&amount=${paidTotal.toStringAsFixed(2)}',
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: AppColors.error,
+            content: Text('Order placement failed: $e'),
+          ),
+        );
+      }
     }
   }
 

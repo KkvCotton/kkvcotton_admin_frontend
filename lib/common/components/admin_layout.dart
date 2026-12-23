@@ -11,6 +11,10 @@ class AdminLayout extends StatefulWidget {
   final String? subtitle;
   final List<String> breadcrumbs;
   final Widget? primaryAction;
+  final String? backLabel;
+  final VoidCallback? onBack;
+  final String? topRightLabel;
+  final Widget? topRightAction;
   final String adminName;
   final String adminRole;
   final VoidCallback onLogout;
@@ -23,6 +27,10 @@ class AdminLayout extends StatefulWidget {
     this.subtitle,
     this.breadcrumbs = const [],
     this.primaryAction,
+    this.backLabel,
+    this.onBack,
+    this.topRightLabel,
+    this.topRightAction,
     this.adminName = 'Super Admin',
     this.adminRole = 'Administrator',
     required this.onLogout,
@@ -34,13 +42,21 @@ class AdminLayout extends StatefulWidget {
 }
 
 class _AdminLayoutState extends State<AdminLayout> {
-  bool _isSidebarCollapsed = false;
+  static bool _persistedSidebarCollapsed = false;
+  late bool _isSidebarCollapsed;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _isSidebarCollapsed = _persistedSidebarCollapsed;
+  }
 
   void _toggleSidebar() {
     if (AppSpacing.isDesktop(context)) {
       setState(() {
         _isSidebarCollapsed = !_isSidebarCollapsed;
+        _persistedSidebarCollapsed = _isSidebarCollapsed;
       });
     } else {
       if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
@@ -108,6 +124,71 @@ class _AdminLayoutState extends State<AdminLayout> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              if (widget.backLabel != null ||
+                                  widget.topRightLabel != null ||
+                                  widget.topRightAction != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.md,
+                                  ),
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: AppSpacing.md,
+                                    runSpacing: AppSpacing.xs,
+                                    children: [
+                                      if (widget.backLabel != null &&
+                                          widget.onBack != null)
+                                        InkWell(
+                                          onTap: widget.onBack,
+                                          borderRadius: AppSpacing.roundedSm,
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 4,
+                                              vertical: 4,
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  Icons.arrow_back,
+                                                  size: 16,
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  widget.backLabel!,
+                                                  style: AppTypography
+                                                      .labelMedium
+                                                      .copyWith(
+                                                        color: AppColors
+                                                            .textSecondary,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        )
+                                      else
+                                        const SizedBox.shrink(),
+                                      if (widget.topRightAction != null)
+                                        widget.topRightAction!
+                                      else if (widget.topRightLabel != null)
+                                        Text(
+                                          widget.topRightLabel!,
+                                          style: AppTypography.labelSmall
+                                              .copyWith(
+                                                color: AppColors.textSecondary,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
                               // Page Header Section (Top of the Card) with Title, Subtitle, and Primary Action
                               Padding(
                                 padding: const EdgeInsets.only(bottom: AppSpacing.lg),
@@ -125,10 +206,12 @@ class _AdminLayoutState extends State<AdminLayout> {
                                         children: [
                                           Text(
                                             widget.title,
-                                            style: AppTypography.displaySmall.copyWith(
-                                              fontSize: AppSpacing.isMobile(context) ? 20 : 24,
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                            style: (AppSpacing.isMobile(context)
+                                                    ? AppTypography.headlineMedium
+                                                    : AppTypography.displaySmall)
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                           ),
                                           if (widget.subtitle != null) ...[
                                             const SizedBox(height: 4),

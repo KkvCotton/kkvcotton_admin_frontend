@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TokenStorage {
@@ -41,9 +42,40 @@ class TokenStorage {
     return _prefs.setString(_adminUserKey, profileJson);
   }
 
+  bool hasRefreshToken() {
+    final token = getRefreshToken();
+    return token != null && token.isNotEmpty;
+  }
+
+  bool isAccessTokenExpired({Duration leeway = const Duration(seconds: 30)}) {
+    final token = getAccessToken();
+    if (token == null || token.isEmpty) return true;
+
+    final parts = token.split('.');
+    if (parts.length != 3) return true;
+
+    try {
+      final normalized = base64Url.normalize(parts[1]);
+      final payloadJson = utf8.decode(base64Url.decode(normalized));
+      final payload = jsonDecode(payloadJson);
+      if (payload is! Map<String, dynamic>) return true;
+
+      final exp = payload['exp'];
+      if (exp is! num) return true;
+
+      final expiry =
+          DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000, isUtc: true);
+      return !DateTime.now().toUtc().add(leeway).isBefore(expiry);
+    } catch (_) {
+      return true;
+    }
+  }
+
   bool hasValidSession() {
     final token = getAccessToken();
-    return token != null && token.isNotEmpty;
+    final hasValidAccess =
+        token != null && token.isNotEmpty && !isAccessTokenExpired(leeway: Duration.zero);
+    return hasValidAccess || hasRefreshToken();
   }
 
   Future<void> clearSession() async {

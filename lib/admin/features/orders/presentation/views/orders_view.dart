@@ -31,6 +31,24 @@ class OrdersView extends ConsumerWidget {
       title: 'Order Administration',
       subtitle: 'Track incoming buyer orders, packing dispatches, fulfillment transitions, and customer cancellations',
       breadcrumbs: const ['KKV Cotton', 'Sales', 'Orders'],
+      primaryAction: OutlinedButton.icon(
+        onPressed: () => ref.invalidate(ordersListProvider),
+        icon: const Icon(Icons.refresh, size: 17),
+        label: const Text('Refresh'),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.deepCharcoal,
+          side: const BorderSide(color: AppColors.border),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          textStyle: AppTypography.labelMedium.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppColors.deepCharcoal,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: AppSpacing.roundedMd,
+          ),
+        ),
+      ),
       adminName: authState.admin?.fullName ?? 'Administrator',
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
@@ -84,7 +102,11 @@ class OrdersView extends ConsumerWidget {
                   DropdownMenuItem(value: 'CANCELLED', child: Text('Cancelled')),
                 ],
                 onChanged: (val) {
-                  ref.read(orderFilterProvider.notifier).state = filter.copyWith(orderStatus: val, page: 0);
+                  ref.read(orderFilterProvider.notifier).state = filter.copyWith(
+                    orderStatus: val,
+                    clearOrderStatus: val == null,
+                    page: 0,
+                  );
                 },
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -100,7 +122,11 @@ class OrdersView extends ConsumerWidget {
                   DropdownMenuItem(value: 'REFUNDED', child: Text('Refunded')),
                 ],
                 onChanged: (val) {
-                  ref.read(orderFilterProvider.notifier).state = filter.copyWith(paymentStatus: val, page: 0);
+                  ref.read(orderFilterProvider.notifier).state = filter.copyWith(
+                    paymentStatus: val,
+                    clearPaymentStatus: val == null,
+                    page: 0,
+                  );
                 },
               ),
             ],
