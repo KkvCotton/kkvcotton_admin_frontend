@@ -9,11 +9,7 @@ class AppConfig {
   // Overridable at compile/run time via: flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8100/api/v1
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-<<<<<<< HEAD
-    defaultValue: 'https://kkvcotton-admin-backend.onrender.com/api/v1',
-=======
-    defaultValue: 'http://localhost:8100/api/v1',
->>>>>>> e48a9cc9eb0510fdef77c4a043e8c2ed57e432f3
+    defaultValue: 'https://kkvcotton-admin-backend.onrender.com/api/v1/',
   );
 
   static String resolveMediaUrl(String rawUrl) {
