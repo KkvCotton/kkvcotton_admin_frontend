@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
+import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
 import 'package:kkvcotton_admin_frontend/customer/core/layout/customer_scaffold.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/home/data/customer_catalog_repository.dart';
@@ -215,41 +217,25 @@ class _TraceabilityViewState extends ConsumerState<TraceabilityView> {
     final lookupControls = Row(
       children: [
         Expanded(
-          child: Container(
-            height: 42,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: AppSpacing.roundedMd,
-              border: Border.all(color: AppColors.border),
+          child: TextField(
+            controller: _lookupController,
+            onSubmitted: (_) => _loadPassport(query: _lookupController.text),
+            style: AppTypography.bodyMedium.copyWith(
+              color: AppColors.textPrimary,
             ),
-            child: TextField(
-              controller: _lookupController,
-              onSubmitted: (_) => _loadPassport(query: _lookupController.text),
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.deepCharcoal,
-                fontWeight: FontWeight.w500,
-              ),
-              decoration: InputDecoration(
-                hintText: 'Enter Lot Code or SKU...',
-                hintStyle: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textTertiary,
-                ),
-                prefixIcon: const Icon(
-                  Icons.qr_code_2,
-                  size: 18,
-                  color: AppColors.textSecondary,
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: AppInputDecorations.form(
+              hint: 'Enter Lot Code or SKU...',
+              prefixIcon: const Icon(
+                Icons.qr_code_2,
+                size: 18,
+                color: AppColors.textSecondary,
               ),
             ),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
         SizedBox(
-          height: 42,
+          height: 44,
           child: ElevatedButton(
             onPressed: _isLoading
                 ? null
@@ -649,21 +635,41 @@ class _StageTimelineCard extends StatelessWidget {
     required this.dateFormat,
   });
 
-  String _fallbackAssetForStage(int order) {
-    if (order <= 1) return 'assets/images/auth_farm_hero.jpg';
-    if (order >= 6) return 'assets/images/auth_linen_hero.jpg';
-    return 'assets/images/auth_loom_hero.jpg';
+  Widget _buildMediaAvatarPlaceholder({required bool isVideoPlaceholder}) {
+    final icon = isVideoPlaceholder
+        ? Icons.videocam_outlined
+        : Icons.photo_outlined;
+    return Container(
+      color: AppColors.warmCream,
+      alignment: Alignment.center,
+      child: CircleAvatar(
+        radius: 28,
+        backgroundColor: AppColors.surface,
+        child: Icon(
+          icon,
+          size: 26,
+          color: AppColors.earthBrownDark,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final photoUrl = stage.primaryImageUrl;
     final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
+    final videoThumbUrl = stage.videoThumbnailUrl;
+    final previewUrl = hasPhoto
+        ? AppConfig.resolveMediaUrl(photoUrl)
+        : (videoThumbUrl != null ? AppConfig.resolveMediaUrl(videoThumbUrl) : null);
+
     final badgeLabel = hasPhoto && stage.hasVideo
         ? 'Photo + Video Verified'
-        : (stage.inspectionResult?.trim().isNotEmpty == true
-            ? stage.inspectionResult!
-            : 'Verified Stage');
+        : (!hasPhoto && stage.hasVideo
+            ? 'Video Verified'
+            : (stage.inspectionResult?.trim().isNotEmpty == true
+                ? stage.inspectionResult!
+                : 'Verified Stage'));
 
     final facilityTitle = (stage.facilityName != null &&
             stage.facilityName!.trim().isNotEmpty)
@@ -678,6 +684,8 @@ class _StageTimelineCard extends StatelessWidget {
             ? 'Stage completed and verified on ${dateFormat.format(stage.completionDate!)}.'
             : 'Completed with certified organic cotton chain-of-custody verification.');
 
+    final defaultMode = (!hasPhoto && stage.hasVideo) ? 'video' : 'photo';
+
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -687,7 +695,7 @@ class _StageTimelineCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.push(
-          '/traceability/evidence?lot=${Uri.encodeComponent(lotCode)}&stage=${stage.stageOrder}&mode=photo',
+          '/traceability/evidence?lot=${Uri.encodeComponent(lotCode)}&stage=${stage.stageOrder}&mode=$defaultMode',
         ),
         borderRadius: AppSpacing.roundedLg,
         child: Column(
@@ -695,19 +703,61 @@ class _StageTimelineCard extends StatelessWidget {
           children: [
             SizedBox(
               height: 200,
-              child: hasPhoto
-                  ? Image.network(
-                      photoUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Image.asset(
-                        _fallbackAssetForStage(stage.stageOrder),
-                        fit: BoxFit.cover,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  previewUrl != null
+                      ? Image.network(
+                          previewUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => _buildMediaAvatarPlaceholder(
+                            isVideoPlaceholder: !hasPhoto && stage.hasVideo,
+                          ),
+                        )
+                      : _buildMediaAvatarPlaceholder(
+                          isVideoPlaceholder: !hasPhoto && stage.hasVideo,
+                        ),
+                  if (stage.hasVideo)
+                    Positioned(
+                      top: AppSpacing.sm,
+                      right: AppSpacing.sm,
+                      child: Material(
+                        color: AppColors.deepCharcoal.withValues(alpha: 0.85),
+                        borderRadius: AppSpacing.roundedFull,
+                        child: InkWell(
+                          onTap: () => context.push(
+                            '/traceability/evidence?lot=${Uri.encodeComponent(lotCode)}&stage=${stage.stageOrder}&mode=video',
+                          ),
+                          borderRadius: AppSpacing.roundedFull,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.play_circle_fill,
+                                  size: 14,
+                                  color: AppColors.cottonWhite,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Video',
+                                  style: AppTypography.labelSmall.copyWith(
+                                    color: AppColors.cottonWhite,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    )
-                  : Image.asset(
-                      _fallbackAssetForStage(stage.stageOrder),
-                      fit: BoxFit.cover,
                     ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),

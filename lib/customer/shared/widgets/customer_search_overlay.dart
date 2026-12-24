@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
@@ -85,14 +86,18 @@ class _CustomerSearchOverlayState extends ConsumerState<CustomerSearchOverlay> {
   bool _looksLikeLotQuery(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return false;
-    return RegExp(r'^(lot\s*#?\s*-?\s*\d+|#?lot[-_\s]*[a-z0-9-]+)',
-            caseSensitive: false)
-        .hasMatch(trimmed);
+    return RegExp(
+      r'^(lot\s*#?\s*-?\s*\d+|#?lot[-_\s]*[a-z0-9-]+)',
+      caseSensitive: false,
+    ).hasMatch(trimmed);
   }
 
   String _extractLotCode(String raw) {
     var cleaned = raw.trim();
-    cleaned = cleaned.replaceFirst(RegExp(r'^lot\s*#\s*', caseSensitive: false), '');
+    cleaned = cleaned.replaceFirst(
+      RegExp(r'^lot\s*#\s*', caseSensitive: false),
+      '',
+    );
     cleaned = cleaned.replaceFirst(RegExp(r'^#'), '');
     return cleaned.trim().toUpperCase();
   }
@@ -136,9 +141,7 @@ class _CustomerSearchOverlayState extends ConsumerState<CustomerSearchOverlay> {
       final lotCode = _extractLotCode(raw);
       await _saveSearchTerm('Lot #$lotCode');
       if (!mounted) return;
-      _closeAndNavigate(
-        '/traceability?q=${Uri.encodeComponent(lotCode)}',
-      );
+      _closeAndNavigate('/traceability?q=${Uri.encodeComponent(lotCode)}');
       return;
     }
 
@@ -175,8 +178,9 @@ class _CustomerSearchOverlayState extends ConsumerState<CustomerSearchOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    final productsAsync =
-        ref.watch(customerProductsProvider(const ProductFilterParams(size: 60)));
+    final productsAsync = ref.watch(
+      customerProductsProvider(const ProductFilterParams(size: 60)),
+    );
     final categoriesAsync = ref.watch(categoryTreeProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
@@ -189,10 +193,11 @@ class _CustomerSearchOverlayState extends ConsumerState<CustomerSearchOverlay> {
         .toList();
     final previewProducts = matchedProducts.take(3).toList();
 
-    final categories = (categoriesAsync.valueOrNull ?? const <CustomerCategory>[])
-        .where((c) => c.active)
-        .take(3)
-        .toList();
+    final categories =
+        (categoriesAsync.valueOrNull ?? const <CustomerCategory>[])
+            .where((c) => c.active)
+            .take(3)
+            .toList();
 
     return Align(
       alignment: Alignment.topCenter,
@@ -264,66 +269,50 @@ class _CustomerSearchOverlayState extends ConsumerState<CustomerSearchOverlay> {
     return Row(
       children: [
         Expanded(
-          child: Container(
-            height: 46,
-            decoration: BoxDecoration(
-              color: AppColors.warmCream.withValues(alpha: 0.35),
-              borderRadius: AppSpacing.roundedMd,
-              border: Border.all(color: AppColors.border),
+          child: TextField(
+            controller: _controller,
+            autofocus: true,
+            textInputAction: TextInputAction.search,
+            onChanged: (val) => setState(() => _query = val),
+            onSubmitted: (_) => _submitSearch(),
+            style: AppTypography.bodyMedium.copyWith(
+              color: AppColors.textPrimary,
             ),
-            child: TextField(
-              controller: _controller,
-              autofocus: true,
-              textInputAction: TextInputAction.search,
-              onChanged: (val) => setState(() => _query = val),
-              onSubmitted: (_) => _submitSearch(),
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.deepCharcoal,
-                fontWeight: FontWeight.w500,
+            decoration: AppInputDecorations.form(
+              hint: 'Search cotton weaves, categories, or Lot ID (e.g. LOT-204)...',
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 18,
+                color: AppColors.textSecondary,
               ),
-              decoration: InputDecoration(
-                hintText: 'Search cotton weaves, categories, or Lot ID (e.g. LOT-204)...',
-                hintStyle: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.textTertiary,
-                ),
-                prefixIcon: const Icon(
-                  Icons.search,
-                  size: 18,
-                  color: AppColors.textSecondary,
-                ),
-                suffixIcon: _query.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(
-                          Icons.close,
-                          size: 16,
-                          color: AppColors.textSecondary,
-                        ),
-                        tooltip: 'Clear search',
-                        onPressed: () {
-                          _controller.clear();
-                          setState(() => _query = '');
-                        },
-                      )
-                    : null,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-              ),
+              suffixIcon: _query.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(
+                        Icons.close,
+                        size: 16,
+                        color: AppColors.textSecondary,
+                      ),
+                      tooltip: 'Clear search',
+                      onPressed: () {
+                        _controller.clear();
+                        setState(() => _query = '');
+                      },
+                    )
+                  : null,
             ),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
         SizedBox(
-          height: 46,
           child: ElevatedButton(
             onPressed: () => _submitSearch(),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.earthBrownDark,
               foregroundColor: AppColors.cottonWhite,
               elevation: 0,
-              padding: EdgeInsets.symmetric(
-                horizontal: isMobile ? AppSpacing.md : AppSpacing.lg,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.sm,
               ),
               shape: const RoundedRectangleBorder(
                 borderRadius: AppSpacing.roundedMd,
@@ -331,9 +320,9 @@ class _CustomerSearchOverlayState extends ConsumerState<CustomerSearchOverlay> {
             ),
             child: Text(
               'Search',
-              style: AppTypography.labelLarge.copyWith(
+              style: AppTypography.labelMedium.copyWith(
                 color: AppColors.cottonWhite,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w200,
               ),
             ),
           ),
@@ -350,9 +339,9 @@ class _CustomerSearchOverlayState extends ConsumerState<CustomerSearchOverlay> {
           ),
           child: Text(
             'Cancel',
-            style: AppTypography.labelLarge.copyWith(
+            style: AppTypography.labelMedium.copyWith(
               color: AppColors.deepCharcoal,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w200,
             ),
           ),
         ),
@@ -451,9 +440,9 @@ class _CustomerSearchOverlayState extends ConsumerState<CustomerSearchOverlay> {
                   final slug = cat.slug.isNotEmpty
                       ? cat.slug
                       : cat.name
-                          .toLowerCase()
-                          .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-                          .replaceAll(RegExp(r'^-+|-+$'), '');
+                            .toLowerCase()
+                            .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+                            .replaceAll(RegExp(r'^-+|-+$'), '');
                   _closeAndNavigate('/categories/$slug', push: true);
                 },
               ),
@@ -683,11 +672,7 @@ class _OverlayPillChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (leadingIcon != null) ...[
-              Icon(
-                leadingIcon,
-                size: 14,
-                color: AppColors.textSecondary,
-              ),
+              Icon(leadingIcon, size: 14, color: AppColors.textSecondary),
               const SizedBox(width: 6),
             ],
             Text(
@@ -699,11 +684,7 @@ class _OverlayPillChip extends StatelessWidget {
             ),
             if (trailingIcon != null) ...[
               const SizedBox(width: AppSpacing.sm),
-              Icon(
-                trailingIcon,
-                size: 14,
-                color: AppColors.textSecondary,
-              ),
+              Icon(trailingIcon, size: 14, color: AppColors.textSecondary),
             ],
           ],
         ),

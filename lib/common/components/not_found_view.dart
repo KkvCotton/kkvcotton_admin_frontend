@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_brand_logo.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
@@ -60,18 +61,9 @@ class NotFoundView extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: const BoxDecoration(
-                          color: AppColors.earthBrownDark,
-                          borderRadius: AppSpacing.roundedMd,
-                        ),
-                        child: const Icon(
-                          Icons.texture_rounded,
-                          size: 18,
-                          color: Colors.white,
-                        ),
+                      const AppBrandLogo(
+                        size: 34,
+                        borderRadius: AppSpacing.roundedMd,
                       ),
                       const SizedBox(width: 10),
                       Column(

@@ -76,10 +76,14 @@ class AppTextField extends StatelessWidget {
           ),
           decoration: InputDecoration(
             hintText: hint,
+            hintStyle: AppTypography.bodyMedium.copyWith(
+              color: AppColors.textTertiary,
+            ),
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: enabled ? AppColors.surface : AppColors.surfaceVariant.withValues(alpha: 0.5),
+            isDense: true,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 14,
               vertical: maxLines > 1 ? 14 : 12,

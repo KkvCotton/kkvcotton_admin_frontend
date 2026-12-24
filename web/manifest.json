@@ -1,11 +1,11 @@
 {
-    "name": "KKV Cotton Admin Portal",
+    "name": "KKV Cotton",
     "short_name": "KKV Cotton",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#FAF9F6",
-    "theme_color": "#77624C",
-    "description": "KKV Cotton - Premium Textile E-Commerce Administration Portal",
+    "background_color": "#E2C18C",
+    "theme_color": "#092561",
+    "description": "KKV Cotton - 100% Traceable Organic Cotton & Handloom Textiles",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

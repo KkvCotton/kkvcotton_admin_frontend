@@ -22,3 +22,13 @@ final newArrivalsProvider = FutureProvider<List<CustomerProduct>>((ref) async {
   final repo = ref.watch(customerCatalogRepositoryProvider);
   return repo.getProducts(size: 8, sort: 'id,desc');
 });
+
+final homeTraceabilityPassportProvider =
+    FutureProvider<CustomerCottonLotPassport?>((ref) async {
+      final repo = ref.watch(customerCatalogRepositoryProvider);
+      try {
+        return await repo.getTraceabilityPassport();
+      } catch (_) {
+        return null;
+      }
+    });

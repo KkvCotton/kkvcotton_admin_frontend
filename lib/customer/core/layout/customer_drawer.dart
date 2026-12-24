@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_brand_logo.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_dimensions.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
@@ -29,11 +30,7 @@ class CustomerDrawer extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: AppColors.naturalBeige,
-                    child: const Icon(Icons.spa, color: AppColors.earthBrown, size: 28),
-                  ),
+                  const AppBrandLogo(size: 48, circular: true),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(

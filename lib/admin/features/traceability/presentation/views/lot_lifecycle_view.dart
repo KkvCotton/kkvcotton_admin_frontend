@@ -51,6 +51,7 @@ class LotLifecycleView extends ConsumerWidget {
         ),
       ),
       data: (lot) {
+        final isComplete = lot.currentStageOrder >= 6;
         final skuText = lot.linkedProductSku != null
             ? 'finished SKU ${lot.linkedProductSku}'
             : 'pending catalog SKU';
@@ -62,25 +63,30 @@ class LotLifecycleView extends ConsumerWidget {
           breadcrumbs: ['Traceability', lot.lotCode],
           backLabel: 'Back to Traceability',
           onBack: () => context.go('/admin/traceability'),
-          topRightAction: ElevatedButton.icon(
-            onPressed: () =>
-                context.go('/admin/traceability/${lot.id}/record-stage'),
-            icon: const Icon(Icons.task_alt_rounded, size: 16),
-            label: const Text('Record Next Stage'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.earthBrownDark,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-              textStyle: AppTypography.labelMedium.copyWith(
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: AppSpacing.roundedMd,
-              ),
-            ),
-          ),
+          topRightAction: isComplete
+              ? null
+              : ElevatedButton.icon(
+                  onPressed: () =>
+                      context.go('/admin/traceability/${lot.id}/record-stage'),
+                  icon: const Icon(Icons.task_alt_rounded, size: 16),
+                  label: const Text('Record Next Stage'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.earthBrownDark,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 11,
+                    ),
+                    textStyle: AppTypography.labelMedium.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppSpacing.roundedMd,
+                    ),
+                  ),
+                ),
           primaryAction: _buildVerifiedBadge(lot),
           adminName: authState.admin?.fullName ?? 'Administrator',
           adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
@@ -126,7 +132,7 @@ class LotLifecycleView extends ConsumerWidget {
   }
 
   Widget _buildVerifiedBadge(CottonLotModel lot) {
-    final isComplete = lot.currentStageOrder == 6;
+    final isComplete = lot.currentStageOrder >= 6;
     final certPart =
         lot.certificationCode != null && lot.certificationCode!.isNotEmpty
         ? ' · ${lot.certificationCode}'
