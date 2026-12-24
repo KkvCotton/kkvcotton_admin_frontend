@@ -983,33 +983,9 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
                 style: AppTypography.bodyMedium.copyWith(
                   color: AppColors.textPrimary,
                 ),
-                decoration: InputDecoration(
-                  hintText: 'e.g. BD-992847102IN',
-                  hintStyle: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textTertiary,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.surface,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: AppSpacing.roundedMd,
-                    borderSide: const BorderSide(color: AppColors.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: AppSpacing.roundedMd,
-                    borderSide: const BorderSide(color: AppColors.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: AppSpacing.roundedMd,
-                    borderSide: const BorderSide(
-                      color: AppColors.earthBrown,
-                      width: 1.5,
-                    ),
-                  ),
+                decoration: AppInputDecorations.form(
+                  hint: 'e.g. BD-992847102IN',
+                  enabled: !isTerminal && !_isUpdating,
                 ),
               ),
               const SizedBox(height: 16),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_brand_logo.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
@@ -119,24 +120,7 @@ class AdminSidebar extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: AppColors.earthBrown,
-                    borderRadius: AppSpacing.roundedSm,
-                  ),
-                  child: Center(
-                    child: Text(
-                      'KKV',
-                      style: AppTypography.labelLarge.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
-                ),
+                const AppBrandLogo(size: 38, showBorder: false),
                 if (!isCollapsed) ...[
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(

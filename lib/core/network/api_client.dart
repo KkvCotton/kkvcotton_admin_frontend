@@ -1,5 +1,5 @@
-import 'dart:typed_data';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../config/app_config.dart';
 import '../exceptions/app_exception.dart';
 import '../storage/token_storage.dart';
@@ -21,7 +21,8 @@ class ApiClient {
         baseUrl: AppConfig.apiBaseUrl,
         connectTimeout: AppConfig.connectTimeout,
         receiveTimeout: AppConfig.receiveTimeout,
-        sendTimeout: AppConfig.sendTimeout,
+        // Avoid forcing upload progress listeners / extra CORS preflights on Web
+        sendTimeout: kIsWeb ? null : AppConfig.sendTimeout,
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',

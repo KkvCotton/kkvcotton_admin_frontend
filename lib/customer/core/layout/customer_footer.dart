@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_brand_logo.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
@@ -133,19 +134,7 @@ class _BrandInfo extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: AppColors.earthBrownDark,
-                borderRadius: AppSpacing.roundedSm,
-              ),
-              child: const Icon(
-                Icons.spa_outlined,
-                size: 16,
-                color: AppColors.cottonWhite,
-              ),
-            ),
+            const AppBrandLogo(size: 30),
             const SizedBox(width: AppSpacing.sm),
             Text(
               'KKV Cotton',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_dimensions.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
@@ -71,39 +72,29 @@ class _SearchViewState extends ConsumerState<SearchView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Search Bar Input
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: AppDimensions.borderRadiusLarge,
-                border: Border.all(color: AppColors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+            TextField(
+              controller: _controller,
+              autofocus: _query.isEmpty,
+              onSubmitted: _onSearch,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textPrimary,
               ),
-              child: TextField(
-                controller: _controller,
-                autofocus: _query.isEmpty,
-                onSubmitted: _onSearch,
-                decoration: InputDecoration(
-                  hintText: 'Search for sarees, dhotis, pure cotton fabrics...',
-                  hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
-                  prefixIcon: const Icon(Icons.search, color: AppColors.earthBrown),
-                  suffixIcon: _query.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear, size: 20),
-                          onPressed: () {
-                            _controller.clear();
-                            setState(() => _query = '');
-                          },
-                        )
-                      : null,
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: AppInputDecorations.form(
+                hint: 'Search for sarees, dhotis, pure cotton fabrics...',
+                prefixIcon: const Icon(
+                  Icons.search,
+                  size: 18,
+                  color: AppColors.textSecondary,
                 ),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, size: 18),
+                        onPressed: () {
+                          _controller.clear();
+                          setState(() => _query = '');
+                        },
+                      )
+                    : null,
               ),
             ),
 

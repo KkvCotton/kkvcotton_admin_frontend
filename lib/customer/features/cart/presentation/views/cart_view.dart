@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
@@ -113,38 +114,43 @@ class _CartViewState extends ConsumerState<CartView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(
+                AppTextField(
+                  label: 'Recipient Name',
+                  hint: 'Enter recipient name',
                   controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Recipient Name'),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                TextField(
+                AppTextField(
+                  label: 'Street Address',
+                  hint: 'House / Flat / Building & Street',
                   controller: line1Ctrl,
-                  decoration: const InputDecoration(labelText: 'Street Address'),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: AppTextField(
+                        label: 'City',
+                        hint: 'City',
                         controller: cityCtrl,
-                        decoration: const InputDecoration(labelText: 'City'),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
-                      child: TextField(
+                      child: AppTextField(
+                        label: 'PIN Code',
+                        hint: '6-digit PIN',
                         controller: pinCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'PIN Code'),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                TextField(
+                AppTextField(
+                  label: 'State',
+                  hint: 'State',
                   controller: stateCtrl,
-                  decoration: const InputDecoration(labelText: 'State'),
                 ),
               ],
             ),
@@ -518,40 +524,21 @@ class _CartViewState extends ConsumerState<CartView> {
           Row(
             children: [
               Expanded(
-                child: Container(
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: AppSpacing.roundedMd,
-                    border: Border.all(color: AppColors.border),
+                child: TextField(
+                  controller: _couponController,
+                  textCapitalization: TextCapitalization.characters,
+                  onSubmitted: (_) => _applyCoupon(),
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textPrimary,
                   ),
-                  child: TextField(
-                    controller: _couponController,
-                    textCapitalization: TextCapitalization.characters,
-                    onSubmitted: (_) => _applyCoupon(),
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.deepCharcoal,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'Promo code (e.g. COTTON10)',
-                      hintStyle: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textTertiary,
-                      ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm + 2,
-                        vertical: 10,
-                      ),
-                    ),
+                  decoration: AppInputDecorations.form(
+                    hint: 'Promo code (e.g. COTTON10)',
                   ),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               SizedBox(
-                height: 40,
+                height: 44,
                 child: OutlinedButton(
                   onPressed: _applyCoupon,
                   style: OutlinedButton.styleFrom(

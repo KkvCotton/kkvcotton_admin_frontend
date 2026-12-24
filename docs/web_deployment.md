@@ -20,7 +20,7 @@ flutter build web \
   --release \
   --web-renderer auto \
   --base-href "/" \
-  --dart-define=API_BASE_URL=https://api.kkvcotton.com/api/v1
+  --dart-define=API_BASE_URL=https://kkvcotton-admin-backend.onrender.com/api/v1
 ```
 
 The output artifacts are compiled into `build/web/`.

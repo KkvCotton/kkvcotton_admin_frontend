@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/addresses/presentation/providers/saved_addresses_provider.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
@@ -501,34 +502,13 @@ class _CustomerProfileViewState extends ConsumerState<CustomerProfileView> {
     required String hintText,
     TextInputType? keyboardType,
   }) {
-    return Container(
-      height: 42,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppSpacing.roundedMd,
-        border: Border.all(color: AppColors.border),
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      style: AppTypography.bodyMedium.copyWith(
+        color: AppColors.textPrimary,
       ),
-      child: TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        style: AppTypography.bodyMedium.copyWith(
-          color: AppColors.deepCharcoal,
-          fontWeight: FontWeight.w500,
-        ),
-        decoration: InputDecoration(
-          hintText: hintText,
-          hintStyle: AppTypography.bodySmall.copyWith(
-            color: AppColors.textTertiary,
-          ),
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: 11,
-          ),
-        ),
-      ),
+      decoration: AppInputDecorations.form(hint: hintText),
     );
   }
 
