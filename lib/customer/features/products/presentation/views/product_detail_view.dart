@@ -108,18 +108,25 @@ class _ProductDetailViewState extends ConsumerState<ProductDetailView> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Added $_quantity × "${product.name}" to cart'),
-        backgroundColor: AppColors.deepCharcoal,
-        behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(
-          label: 'View Cart',
-          textColor: AppColors.naturalBeige,
-          onPressed: () => context.push('/cart'),
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Added $_quantity × "${product.name}" to cart'),
+          backgroundColor: AppColors.deepCharcoal,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+          persist: false,
+          action: SnackBarAction(
+            label: 'View Cart',
+            textColor: AppColors.naturalBeige,
+            onPressed: () {
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              context.push('/cart');
+            },
+          ),
         ),
-      ),
-    );
+      );
   }
 
   @override

@@ -7,6 +7,7 @@ import 'package:kkvcotton_admin_frontend/core/validators/form_validators.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
+
 import '../providers/customer_auth_provider.dart';
 import 'customer_auth_shell.dart';
 
@@ -51,20 +52,23 @@ class _CustomerRegisterViewState extends ConsumerState<CustomerRegisterView> {
 
     if (!_acceptedTerms) {
       setState(() {
-        _localError =
-            "Please accept KKV Cotton's Terms of Service and Privacy Policy to continue.";
+        _localError = "Please accept KKV Cotton's Terms of Service and Privacy Policy to continue.";
       });
       return;
     }
 
     final trimmedName = _fullNameController.text.trim();
     final spaceIdx = trimmedName.indexOf(' ');
-    final firstName =
-        spaceIdx > 0 ? trimmedName.substring(0, spaceIdx).trim() : trimmedName;
-    final lastName =
-        spaceIdx > 0 ? trimmedName.substring(spaceIdx + 1).trim() : '';
+    final firstName = spaceIdx > 0
+        ? trimmedName.substring(0, spaceIdx).trim()
+        : trimmedName;
+    final lastName = spaceIdx > 0
+        ? trimmedName.substring(spaceIdx + 1).trim()
+        : '';
 
-    final success = await ref.read(customerAuthProvider.notifier).register(
+    final success = await ref
+        .read(customerAuthProvider.notifier)
+        .register(
           firstName: firstName,
           lastName: lastName,
           email: _emailController.text.trim(),
@@ -73,8 +77,9 @@ class _CustomerRegisterViewState extends ConsumerState<CustomerRegisterView> {
         );
 
     if (success && mounted) {
-      final redirect =
-          GoRouterState.of(context).uri.queryParameters['redirect'];
+      final redirect = GoRouterState.of(context)
+          .uri
+          .queryParameters['redirect'];
       if (redirect != null && redirect.isNotEmpty) {
         context.go(redirect);
       } else {
@@ -92,15 +97,16 @@ class _CustomerRegisterViewState extends ConsumerState<CustomerRegisterView> {
       heroAsset: 'assets/images/auth_linen_hero.jpg',
       heroEyebrow: '100% TRACEABLE HANDLOOM',
       heroTitle: 'From Coimbatore organic farms directly to your home.',
-      heroSubtitle:
-          'Join 18,400+ conscious households tracking every weave from raw cotton boll to finished linen.',
+      heroSubtitle: 'Join 18,400+ conscious households tracking every weave from raw cotton boll to finished linen.',
       backLabel: 'Back to Store',
       onBack: () => context.go('/'),
       topRightLabel: 'Customer Account',
       title: 'Create your account',
       subtitleWidget: Text(
         'Save your wishlist, track cotton provenance, and manage delivery addresses.',
-        style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+        style: AppTypography.bodyMedium.copyWith(
+          color: AppColors.textSecondary,
+        ),
       ),
       errorMessage: _localError ?? auth.errorMessage,
       formContent: Form(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/debouncer.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
-import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 
 class AppSearchField extends StatefulWidget {
@@ -55,54 +55,27 @@ class _AppSearchFieldState extends State<AppSearchField> {
 
   @override
   Widget build(BuildContext context) {
-    final searchInput = SizedBox(
-      height: 42,
-      child: TextField(
-        controller: _controller,
-        onChanged: _onChanged,
-        style: AppTypography.searchSmall.copyWith(color: AppColors.textPrimary),
-        decoration: InputDecoration(
-          hintText: widget.hint,
-          hintStyle: AppTypography.searchSmall.copyWith(
-            color: AppColors.textTertiary,
-          ),
-          prefixIcon: const Icon(
-            Icons.search,
-            size: 20,
-            color: AppColors.textSecondary,
-          ),
-          suffixIcon: _controller.text.isNotEmpty
-              ? IconButton(
-                  icon: const Icon(
-                    Icons.close,
-                    size: 18,
-                    color: AppColors.textTertiary,
-                  ),
-                  onPressed: _onClear,
-                )
-              : null,
-          filled: true,
-          fillColor: AppColors.surface,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 8,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: AppSpacing.roundedMd,
-            borderSide: const BorderSide(color: AppColors.border, width: 1),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: AppSpacing.roundedMd,
-            borderSide: const BorderSide(color: AppColors.border, width: 1),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: AppSpacing.roundedMd,
-            borderSide: const BorderSide(
-              color: AppColors.earthBrown,
-              width: 1.5,
-            ),
-          ),
+    final searchInput = TextField(
+      controller: _controller,
+      onChanged: _onChanged,
+      style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+      decoration: AppInputDecorations.form(
+        hint: widget.hint,
+        prefixIcon: const Icon(
+          Icons.search,
+          size: 18,
+          color: AppColors.textSecondary,
         ),
+        suffixIcon: _controller.text.isNotEmpty
+            ? IconButton(
+                icon: const Icon(
+                  Icons.close,
+                  size: 18,
+                  color: AppColors.textTertiary,
+                ),
+                onPressed: _onClear,
+              )
+            : null,
       ),
     );
 

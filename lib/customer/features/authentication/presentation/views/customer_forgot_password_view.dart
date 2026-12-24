@@ -6,6 +6,7 @@ import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
+
 import '../providers/customer_auth_provider.dart';
 import 'customer_auth_shell.dart';
 
@@ -70,7 +71,9 @@ class _CustomerForgotPasswordViewState
 
     if (result != null && mounted) {
       final params = <String, String>{
-        'identifier': result.identifier.isNotEmpty ? result.identifier : identifier,
+        'identifier': result.identifier.isNotEmpty
+            ? result.identifier
+            : identifier,
         'masked': result.maskedDestination.isNotEmpty
             ? result.maskedDestination
             : identifier,
@@ -90,15 +93,16 @@ class _CustomerForgotPasswordViewState
       heroAsset: 'assets/images/auth_farm_hero.jpg',
       heroEyebrow: 'ACCOUNT RECOVERY',
       heroTitle: 'Get back to your saved cotton pieces in seconds.',
-      heroSubtitle:
-          "We'll send a one-time verification code to verify your identity and keep your order history secure.",
+      heroSubtitle: "We'll send a one-time verification code to verify your identity and keep your order history secure.",
       backLabel: 'Back to Sign In',
       onBack: () => context.go('/login'),
       topRightLabel: 'Account Recovery',
       title: 'Reset your password',
       subtitleWidget: Text(
         'Enter the email address or mobile number linked to your KKV Cotton account.',
-        style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+        style: AppTypography.bodyMedium.copyWith(
+          color: AppColors.textSecondary,
+        ),
       ),
       errorMessage: auth.errorMessage,
       formContent: Form(

@@ -61,17 +61,19 @@ class CustomerProductCard extends ConsumerWidget {
             lotCode: product.lotCode,
           ),
         );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Added "${product.name}" to bag',
-          style: AppTypography.bodySmall.copyWith(color: AppColors.cottonWhite),
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Added "${product.name}" to bag',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.cottonWhite),
+          ),
+          backgroundColor: AppColors.deepCharcoal,
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
         ),
-        backgroundColor: AppColors.deepCharcoal,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+      );
   }
 
   @override

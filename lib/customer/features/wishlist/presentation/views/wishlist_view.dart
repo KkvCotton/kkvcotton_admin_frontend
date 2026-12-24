@@ -39,18 +39,25 @@ class WishlistView extends ConsumerWidget {
           ),
         );
     ref.read(wishlistProvider.notifier).remove(product.id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Moved "${product.name}" to cart'),
-        backgroundColor: AppColors.deepCharcoal,
-        behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(
-          label: 'View Cart',
-          textColor: AppColors.naturalBeige,
-          onPressed: () => context.push('/cart'),
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Moved "${product.name}" to cart'),
+          backgroundColor: AppColors.deepCharcoal,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+          persist: false,
+          action: SnackBarAction(
+            label: 'View Cart',
+            textColor: AppColors.naturalBeige,
+            onPressed: () {
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              context.push('/cart');
+            },
+          ),
         ),
-      ),
-    );
+      );
   }
 
   void _moveAllToCart(
@@ -90,18 +97,25 @@ class WishlistView extends ConsumerWidget {
       wishlistNotifier.remove(p.id);
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Moved ${inStockItems.length} item(s) to your cart'),
-        backgroundColor: AppColors.deepCharcoal,
-        behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(
-          label: 'View Cart',
-          textColor: AppColors.naturalBeige,
-          onPressed: () => context.push('/cart'),
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Moved ${inStockItems.length} item(s) to your cart'),
+          backgroundColor: AppColors.deepCharcoal,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+          persist: false,
+          action: SnackBarAction(
+            label: 'View Cart',
+            textColor: AppColors.naturalBeige,
+            onPressed: () {
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              context.push('/cart');
+            },
+          ),
         ),
-      ),
-    );
+      );
   }
 
   @override

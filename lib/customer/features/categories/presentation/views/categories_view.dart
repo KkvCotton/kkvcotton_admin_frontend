@@ -49,10 +49,6 @@ class CategoriesView extends ConsumerWidget {
           ),
           data: (categories) {
             final activeCategories = categories.where((c) => c.active).toList();
-            final totalProducts = activeCategories.fold<int>(
-              0,
-              (sum, c) => sum + (c.productCount ?? 0),
-            );
             final screenWidth = MediaQuery.of(context).size.width;
             final colCount = screenWidth >= 980
                 ? 3

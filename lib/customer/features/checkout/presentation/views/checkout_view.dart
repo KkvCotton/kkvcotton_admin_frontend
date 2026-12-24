@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_dimensions.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
@@ -248,71 +249,59 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
           const SizedBox(height: 20),
 
           // Full Name
-          TextFormField(
+          AppTextField(
+            label: 'Full Name *',
+            hint: 'Enter your full name',
             controller: _nameController,
-            decoration: const InputDecoration(
-              labelText: 'Full Name *',
-              border: OutlineInputBorder(),
-            ),
             validator: (v) => FormValidators.required(v, 'Full Name'),
           ),
           const SizedBox(height: 16),
 
           // Phone Number
-          TextFormField(
+          AppTextField(
+            label: 'Contact Phone Number (10 digits) *',
+            hint: '98400 00000',
             controller: _phoneController,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'Contact Phone Number (10 digits) *',
-              prefixText: '+91 ',
-              border: OutlineInputBorder(),
-            ),
             validator: FormValidators.phone,
           ),
           const SizedBox(height: 16),
 
           // Address Line 1
-          TextFormField(
+          AppTextField(
+            label: 'Flat, House No., Building, Street *',
+            hint: 'e.g. 42, 12th Main Road, HAL 2nd Stage',
             controller: _address1Controller,
-            decoration: const InputDecoration(
-              labelText: 'Flat, House No., Building, Street *',
-              border: OutlineInputBorder(),
-            ),
             validator: (v) => FormValidators.required(v, 'Street Address'),
           ),
           const SizedBox(height: 16),
 
           // Address Line 2
-          TextFormField(
+          AppTextField(
+            label: 'Area, Colony, Landmark (Optional)',
+            hint: 'Nearby landmark or locality',
             controller: _address2Controller,
-            decoration: const InputDecoration(
-              labelText: 'Area, Colony, Landmark (Optional)',
-              border: OutlineInputBorder(),
-            ),
           ),
           const SizedBox(height: 16),
 
           // City & State
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: TextFormField(
+                child: AppTextField(
+                  label: 'City *',
+                  hint: 'City',
                   controller: _cityController,
-                  decoration: const InputDecoration(
-                    labelText: 'City *',
-                    border: OutlineInputBorder(),
-                  ),
                   validator: (v) => FormValidators.required(v, 'City'),
                 ),
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: TextFormField(
+                child: AppTextField(
+                  label: 'State *',
+                  hint: 'State',
                   controller: _stateController,
-                  decoration: const InputDecoration(
-                    labelText: 'State *',
-                    border: OutlineInputBorder(),
-                  ),
                   validator: (v) => FormValidators.required(v, 'State'),
                 ),
               ),
@@ -321,13 +310,11 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
           const SizedBox(height: 16),
 
           // Postal Code
-          TextFormField(
+          AppTextField(
+            label: 'PIN Code (6 digits) *',
+            hint: '6-digit PIN code',
             controller: _postalCodeController,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'PIN Code (6 digits) *',
-              border: OutlineInputBorder(),
-            ),
             validator: (v) {
               if (v == null || v.trim().length != 6) {
                 return 'Please enter a valid 6-digit PIN code';

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/orders/data/models/order_model.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/currency_formatter.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
@@ -563,32 +564,12 @@ class _OrderReturnViewState extends ConsumerState<OrderReturnView> {
                 controller: _noteController,
                 maxLines: 3,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.deepCharcoal,
+                  color: AppColors.textPrimary,
                 ),
-                decoration: InputDecoration(
-                  hintText:
+                decoration: AppInputDecorations.form(
+                  hint:
                       'Share any helpful details for our Coimbatore quality team...',
-                  hintStyle: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textTertiary,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.surface,
-                  contentPadding: const EdgeInsets.all(AppSpacing.md),
-                  border: const OutlineInputBorder(
-                    borderRadius: AppSpacing.roundedMd,
-                    borderSide: BorderSide(color: AppColors.border),
-                  ),
-                  enabledBorder: const OutlineInputBorder(
-                    borderRadius: AppSpacing.roundedMd,
-                    borderSide: BorderSide(color: AppColors.border),
-                  ),
-                  focusedBorder: const OutlineInputBorder(
-                    borderRadius: AppSpacing.roundedMd,
-                    borderSide: BorderSide(
-                      color: AppColors.earthBrownDark,
-                      width: 1.5,
-                    ),
-                  ),
+                  maxLines: 3,
                 ),
               ),
               const SizedBox(height: AppSpacing.md),

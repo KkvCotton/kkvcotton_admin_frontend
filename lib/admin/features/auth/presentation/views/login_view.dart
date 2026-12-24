@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_brand_logo.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/core/validators/form_validators.dart';
@@ -72,23 +73,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
                     children: [
                       // Brand Logo & Name
                       Center(
-                        child: Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: AppColors.earthBrown,
-                            borderRadius: AppSpacing.roundedMd,
-                          ),
-                          child: Center(
-                            child: Text(
-                              'KKV',
-                              style: AppTypography.headlineSmall.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                          ),
+                        child: AppBrandLogo(
+                          size: 68,
+                          borderRadius: AppSpacing.roundedLg,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),

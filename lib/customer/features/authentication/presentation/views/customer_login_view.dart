@@ -6,6 +6,7 @@ import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
+
 import '../providers/customer_auth_provider.dart';
 import 'customer_auth_shell.dart';
 
@@ -60,14 +61,14 @@ class _CustomerLoginViewState extends ConsumerState<CustomerLoginView> {
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final success = await ref.read(customerAuthProvider.notifier).login(
-          _identifierController.text.trim(),
-          _passwordController.text,
-        );
+    final success = await ref
+        .read(customerAuthProvider.notifier)
+        .login(_identifierController.text.trim(), _passwordController.text);
 
     if (success && mounted) {
-      final redirect =
-          GoRouterState.of(context).uri.queryParameters['redirect'];
+      final redirect = GoRouterState.of(context)
+          .uri
+          .queryParameters['redirect'];
       if (redirect != null && redirect.isNotEmpty) {
         context.go(redirect);
       } else {
@@ -85,15 +86,16 @@ class _CustomerLoginViewState extends ConsumerState<CustomerLoginView> {
       heroAsset: 'assets/images/auth_loom_hero.jpg',
       heroEyebrow: 'WELCOME BACK',
       heroTitle: 'Pure natural weaves, crafted for everyday calm.',
-      heroSubtitle:
-          'Sign in to view your active shipments, saved cotton pieces, and verified batch passports.',
+      heroSubtitle: 'Sign in to view your active shipments, saved cotton pieces, and verified batch passports.',
       backLabel: 'Back to Store',
       onBack: () => context.go('/'),
       topRightLabel: 'Customer Sign In',
       title: 'Sign in to KKV Cotton',
       subtitleWidget: Text(
         'Enter your email or mobile number to access your account.',
-        style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+        style: AppTypography.bodyMedium.copyWith(
+          color: AppColors.textSecondary,
+        ),
       ),
       errorMessage: auth.errorMessage,
       formContent: Form(
@@ -130,8 +132,10 @@ class _CustomerLoginViewState extends ConsumerState<CustomerLoginView> {
                   },
                   borderRadius: AppSpacing.roundedSm,
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 2,
+                    ),
                     child: Text(
                       'Forgot password?',
                       style: AppTypography.bodySmall.copyWith(

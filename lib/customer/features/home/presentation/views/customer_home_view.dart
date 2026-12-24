@@ -81,8 +81,11 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
             _buildFeaturedSection(featuredAsync, isMobile),
             const SizedBox(height: AppSpacing.xxl),
 
-            // 4. Farm-to-Loom Transparency Split Banner
-            _buildTransparencyBanner(isMobile),
+            // 4. Farm-to-Loom Transparency Split Banner (from live traceability API)
+            _buildTransparencyBanner(
+              ref.watch(homeTraceabilityPassportProvider),
+              isMobile,
+            ),
             const SizedBox(height: AppSpacing.xxl),
           ],
         ),
@@ -95,32 +98,51 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
     bool isMobile,
   ) {
     return bannersAsync.when(
-      loading: () => _buildSplitHeroCard(
-        isMobile: isMobile,
-        eyebrow: 'Winter Harvest Collection 2026',
-        title: 'Unbleached organic cotton, woven for quiet mornings.',
-        subtitle: 'Breathable 300-thread-count percale, handloom mulmul, and combed bath linens—every piece carries a QR passport back to its Coimbatore farm lot.',
-        imageUrl: null,
-        targetUrl: '/products',
+      loading: () => Container(
+        height: isMobile ? 320 : 380,
+        decoration: BoxDecoration(
+          color: AppColors.warmCream,
+          borderRadius: AppSpacing.roundedXl,
+          border: Border.all(color: AppColors.borderSubtle),
+        ),
+        alignment: Alignment.center,
+        child: const CircularProgressIndicator(color: AppColors.earthBrown),
       ),
-      error: (_, _) => _buildSplitHeroCard(
-        isMobile: isMobile,
-        eyebrow: 'Winter Harvest Collection 2026',
-        title: 'Unbleached organic cotton, woven for quiet mornings.',
-        subtitle: 'Breathable 300-thread-count percale, handloom mulmul, and combed bath linens—every piece carries a QR passport back to its Coimbatore farm lot.',
-        imageUrl: null,
-        targetUrl: '/products',
+      error: (_, _) => Container(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        decoration: BoxDecoration(
+          color: AppColors.warmCream,
+          borderRadius: AppSpacing.roundedXl,
+          border: Border.all(color: AppColors.borderSubtle),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.cloud_off_outlined,
+              size: 32,
+              color: AppColors.earthBrown,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Unable to load featured banners',
+              style: AppTypography.titleMedium.copyWith(
+                color: AppColors.deepCharcoal,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              onPressed: () => ref.invalidate(activeBannersProvider),
+              icon: const Icon(Icons.refresh, size: 16),
+              label: const Text('Retry'),
+            ),
+          ],
+        ),
       ),
       data: (banners) {
         if (banners.isEmpty) {
-          return _buildSplitHeroCard(
-            isMobile: isMobile,
-            eyebrow: 'Winter Harvest Collection 2026',
-            title: 'Unbleached organic cotton, woven for quiet mornings.',
-            subtitle: 'Breathable 300-thread-count percale, handloom mulmul, and combed bath linens—every piece carries a QR passport back to its Coimbatore farm lot.',
-            imageUrl: null,
-            targetUrl: '/products',
-          );
+          return const SizedBox.shrink();
         }
 
         if (banners.length == 1) {
@@ -133,13 +155,9 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
               : b.imageUrl;
           return _buildSplitHeroCard(
             isMobile: isMobile,
-            eyebrow: 'Featured Storefront Release',
-            title: b.title.isNotEmpty
-                ? b.title
-                : 'Unbleached organic cotton, woven for quiet mornings.',
-            subtitle: (b.subtitle != null && b.subtitle!.trim().isNotEmpty)
-                ? b.subtitle!
-                : 'Breathable handloom cotton woven directly from Pollachi and Coimbatore partner looms.',
+            eyebrow: 'Featured Collection',
+            title: b.title,
+            subtitle: b.subtitle ?? '',
             imageUrl: resolvedImg,
             targetUrl: (b.targetUrl != null && b.targetUrl!.isNotEmpty)
                 ? b.targetUrl!
@@ -170,7 +188,7 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                     isMobile: isMobile,
                     eyebrow: 'Featured Collection',
                     title: b.title,
-                    subtitle: b.subtitle ?? 'Breathable handloom cotton woven directly from Coimbatore farms.',
+                    subtitle: b.subtitle ?? '',
                     imageUrl: resolvedImg,
                     targetUrl: (b.targetUrl != null && b.targetUrl!.isNotEmpty)
                         ? b.targetUrl!
@@ -246,16 +264,18 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                       height: 1.15,
                     ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            subtitle,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.5,
+          if (subtitle.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              subtitle.trim(),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+                height: 1.5,
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: AppSpacing.lg),
           Wrap(
             spacing: AppSpacing.sm,
@@ -310,16 +330,27 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
       ),
     );
 
-    final heroImage = (imageUrl != null && imageUrl.trim().isNotEmpty)
+    final resolvedUrl = (imageUrl != null && imageUrl.trim().isNotEmpty)
+        ? AppConfig.resolveMediaUrl(imageUrl)
+        : '';
+
+    final heroFallback = Container(
+      color: AppColors.surfaceVariant,
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.spa_outlined,
+        size: 56,
+        color: AppColors.earthBrown,
+      ),
+    );
+
+    final heroImage = resolvedUrl.isNotEmpty
         ? Image.network(
-            imageUrl,
+            resolvedUrl,
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => Image.asset(
-              'assets/images/auth_linen_hero.jpg',
-              fit: BoxFit.cover,
-            ),
+            errorBuilder: (_, _, _) => heroFallback,
           )
-        : Image.asset('assets/images/auth_linen_hero.jpg', fit: BoxFit.cover);
+        : heroFallback;
 
     return Container(
       decoration: BoxDecoration(
@@ -450,100 +481,166 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
     );
   }
 
-  Widget _buildTransparencyBanner(bool isMobile) {
-    final imagePanel = Image.asset(
-      'assets/images/auth_farm_hero.jpg',
-      fit: BoxFit.cover,
-    );
-
-    final copyPanel = Container(
-      padding: EdgeInsets.all(isMobile ? AppSpacing.lg : AppSpacing.xxl),
-      color: AppColors.warmCream,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            'FARM-TO-LOOM TRANSPARENCY',
-            style: AppTypography.labelSmall.copyWith(
-              color: AppColors.earthBrown,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.1,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Every KKV Cotton label unlocks its real harvest story.',
-            style:
-                (isMobile
-                        ? AppTypography.headlineSmall
-                        : AppTypography.displaySmall)
-                    .copyWith(
-                      color: AppColors.deepCharcoal,
-                      fontWeight: FontWeight.w700,
-                      height: 1.2,
-                    ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Scan the woven tag or enter a lot code to inspect farm coordinates, rain-fed harvest dates, ginning mill logs, and handloom weaver certifications.',
-            style: AppTypography.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          ElevatedButton.icon(
-            onPressed: () => context.push('/traceability'),
-            icon: const Icon(Icons.verified_outlined, size: 18),
-            label: Text(
-              'Explore Traceability Passport',
-              style: AppTypography.labelLarge.copyWith(
-                color: AppColors.cottonWhite,
-              ),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.earthBrownDark,
-              foregroundColor: AppColors.cottonWhite,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: 14,
-              ),
-              shape: const RoundedRectangleBorder(
-                borderRadius: AppSpacing.roundedMd,
-              ),
-            ),
-          ),
-        ],
+  Widget _buildTransparencyBanner(
+    AsyncValue<CustomerCottonLotPassport?> passportAsync,
+    bool isMobile,
+  ) {
+    return passportAsync.when(
+      loading: () => Container(
+        height: isMobile ? 220 : 310,
+        decoration: BoxDecoration(
+          color: AppColors.warmCream,
+          borderRadius: AppSpacing.roundedXl,
+          border: Border.all(color: AppColors.borderSubtle),
+        ),
+        alignment: Alignment.center,
+        child: const CircularProgressIndicator(color: AppColors.earthBrown),
       ),
-    );
+      error: (_, _) => const SizedBox.shrink(),
+      data: (passport) {
+        if (passport == null) {
+          return const SizedBox.shrink();
+        }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.warmCream,
-        borderRadius: AppSpacing.roundedXl,
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: isMobile
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(height: 200, child: imagePanel),
-                copyPanel,
-              ],
-            )
-          : SizedBox(
-              height: 310,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(flex: 42, child: imagePanel),
-                  Expanded(flex: 58, child: copyPanel),
-                ],
+        String? stageImageUrl;
+        for (final stage in passport.stageLogs) {
+          final img = stage.primaryImageUrl;
+          if (img != null && img.trim().isNotEmpty) {
+            stageImageUrl = AppConfig.resolveMediaUrl(img);
+            break;
+          }
+        }
+
+        final imageFallback = Container(
+          color: AppColors.surfaceVariant,
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.verified_outlined,
+            size: 56,
+            color: AppColors.earthBrown,
+          ),
+        );
+
+        final imagePanel = (stageImageUrl != null && stageImageUrl.isNotEmpty)
+            ? Image.network(
+                stageImageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => imageFallback,
+              )
+            : imageFallback;
+
+        final originText = passport.farmLocation != null &&
+                passport.farmLocation!.trim().isNotEmpty
+            ? '${passport.farmOrigin} (${passport.farmLocation!.trim()})'
+            : passport.farmOrigin;
+
+        final headline = passport.linkedProductName != null &&
+                passport.linkedProductName!.trim().isNotEmpty
+            ? '${passport.cottonVariety} · ${passport.linkedProductName!.trim()}'
+            : '${passport.cottonVariety} — Lot ${passport.lotCode}';
+
+        final description = (passport.notes != null &&
+                passport.notes!.trim().isNotEmpty)
+            ? passport.notes!.trim()
+            : 'Harvested at $originText · Stage: ${passport.currentStageLabel}'
+                  '${passport.certificationLabel != null && passport.certificationLabel!.trim().isNotEmpty ? ' · ${passport.certificationLabel!.trim()}' : ''}.';
+
+        final copyPanel = Container(
+          padding: EdgeInsets.all(isMobile ? AppSpacing.lg : AppSpacing.xxl),
+          color: AppColors.warmCream,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'FARM-TO-LOOM PASSPORT · ${passport.lotCode}'.toUpperCase(),
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.earthBrown,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.1,
+                ),
               ),
-            ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                headline,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    (isMobile
+                            ? AppTypography.headlineSmall
+                            : AppTypography.displaySmall)
+                        .copyWith(
+                          color: AppColors.deepCharcoal,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                description,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              ElevatedButton.icon(
+                onPressed: () => context.push(
+                  '/traceability?q=${Uri.encodeComponent(passport.lotCode)}',
+                ),
+                icon: const Icon(Icons.verified_outlined, size: 18),
+                label: Text(
+                  'Explore Traceability Passport',
+                  style: AppTypography.labelLarge.copyWith(
+                    color: AppColors.cottonWhite,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.earthBrownDark,
+                  foregroundColor: AppColors.cottonWhite,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: 14,
+                  ),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppSpacing.roundedMd,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+        return Container(
+          decoration: BoxDecoration(
+            color: AppColors.warmCream,
+            borderRadius: AppSpacing.roundedXl,
+            border: Border.all(color: AppColors.borderSubtle),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: isMobile
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: 200, child: imagePanel),
+                    copyPanel,
+                  ],
+                )
+              : SizedBox(
+                  height: 310,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(flex: 42, child: imagePanel),
+                      Expanded(flex: 58, child: copyPanel),
+                    ],
+                  ),
+                ),
+        );
+      },
     );
   }
 
