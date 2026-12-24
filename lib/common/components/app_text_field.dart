@@ -94,6 +94,11 @@ class AppInputDecorations {
     String? hint,
     Widget? prefixIcon,
     Widget? suffixIcon,
+    String? prefixText,
+    TextStyle? prefixStyle,
+    String? counterText,
+    EdgeInsetsGeometry? contentPadding,
+    Color? fillColor,
     bool enabled = true,
     int maxLines = 1,
   }) {
@@ -104,15 +109,23 @@ class AppInputDecorations {
       ),
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
+      prefixText: prefixText,
+      prefixStyle: prefixStyle ??
+          AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+      counterText: counterText,
       filled: true,
-      fillColor: enabled
-          ? AppColors.surface
-          : AppColors.surfaceVariant.withValues(alpha: 0.5),
+      fillColor: fillColor ??
+          (enabled
+              ? AppColors.surface
+              : AppColors.surfaceVariant.withValues(alpha: 0.5)),
       isDense: true,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: maxLines > 1 ? 14 : 12,
-      ),
+      contentPadding: contentPadding ??
+          EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: maxLines > 1 ? 14 : 12,
+          ),
       border: OutlineInputBorder(
         borderRadius: AppSpacing.roundedMd,
         borderSide: const BorderSide(color: AppColors.border, width: 1),

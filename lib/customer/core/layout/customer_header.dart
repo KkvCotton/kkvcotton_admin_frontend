@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_brand_logo.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/cart/presentation/providers/cart_provider.dart';
@@ -55,19 +56,7 @@ class CustomerHeader extends ConsumerWidget implements PreferredSizeWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: AppColors.earthBrownDark,
-                  borderRadius: AppSpacing.roundedSm,
-                ),
-                child: const Icon(
-                  Icons.spa_outlined,
-                  size: 16,
-                  color: AppColors.cottonWhite,
-                ),
-              ),
+              const AppBrandLogo(size: 30),
               const SizedBox(width: AppSpacing.sm),
               Text(
                 'KKV Cotton',
@@ -106,191 +95,184 @@ class CustomerHeader extends ConsumerWidget implements PreferredSizeWidget {
         ),
       ),
       child: ResponsiveContainer(
-        child: Row(
-          children: [
-            InkWell(
-              onTap: () => context.go('/'),
-              borderRadius: AppSpacing.roundedSm,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: AppColors.earthBrownDark,
-                      borderRadius: AppSpacing.roundedSm,
-                    ),
-                    child: const Icon(
-                      Icons.spa_outlined,
-                      size: 17,
-                      color: AppColors.cottonWhite,
-                    ),
+        child: NavigationToolbar(
+          centerMiddle: true,
+          middleSpacing: AppSpacing.md,
+          leading: InkWell(
+            onTap: () => context.go('/'),
+            borderRadius: AppSpacing.roundedSm,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AppBrandLogo(size: 32),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  'KKV Cotton',
+                  style: AppTypography.headlineSmall.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.deepCharcoal,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    'KKV Cotton',
-                    style: AppTypography.headlineSmall.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.deepCharcoal,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.xl),
-            const Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _NavLink(label: 'Home', path: '/'),
-                    SizedBox(width: AppSpacing.md),
-                    _NavLink(label: 'Categories', path: '/categories'),
-                    SizedBox(width: AppSpacing.md),
-                    _NavLink(label: 'Products', path: '/products'),
-                    SizedBox(width: AppSpacing.md),
-                    _NavLink(label: 'Traceability', path: '/traceability'),
+          ),
+          middle: const SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _NavLink(label: 'Home', path: '/'),
+                SizedBox(width: AppSpacing.md),
+                _NavLink(label: 'Categories', path: '/categories'),
+                SizedBox(width: AppSpacing.md),
+                _NavLink(label: 'All Products', path: '/products'),
+                SizedBox(width: AppSpacing.md),
+                _NavLink(label: 'Traceability', path: '/traceability'),
+              ],
+            ),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _HeaderIconAction(
+                icon: Icons.search,
+                tooltip: 'Search products',
+                onTap: () => showCustomerSearchOverlay(context),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              _HeaderIconAction(
+                icon: Icons.favorite_border,
+                tooltip: 'Wishlist',
+                badgeCount: wishlist.length,
+                onTap: () => context.push('/wishlist'),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              _HeaderIconAction(
+                icon: Icons.notifications_none_outlined,
+                tooltip: 'Notifications',
+                showDot: auth.isAuthenticated,
+                onTap: () => context.push('/notifications'),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              _HeaderIconAction(
+                icon: Icons.shopping_bag_outlined,
+                tooltip: 'Shopping Cart',
+                badgeCount: cart.itemCount,
+                onTap: () => context.push('/cart'),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              if (auth.isAuthenticated)
+                PopupMenuButton<String>(
+                  offset: const Offset(0, 44),
+                  color: AppColors.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppSpacing.roundedMd,
+                    side: const BorderSide(color: AppColors.borderSubtle),
+                  ),
+                  onSelected: (val) {
+                    if (val == 'profile') context.push('/profile');
+                    if (val == 'orders') context.push('/my-orders');
+                    if (val == 'addresses') context.push('/addresses');
+                    if (val == 'settings') context.push('/settings');
+                    if (val == 'logout') {
+                      ref.read(customerAuthProvider.notifier).logout();
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    const PopupMenuItem(
+                      value: 'profile',
+                      child: Text('My Profile'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'orders',
+                      child: Text('My Orders'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'addresses',
+                      child: Text('Saved Addresses'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'settings',
+                      child: Text('Settings'),
+                    ),
+                    const PopupMenuDivider(),
+                    PopupMenuItem(
+                      value: 'logout',
+                      child: Text(
+                        'Sign Out',
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ],
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            _HeaderIconAction(
-              icon: Icons.search,
-              tooltip: 'Search products',
-              onTap: () => showCustomerSearchOverlay(context),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            _HeaderIconAction(
-              icon: Icons.favorite_border,
-              tooltip: 'Wishlist',
-              badgeCount: wishlist.length,
-              onTap: () => context.push('/wishlist'),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            _HeaderIconAction(
-              icon: Icons.notifications_none_outlined,
-              tooltip: 'Notifications',
-              showDot: auth.isAuthenticated,
-              onTap: () => context.push('/notifications'),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            _HeaderIconAction(
-              icon: Icons.shopping_bag_outlined,
-              tooltip: 'Shopping Cart',
-              badgeCount: cart.itemCount,
-              onTap: () => context.push('/cart'),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            if (auth.isAuthenticated)
-              PopupMenuButton<String>(
-                offset: const Offset(0, 44),
-                color: AppColors.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppSpacing.roundedMd,
-                  side: const BorderSide(color: AppColors.borderSubtle),
-                ),
-                onSelected: (val) {
-                  if (val == 'profile') context.push('/profile');
-                  if (val == 'orders') context.push('/my-orders');
-                  if (val == 'addresses') context.push('/addresses');
-                  if (val == 'settings') context.push('/settings');
-                  if (val == 'logout') {
-                    ref.read(customerAuthProvider.notifier).logout();
-                  }
-                },
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: 'profile',
-                    child: Text('My Profile'),
-                  ),
-                  const PopupMenuItem(
-                    value: 'orders',
-                    child: Text('My Orders'),
-                  ),
-                  const PopupMenuItem(
-                    value: 'addresses',
-                    child: Text('Saved Addresses'),
-                  ),
-                  const PopupMenuItem(
-                    value: 'settings',
-                    child: Text('Settings'),
-                  ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem(
-                    value: 'logout',
-                    child: Text(
-                      'Sign Out',
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.error,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warmCream.withValues(alpha: 0.65),
+                      borderRadius: AppSpacing.roundedMd,
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.person_outline,
+                          size: 16,
+                          color: AppColors.deepCharcoal,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          _formatShortName(auth.customerName),
+                          style: AppTypography.labelMedium.copyWith(
+                            color: AppColors.deepCharcoal,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-                child: Container(
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: AppColors.warmCream.withValues(alpha: 0.65),
-                    borderRadius: AppSpacing.roundedMd,
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.person_outline,
-                        size: 16,
-                        color: AppColors.deepCharcoal,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        _formatShortName(auth.customerName),
-                        style: AppTypography.labelMedium.copyWith(
+                )
+              else
+                InkWell(
+                  onTap: () => context.push('/login'),
+                  borderRadius: AppSpacing.roundedMd,
+                  child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warmCream.withValues(alpha: 0.65),
+                      borderRadius: AppSpacing.roundedMd,
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.person_outline,
+                          size: 16,
                           color: AppColors.deepCharcoal,
-                          fontWeight: FontWeight.w600,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 6),
+                        Text(
+                          'Sign In',
+                          style: AppTypography.labelMedium.copyWith(
+                            color: AppColors.deepCharcoal,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              )
-            else
-              InkWell(
-                onTap: () => context.push('/login'),
-                borderRadius: AppSpacing.roundedMd,
-                child: Container(
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: AppColors.warmCream.withValues(alpha: 0.65),
-                    borderRadius: AppSpacing.roundedMd,
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.person_outline,
-                        size: 16,
-                        color: AppColors.deepCharcoal,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Sign In',
-                        style: AppTypography.labelMedium.copyWith(
-                          color: AppColors.deepCharcoal,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -402,9 +384,7 @@ class _NavLink extends StatelessWidget {
       onTap: () => context.go(path),
       borderRadius: AppSpacing.roundedSm,
       child: Container(
-        height: AppDimensions.desktopHeaderHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        alignment: Alignment.center,
+        padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(

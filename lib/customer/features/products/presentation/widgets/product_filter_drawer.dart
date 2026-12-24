@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/customer/shared/models/customer_models.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
@@ -926,42 +927,19 @@ class _PriceInputField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Container(
-          height: 40,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: AppSpacing.roundedMd,
-            border: Border.all(color: AppColors.border),
+        TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+          ],
+          onChanged: onChanged,
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textPrimary,
           ),
-          alignment: Alignment.centerLeft,
-          child: TextField(
-            controller: controller,
-            keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-            ],
-            onChanged: onChanged,
-            style: AppTypography.bodyMedium.copyWith(
-              color: AppColors.deepCharcoal,
-              fontWeight: FontWeight.w500,
-            ),
-            decoration: InputDecoration(
-              prefixText: '₹',
-              prefixStyle: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
-              hintText: hintText,
-              hintStyle: AppTypography.bodySmall.copyWith(
-                color: AppColors.textTertiary,
-              ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 9,
-              ),
-            ),
+          decoration: AppInputDecorations.form(
+            hint: hintText,
+            prefixText: '₹',
           ),
         ),
       ],

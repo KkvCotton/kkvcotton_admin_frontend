@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_text_field.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
 import 'package:kkvcotton_admin_frontend/customer/core/layout/customer_scaffold.dart';
 import 'package:kkvcotton_admin_frontend/customer/features/authentication/presentation/providers/customer_auth_provider.dart';
@@ -646,34 +647,9 @@ class _AddressFormViewState extends ConsumerState<AddressFormView> {
       inputFormatters: inputFormatters,
       validator: validator,
       style: AppTypography.bodyMedium.copyWith(
-        color: AppColors.deepCharcoal,
-        fontWeight: FontWeight.w500,
+        color: AppColors.textPrimary,
       ),
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: AppTypography.bodySmall.copyWith(
-          color: AppColors.textTertiary,
-        ),
-        filled: true,
-        fillColor: AppColors.surface,
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: 12,
-        ),
-        border: const OutlineInputBorder(
-          borderRadius: AppSpacing.roundedMd,
-          borderSide: BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: const OutlineInputBorder(
-          borderRadius: AppSpacing.roundedMd,
-          borderSide: BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: const OutlineInputBorder(
-          borderRadius: AppSpacing.roundedMd,
-          borderSide: BorderSide(color: AppColors.earthBrownDark, width: 1.5),
-        ),
-      ),
+      decoration: AppInputDecorations.form(hint: hintText),
     );
   }
 }

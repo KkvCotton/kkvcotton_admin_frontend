@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kkvcotton_admin_frontend/common/components/app_brand_logo.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
@@ -177,18 +178,9 @@ class _HeroPanel extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: AppSpacing.roundedMd,
-                    ),
-                    child: const Icon(
-                      Icons.spa_outlined,
-                      size: 18,
-                      color: AppColors.earthBrownDark,
-                    ),
+                  AppBrandLogo(
+                    size: 38,
+                    borderRadius: AppSpacing.roundedMd,
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Text(

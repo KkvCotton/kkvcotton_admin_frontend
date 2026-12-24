@@ -449,19 +449,9 @@ class _OtpDigitFieldState extends State<_OtpDigitField> {
           fontWeight: FontWeight.w600,
         ),
         onChanged: widget.onChanged,
-        decoration: InputDecoration(
+        decoration: AppInputDecorations.form(
           counterText: '',
-          filled: true,
-          fillColor: AppColors.surface,
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: AppSpacing.roundedMd,
-            borderSide: const BorderSide(color: AppColors.border, width: 1),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: AppSpacing.roundedMd,
-            borderSide: const BorderSide(color: AppColors.earthBrown, width: 1.5),
-          ),
         ),
       ),
     );

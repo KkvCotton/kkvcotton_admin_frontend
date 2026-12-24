@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
 import 'package:kkvcotton_admin_frontend/core/network/api_response.dart';
@@ -28,7 +29,8 @@ class CustomerApiClient {
         baseUrl: AppConfig.apiBaseUrl,
         connectTimeout: AppConfig.connectTimeout,
         receiveTimeout: AppConfig.receiveTimeout,
-        sendTimeout: AppConfig.sendTimeout,
+        // Avoid forcing upload progress listeners / extra CORS preflights on Web
+        sendTimeout: kIsWeb ? null : AppConfig.sendTimeout,
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
@@ -55,6 +57,21 @@ class CustomerApiClient {
 
   Dio get rawDio => _dio;
 
+  String _extractDioErrorMessage(DioException e, String fallback) {
+    if (e.response?.data is Map<String, dynamic>) {
+      final map = e.response!.data as Map<String, dynamic>;
+      final msg = map['message']?.toString().trim();
+      if (msg != null && msg.isNotEmpty) return msg;
+    }
+    if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.sendTimeout ||
+        e.type == DioExceptionType.receiveTimeout ||
+        e.type == DioExceptionType.connectionError) {
+      return 'Unable to reach KKV Cotton server (${AppConfig.apiBaseUrl}). Please ensure the backend service is running and reachable.';
+    }
+    return e.message ?? fallback;
+  }
+
   Future<ApiResponse<T>> get<T>(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -75,7 +92,7 @@ class CustomerApiClient {
       }
       return ApiResponse<T>(
         success: false,
-        message: e.message ?? 'Network connection failed',
+        message: _extractDioErrorMessage(e, 'Network connection failed'),
         data: null,
       );
     } catch (e) {
@@ -109,7 +126,7 @@ class CustomerApiClient {
     } on DioException catch (e) {
       return ApiResponse<PagedResponse<T>>(
         success: false,
-        message: e.message ?? 'Failed to load catalog',
+        message: _extractDioErrorMessage(e, 'Failed to load catalog'),
         data: null,
       );
     } catch (e) {
@@ -141,7 +158,7 @@ class CustomerApiClient {
       }
       return ApiResponse<T>(
         success: false,
-        message: e.message ?? 'Network request failed',
+        message: _extractDioErrorMessage(e, 'Network request failed'),
         data: null,
       );
     } catch (e) {

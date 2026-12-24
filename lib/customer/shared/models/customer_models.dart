@@ -484,6 +484,25 @@ class CustomerTraceabilityStage {
 
   String? get primaryImageUrl => images.isNotEmpty ? images.first.mediaUrl : null;
 
+  String? get videoThumbnailUrl {
+    final vid = primaryVideo;
+    if (vid == null || vid.mediaUrl.isEmpty) return null;
+    final url = vid.mediaUrl;
+    if (url.contains('/video/upload/') &&
+        RegExp(
+          r'\.(mp4|mov|webm|m4v)(\?.*)?$',
+          caseSensitive: false,
+        ).hasMatch(url)) {
+      return url.replaceFirst(
+        RegExp(r'\.(mp4|mov|webm|m4v)(?=\?|$)', caseSensitive: false),
+        '.jpg',
+      );
+    }
+    return null;
+  }
+
+  String? get displayThumbnailUrl => primaryImageUrl ?? videoThumbnailUrl;
+
   bool get hasVideo => primaryVideo != null;
 
   factory CustomerTraceabilityStage.fromJson(dynamic raw) {
