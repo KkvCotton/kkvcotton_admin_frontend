@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/auth/presentation/providers/auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/traceability/data/models/traceability_model.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/traceability/presentation/providers/traceability_provider.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
@@ -167,108 +168,73 @@ class _TraceabilityViewState extends ConsumerState<TraceabilityView> {
   }
 
   Widget _buildFilterBar(TraceabilityFilterState filter) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
-        borderRadius: AppSpacing.roundedLg,
-        border: Border.all(color: AppColors.borderSubtle),
-        boxShadow: AppSpacing.cardShadow,
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 820;
+    final searchField = AppSearchField(
+      key: ValueKey('traceability-search-${_filterResetCounter ?? 0}'),
+      hint: 'Search Lot ID, Farm Origin, or SKU...',
+      initialValue: filter.search,
+      onSearch: (val) {
+        ref.read(traceabilityFilterProvider.notifier).state = filter
+            .copyWith(search: val, page: 0);
+      },
+    );
 
-          final searchField = AppSearchField(
-            key: ValueKey('traceability-search-${_filterResetCounter ?? 0}'),
-            hint: 'Search Lot ID, Farm Origin, or SKU...',
-            initialValue: filter.search,
-            onSearch: (val) {
-              ref.read(traceabilityFilterProvider.notifier).state = filter
-                  .copyWith(search: val, page: 0);
-            },
-          );
+    final stageDropdown = AppDropdown<String?>(
+      value: filter.stage,
+      hint: 'All Stages (Raw → Product)',
+      isExpanded: true,
+      items: [
+        const DropdownMenuItem<String?>(
+          value: null,
+          child: Text(
+            'All Stages (Raw → Product)',
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        for (final stage in TraceabilityStageOption.all)
+          DropdownMenuItem<String?>(
+            value: stage.value,
+            child: Text(stage.label, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: (val) {
+        ref.read(traceabilityFilterProvider.notifier).state = val == null
+            ? filter.copyWith(clearStage: true, page: 0)
+            : filter.copyWith(stage: val, page: 0);
+      },
+    );
 
-          final stageDropdown = AppDropdown<String?>(
-            value: filter.stage,
-            hint: 'All Stages (Raw → Product)',
-            width: isWide ? 220 : null,
-            isExpanded: true,
-            items: [
-              const DropdownMenuItem<String?>(
-                value: null,
-                child: Text(
-                  'All Stages (Raw → Product)',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              for (final stage in TraceabilityStageOption.all)
-                DropdownMenuItem<String?>(
-                  value: stage.value,
-                  child: Text(stage.label, overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: (val) {
-              ref.read(traceabilityFilterProvider.notifier).state = val == null
-                  ? filter.copyWith(clearStage: true, page: 0)
-                  : filter.copyWith(stage: val, page: 0);
-            },
-          );
+    final certDropdown = AppDropdown<String?>(
+      value: filter.certificationType,
+      hint: 'All Certifications',
+      isExpanded: true,
+      items: [
+        const DropdownMenuItem<String?>(
+          value: null,
+          child: Text(
+            'All Certifications',
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        for (final cert in CertificationOption.all)
+          DropdownMenuItem<String?>(
+            value: cert.value,
+            child: Text(cert.label, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: (val) {
+        ref.read(traceabilityFilterProvider.notifier).state = val == null
+            ? filter.copyWith(clearCertification: true, page: 0)
+            : filter.copyWith(certificationType: val, page: 0);
+      },
+    );
 
-          final certDropdown = AppDropdown<String?>(
-            value: filter.certificationType,
-            hint: 'All Certifications',
-            width: isWide ? 185 : null,
-            isExpanded: true,
-            items: [
-              const DropdownMenuItem<String?>(
-                value: null,
-                child: Text(
-                  'All Certifications',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              for (final cert in CertificationOption.all)
-                DropdownMenuItem<String?>(
-                  value: cert.value,
-                  child: Text(cert.label, overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: (val) {
-              ref.read(traceabilityFilterProvider.notifier).state = val == null
-                  ? filter.copyWith(clearCertification: true, page: 0)
-                  : filter.copyWith(certificationType: val, page: 0);
-            },
-          );
-
-          if (isWide) {
-            return Row(
-              children: [
-                Expanded(child: searchField),
-                const SizedBox(width: 12),
-                stageDropdown,
-                const SizedBox(width: 12),
-                certDropdown,
-              ],
-            );
-          }
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              searchField,
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(child: stageDropdown),
-                  const SizedBox(width: 10),
-                  Expanded(child: certDropdown),
-                ],
-              ),
-            ],
-          );
-        },
-      ),
+    return AdminFilterBar(
+      wideBreakpoint: 820,
+      searchField: searchField,
+      filters: [
+        AdminFilterItem(desktopWidth: 220, child: stageDropdown),
+        AdminFilterItem(desktopWidth: 185, child: certDropdown),
+      ],
     );
   }
 

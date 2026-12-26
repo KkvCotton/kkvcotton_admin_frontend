@@ -22,7 +22,7 @@ class AppDropdown<T> extends StatelessWidget {
     this.hint,
     this.hintWidget,
     this.width,
-    this.height = 42,
+    this.height = 44,
     this.prefixIcon,
     this.isExpanded = false,
   });
@@ -61,6 +61,17 @@ class AppDropdown<T> extends StatelessWidget {
       ),
     );
 
+    final Widget content = prefixIcon != null
+        ? Row(
+            mainAxisSize: isExpanded ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              prefixIcon!,
+              const SizedBox(width: 8),
+              isExpanded ? Expanded(child: dropdownWidget) : dropdownWidget,
+            ],
+          )
+        : dropdownWidget;
+
     Widget container = Container(
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -69,17 +80,14 @@ class AppDropdown<T> extends StatelessWidget {
         borderRadius: AppSpacing.roundedMd,
         border: Border.all(color: AppColors.border, width: 1),
       ),
-      alignment: Alignment.centerLeft,
-      child: prefixIcon != null
-          ? Row(
-              mainAxisSize: isExpanded ? MainAxisSize.max : MainAxisSize.min,
-              children: [
-                prefixIcon!,
-                const SizedBox(width: 8),
-                isExpanded ? Expanded(child: dropdownWidget) : dropdownWidget,
-              ],
+      alignment: (width != null || isExpanded) ? Alignment.centerLeft : null,
+      child: (width == null && !isExpanded)
+          ? Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1.0,
+              child: content,
             )
-          : dropdownWidget,
+          : content,
     );
 
     if (width != null) {

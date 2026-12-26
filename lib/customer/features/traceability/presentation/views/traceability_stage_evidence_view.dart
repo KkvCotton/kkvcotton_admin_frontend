@@ -134,6 +134,17 @@ class _TraceabilityStageEvidenceViewState
     return trimmed.startsWith(prefix) ? trimmed : '$prefix $trimmed';
   }
 
+  String _stageHeading(CustomerTraceabilityStage stage) {
+    final trimmed = stage.stageLabel.trim();
+    final prefix = '${stage.stageOrder}.';
+    final cleanLabel = trimmed.startsWith(prefix)
+        ? trimmed.substring(prefix.length).trim()
+        : trimmed;
+    return cleanLabel.isEmpty
+        ? 'Stage ${stage.stageOrder}'
+        : 'Stage ${stage.stageOrder} · $cleanLabel';
+  }
+
   /// Renders a bordered frame with concentric inner clipping so edges and
   /// corners stay crisp without slicing or overlapping the border stroke.
   Widget _buildBorderedMediaFrame({
@@ -284,11 +295,14 @@ class _TraceabilityStageEvidenceViewState
                       color: AppColors.textSecondary,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      'Back to Lot #${lot.lotCode} Passport',
-                      style: AppTypography.labelMedium.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        'Back to Lot #${lot.lotCode} Passport',
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelMedium.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -897,7 +911,11 @@ class _TraceabilityStageEvidenceViewState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -917,17 +935,19 @@ class _TraceabilityStageEvidenceViewState
                       color: AppColors.successDark,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      badgeText,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.successDark,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        badgeText,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.successDark,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
               Text(
                 'Lot #${lot.lotCode}',
                 style: AppTypography.bodySmall.copyWith(
@@ -938,7 +958,7 @@ class _TraceabilityStageEvidenceViewState
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Stage ${stage.stageOrder} · ${stage.stageLabel}',
+            _stageHeading(stage),
             style: AppTypography.headlineLarge.copyWith(
               color: AppColors.deepCharcoal,
               fontWeight: FontWeight.w700,
@@ -1155,10 +1175,12 @@ class _SpecKeyValueRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textSecondary,
+        Flexible(
+          child: Text(
+            label,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
         const SizedBox(width: AppSpacing.md),

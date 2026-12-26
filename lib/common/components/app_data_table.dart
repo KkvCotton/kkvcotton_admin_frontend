@@ -92,26 +92,25 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 alignment: WrapAlignment.spaceBetween,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    spacing: AppSpacing.md,
+                    runSpacing: AppSpacing.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (widget.tableTitle != null) ...[
+                      if (widget.tableTitle != null)
                         Text(
                           widget.tableTitle!,
                           style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w600),
                         ),
-                        const SizedBox(width: AppSpacing.md),
-                      ],
                       ?widget.searchWidget,
                     ],
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (widget.filterWidget != null) ...[
-                        widget.filterWidget!,
-                        const SizedBox(width: AppSpacing.sm),
-                      ],
+                      if (widget.filterWidget != null) widget.filterWidget!,
                       ?widget.headerAction,
                     ],
                   ),
@@ -162,10 +161,11 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
                         children: [
                           for (int i = 0; i < widget.columns.length; i++)
                             Container(
-                              height: 48,
+                              constraints: const BoxConstraints(minHeight: 48),
                               alignment: Alignment.centerLeft,
                               padding: EdgeInsets.symmetric(
-                                horizontal: (effectiveSpacing / 2).clamp(8.0, 16.0),
+                                horizontal: (effectiveSpacing / 2).clamp(6.0, 16.0),
+                                vertical: 10,
                               ),
                               child: DefaultTextStyle(
                                 style: AppTypography.tableHeader,
@@ -186,7 +186,7 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
                                 constraints: const BoxConstraints(minHeight: 56),
                                 alignment: Alignment.centerLeft,
                                 padding: EdgeInsets.symmetric(
-                                  horizontal: (effectiveSpacing / 2).clamp(8.0, 16.0),
+                                  horizontal: (effectiveSpacing / 2).clamp(6.0, 16.0),
                                   vertical: 8.0,
                                 ),
                                 child: widget.rows[r].cells[c].child,

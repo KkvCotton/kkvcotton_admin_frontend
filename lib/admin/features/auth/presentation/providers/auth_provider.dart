@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kkvcotton_admin_frontend/core/network/api_client.dart';
+import 'package:kkvcotton_admin_frontend/core/network/service_status_provider.dart';
 import 'package:kkvcotton_admin_frontend/core/storage/token_storage.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/auth/data/models/admin_profile_model.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/auth/data/repositories/auth_repository.dart';
@@ -22,6 +23,10 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     onSessionExpired: () {
       ref.read(sessionExpiredNotifierProvider.notifier).state++;
     },
+    onServerReachable: () =>
+        ref.read(serviceStatusProvider.notifier).reportServerAvailable(),
+    onServerUnreachable: () =>
+        ref.read(serviceStatusProvider.notifier).reportServerUnreachable(),
   );
 });
 

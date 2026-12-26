@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kkvcotton_admin_frontend/common/components/service_status_banner.dart';
 import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_theme.dart';
 import 'router.dart';
@@ -32,6 +33,9 @@ class KkvCottonAdminApp extends ConsumerWidget {
       theme: AppTheme.lightTheme,
       scrollBehavior: const _AppScrollBehavior(),
       routerConfig: router,
+      builder: (context, child) => ServiceStatusBannerOverlay(
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kkvcotton_admin_frontend/core/config/app_config.dart';
 import 'package:kkvcotton_admin_frontend/core/network/api_response.dart';
+import 'package:kkvcotton_admin_frontend/core/network/service_status_provider.dart';
 import 'package:kkvcotton_admin_frontend/core/storage/customer_storage.dart';
 
 import 'package:kkvcotton_admin_frontend/core/storage/preferences_provider.dart';
@@ -14,16 +15,28 @@ final customerStorageProvider = Provider<CustomerStorage>((ref) {
 
 final customerApiClientProvider = Provider<CustomerApiClient>((ref) {
   final storage = ref.watch(customerStorageProvider);
-  return CustomerApiClient(storage: storage);
+  return CustomerApiClient(
+    storage: storage,
+    onServerReachable: () =>
+        ref.read(serviceStatusProvider.notifier).reportServerAvailable(),
+    onServerUnreachable: () =>
+        ref.read(serviceStatusProvider.notifier).reportServerUnreachable(),
+  );
 });
 
 /// Dedicated REST client for customer requests and public storefront data.
 /// Guaranteed not to conflict with or alter admin credentials.
 class CustomerApiClient {
   final CustomerStorage storage;
+  final void Function()? onServerReachable;
+  final void Function()? onServerUnreachable;
   late final Dio _dio;
 
-  CustomerApiClient({required this.storage}) {
+  CustomerApiClient({
+    required this.storage,
+    this.onServerReachable,
+    this.onServerUnreachable,
+  }) {
     _dio = Dio(
       BaseOptions(
         baseUrl: AppConfig.apiBaseUrl,
@@ -47,8 +60,16 @@ class CustomerApiClient {
           }
           return handler.next(options);
         },
+        onResponse: (response, handler) {
+          onServerReachable?.call();
+          return handler.next(response);
+        },
         onError: (DioException e, handler) {
-          // Pass errors through cleanly
+          if (ServiceStatusNotifier.isConnectivityOrGatewayFailure(e)) {
+            onServerUnreachable?.call();
+          } else if (e.response != null) {
+            onServerReachable?.call();
+          }
           return handler.next(e);
         },
       ),

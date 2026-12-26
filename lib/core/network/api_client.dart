@@ -6,15 +6,20 @@ import '../storage/token_storage.dart';
 import 'api_response.dart';
 import 'auth_interceptor.dart';
 import 'error_interceptor.dart';
+import 'service_status_provider.dart';
 
 class ApiClient {
   late final Dio _dio;
   final TokenStorage tokenStorage;
   final void Function()? onSessionExpired;
+  final void Function()? onServerReachable;
+  final void Function()? onServerUnreachable;
 
   ApiClient({
     required this.tokenStorage,
     this.onSessionExpired,
+    this.onServerReachable,
+    this.onServerUnreachable,
   }) {
     _dio = Dio(
       BaseOptions(
@@ -40,6 +45,20 @@ class ApiClient {
     );
 
     _dio.interceptors.addAll([
+      InterceptorsWrapper(
+        onResponse: (response, handler) {
+          onServerReachable?.call();
+          return handler.next(response);
+        },
+        onError: (err, handler) {
+          if (ServiceStatusNotifier.isConnectivityOrGatewayFailure(err)) {
+            onServerUnreachable?.call();
+          } else if (err.response != null) {
+            onServerReachable?.call();
+          }
+          return handler.next(err);
+        },
+      ),
       AuthInterceptor(
         tokenStorage: tokenStorage,
         tokenDio: refreshDio,

@@ -9,6 +9,7 @@ class AppSearchField extends StatefulWidget {
   final ValueChanged<String> onSearch;
   final String? initialValue;
   final double? width;
+  final double height;
 
   const AppSearchField({
     super.key,
@@ -16,6 +17,7 @@ class AppSearchField extends StatefulWidget {
     required this.onSearch,
     this.initialValue,
     this.width,
+    this.height = 44,
   });
 
   @override
@@ -55,33 +57,56 @@ class _AppSearchFieldState extends State<AppSearchField> {
 
   @override
   Widget build(BuildContext context) {
-    final searchInput = TextField(
-      controller: _controller,
-      onChanged: _onChanged,
-      style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
-      decoration: AppInputDecorations.form(
-        hint: widget.hint,
-        prefixIcon: const Icon(
-          Icons.search,
-          size: 18,
-          color: AppColors.textSecondary,
+    final searchInput = SizedBox(
+      width: widget.width,
+      height: widget.height,
+      child: TextField(
+        controller: _controller,
+        onChanged: _onChanged,
+        style: AppTypography.searchSmall.copyWith(color: AppColors.textPrimary),
+        textAlignVertical: TextAlignVertical.center,
+        decoration: AppInputDecorations.form(
+          hint: widget.hint,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 10,
+          ),
+          prefixIcon: const Icon(
+            Icons.search,
+            size: 17,
+            color: AppColors.textSecondary,
+          ),
+          suffixIcon: _controller.text.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(
+                    Icons.close,
+                    size: 16,
+                    color: AppColors.textTertiary,
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
+                  padding: EdgeInsets.zero,
+                  onPressed: _onClear,
+                )
+              : null,
+        ).copyWith(
+          hintStyle: AppTypography.searchSmall.copyWith(
+            color: AppColors.textTertiary,
+          ),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 36,
+            minHeight: 36,
+          ),
+          suffixIconConstraints: const BoxConstraints(
+            minWidth: 34,
+            minHeight: 34,
+          ),
         ),
-        suffixIcon: _controller.text.isNotEmpty
-            ? IconButton(
-                icon: const Icon(
-                  Icons.close,
-                  size: 18,
-                  color: AppColors.textTertiary,
-                ),
-                onPressed: _onClear,
-              )
-            : null,
       ),
     );
 
-    if (widget.width != null) {
-      return SizedBox(width: widget.width, child: searchInput);
-    }
     return searchInput;
   }
 }

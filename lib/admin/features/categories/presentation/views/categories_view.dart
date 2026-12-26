@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/auth/presentation/providers/auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/categories/data/models/category_model.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/categories/presentation/providers/category_provider.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dialog.dart';
@@ -95,131 +96,82 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
   }
 
   Widget _buildFilterBar(CategoryFilterState filter) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
-        borderRadius: AppSpacing.roundedLg,
-        border: Border.all(color: AppColors.borderSubtle),
-        boxShadow: AppSpacing.cardShadow,
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 760;
-          final isCompact = constraints.maxWidth < 460;
+    final searchField = AppSearchField(
+      key: ValueKey('categories-search-${_filterResetCounter ?? 0}'),
+      hint: 'Search categories by name or slug...',
+      initialValue: filter.search,
+      onSearch: (val) {
+        ref.read(categoryFilterProvider.notifier).state =
+            ref.read(categoryFilterProvider).copyWith(
+                  search: val,
+                  page: 0,
+                );
+      },
+    );
 
-          final searchField = AppSearchField(
-            key: ValueKey('categories-search-${_filterResetCounter ?? 0}'),
-            hint: 'Search categories by name or slug...',
-            initialValue: filter.search,
-            onSearch: (val) {
-              ref.read(categoryFilterProvider.notifier).state =
-                  ref.read(categoryFilterProvider).copyWith(
-                        search: val,
-                        page: 0,
-                      );
-            },
-          );
+    final hierarchyDropdown = AppDropdown<String?>(
+      value: filter.hierarchy,
+      hint: 'All Hierarchies',
+      isExpanded: true,
+      items: const [
+        DropdownMenuItem<String?>(
+          value: null,
+          child: Text('All Hierarchies', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'ROOT',
+          child: Text('Root Categories', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'CHILD',
+          child: Text('Sub-Categories', overflow: TextOverflow.ellipsis),
+        ),
+      ],
+      onChanged: (val) {
+        ref.read(categoryFilterProvider.notifier).state =
+            ref.read(categoryFilterProvider).copyWith(
+                  hierarchy: val,
+                  clearHierarchy: val == null,
+                  page: 0,
+                );
+      },
+    );
 
-          final hierarchyDropdown = AppDropdown<String?>(
-            value: filter.hierarchy,
-            hint: 'All Hierarchies',
-            width: isWide ? 200 : null,
-            isExpanded: true,
-            items: const [
-              DropdownMenuItem<String?>(
-                value: null,
-                child: Text('All Hierarchies'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'ROOT',
-                child: Text('Root Categories'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'CHILD',
-                child: Text('Sub-Categories'),
-              ),
-            ],
-            onChanged: (val) {
-              ref.read(categoryFilterProvider.notifier).state =
-                  ref.read(categoryFilterProvider).copyWith(
-                hierarchy: val,
-                clearHierarchy: val == null,
-                page: 0,
-              );
-            },
-          );
+    final statusDropdown = AppDropdown<bool?>(
+      value: filter.activeOnly,
+      hint: 'All Statuses',
+      isExpanded: true,
+      items: const [
+        DropdownMenuItem<bool?>(
+          value: null,
+          child: Text('All Statuses', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<bool?>(
+          value: true,
+          child: Text('Active', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<bool?>(
+          value: false,
+          child: Text('Inactive', overflow: TextOverflow.ellipsis),
+        ),
+      ],
+      onChanged: (val) {
+        ref.read(categoryFilterProvider.notifier).state =
+            ref.read(categoryFilterProvider).copyWith(
+                  activeOnly: val,
+                  clearActiveOnly: val == null,
+                  page: 0,
+                );
+      },
+    );
 
-          final statusDropdown = AppDropdown<bool?>(
-            value: filter.activeOnly,
-            hint: 'All Statuses',
-            width: isWide ? 185 : null,
-            isExpanded: true,
-            items: const [
-              DropdownMenuItem<bool?>(
-                value: null,
-                child: Text('All Statuses'),
-              ),
-              DropdownMenuItem<bool?>(
-                value: true,
-                child: Text('Active'),
-              ),
-              DropdownMenuItem<bool?>(
-                value: false,
-                child: Text('Inactive'),
-              ),
-            ],
-            onChanged: (val) {
-              ref.read(categoryFilterProvider.notifier).state =
-                  ref.read(categoryFilterProvider).copyWith(
-                activeOnly: val,
-                clearActiveOnly: val == null,
-                page: 0,
-              );
-            },
-          );
-
-          if (isWide) {
-            return Row(
-              children: [
-                Expanded(child: searchField),
-                const SizedBox(width: 12),
-                hierarchyDropdown,
-                const SizedBox(width: 12),
-                statusDropdown,
-              ],
-            );
-          }
-
-          if (isCompact) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                searchField,
-                const SizedBox(height: 10),
-                hierarchyDropdown,
-                const SizedBox(height: 10),
-                statusDropdown,
-              ],
-            );
-          }
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              searchField,
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(child: hierarchyDropdown),
-                  const SizedBox(width: 10),
-                  Expanded(child: statusDropdown),
-                ],
-              ),
-            ],
-          );
-        },
-      ),
+    return AdminFilterBar(
+      wideBreakpoint: 760,
+      searchField: searchField,
+      filters: [
+        AdminFilterItem(desktopWidth: 200, child: hierarchyDropdown),
+        AdminFilterItem(desktopWidth: 185, child: statusDropdown),
+      ],
     );
   }
 

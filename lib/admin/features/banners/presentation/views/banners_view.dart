@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/auth/presentation/providers/auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/banners/data/models/banner_model.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/banners/presentation/providers/banner_provider.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dialog.dart';
@@ -128,124 +129,91 @@ class _BannersViewState extends ConsumerState<BannersView> {
   }
 
   Widget _buildFilterCard(BannerFilterState filter) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
-        borderRadius: AppSpacing.roundedLg,
-        border: Border.all(color: AppColors.borderSubtle),
-        boxShadow: AppSpacing.cardShadow,
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 760;
+    final searchField = AppSearchField(
+      key: ValueKey('banner-search-$_filterResetCounter'),
+      hint: 'Search banners by title...',
+      initialValue: filter.search,
+      onSearch: (val) {
+        ref.read(bannerFilterProvider.notifier).state = filter.copyWith(
+          search: val,
+          page: 0,
+        );
+      },
+    );
 
-          final searchField = AppSearchField(
-            key: ValueKey('banner-search-$_filterResetCounter'),
-            hint: 'Search banners by title...',
-            initialValue: filter.search,
-            onSearch: (val) {
-              ref.read(bannerFilterProvider.notifier).state = filter.copyWith(
-                search: val,
-                page: 0,
-              );
-            },
-          );
+    final positionDropdown = AppDropdown<String?>(
+      value: filter.position,
+      hint: 'All Positions',
+      isExpanded: true,
+      items: const [
+        DropdownMenuItem<String?>(
+          value: null,
+          child: Text('All Positions', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'HOME_HERO',
+          child: Text('Home Hero', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'HOME_PROMO',
+          child: Text('Home Promo', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'COLLECTION_HEADER',
+          child: Text('Category Strip', overflow: TextOverflow.ellipsis),
+        ),
+      ],
+      onChanged: (val) {
+        ref.read(bannerFilterProvider.notifier).state = filter.copyWith(
+          position: val,
+          clearPosition: val == null,
+          page: 0,
+        );
+      },
+    );
 
-          final positionDropdown = AppDropdown<String?>(
-            value: filter.position,
-            hint: 'All Positions',
-            width: isWide ? 185 : null,
-            isExpanded: true,
-            items: const [
-              DropdownMenuItem<String?>(
-                value: null,
-                child: Text('All Positions'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'HOME_HERO',
-                child: Text('Home Hero'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'HOME_PROMO',
-                child: Text('Home Promo'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'COLLECTION_HEADER',
-                child: Text('Category Strip'),
-              ),
-            ],
-            onChanged: (val) {
-              ref.read(bannerFilterProvider.notifier).state = filter.copyWith(
-                position: val,
-                clearPosition: val == null,
-                page: 0,
-              );
-            },
-          );
+    final statusDropdown = AppDropdown<String?>(
+      value: filter.statusFilter,
+      hint: 'All Statuses',
+      isExpanded: true,
+      items: const [
+        DropdownMenuItem<String?>(
+          value: null,
+          child: Text('All Statuses', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'ACTIVE',
+          child: Text('Active', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'SCHEDULED',
+          child: Text('Scheduled', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'EXPIRED',
+          child: Text('Expired', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'INACTIVE',
+          child: Text('Inactive', overflow: TextOverflow.ellipsis),
+        ),
+      ],
+      onChanged: (val) {
+        ref.read(bannerFilterProvider.notifier).state = filter.copyWith(
+          statusFilter: val,
+          clearStatusFilter: val == null,
+          page: 0,
+        );
+      },
+    );
 
-          final statusDropdown = AppDropdown<String?>(
-            value: filter.statusFilter,
-            hint: 'All Statuses',
-            width: isWide ? 175 : null,
-            isExpanded: true,
-            items: const [
-              DropdownMenuItem<String?>(
-                value: null,
-                child: Text('All Statuses'),
-              ),
-              DropdownMenuItem<String?>(value: 'ACTIVE', child: Text('Active')),
-              DropdownMenuItem<String?>(
-                value: 'SCHEDULED',
-                child: Text('Scheduled'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'EXPIRED',
-                child: Text('Expired'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'INACTIVE',
-                child: Text('Inactive'),
-              ),
-            ],
-            onChanged: (val) {
-              ref.read(bannerFilterProvider.notifier).state = filter.copyWith(
-                statusFilter: val,
-                clearStatusFilter: val == null,
-                page: 0,
-              );
-            },
-          );
-
-          if (isWide) {
-            return Row(
-              children: [
-                Expanded(child: searchField),
-                const SizedBox(width: 12),
-                positionDropdown,
-                const SizedBox(width: 12),
-                statusDropdown,
-              ],
-            );
-          }
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              searchField,
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  SizedBox(width: 185, child: positionDropdown),
-                  SizedBox(width: 175, child: statusDropdown),
-                ],
-              ),
-            ],
-          );
-        },
-      ),
+    return AdminFilterBar(
+      wideBreakpoint: 760,
+      searchField: searchField,
+      filters: [
+        AdminFilterItem(desktopWidth: 185, child: positionDropdown),
+        AdminFilterItem(desktopWidth: 175, child: statusDropdown),
+      ],
     );
   }
 

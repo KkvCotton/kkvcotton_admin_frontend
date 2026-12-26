@@ -7,6 +7,7 @@ import 'package:kkvcotton_admin_frontend/admin/features/categories/data/models/c
 import 'package:kkvcotton_admin_frontend/admin/features/categories/presentation/providers/category_provider.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/products/data/models/product_model.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/products/presentation/providers/product_provider.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
@@ -168,162 +169,138 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
     ProductFilterState filter,
     AsyncValue<List<CategoryModel>> categoriesAsync,
   ) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
-        borderRadius: AppSpacing.roundedLg,
-        border: Border.all(color: AppColors.borderSubtle),
-        boxShadow: AppSpacing.cardShadow,
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 820;
+    final searchField = AppSearchField(
+      key: ValueKey('product-search-$_filterResetCounter'),
+      hint: 'Search by product name or SKU...',
+      initialValue: filter.search,
+      onSearch: (val) {
+        setState(() => _selectedIds.clear());
+        ref.read(productFilterProvider.notifier).state =
+            filter.copyWith(search: val, page: 0);
+      },
+    );
 
-          final searchField = AppSearchField(
-            key: ValueKey('product-search-$_filterResetCounter'),
-            hint: 'Search by product name or SKU...',
-            initialValue: filter.search,
-            onSearch: (val) {
-              setState(() => _selectedIds.clear());
-              ref.read(productFilterProvider.notifier).state =
-                  filter.copyWith(search: val, page: 0);
-            },
-          );
-
-          final categoryDropdown = categoriesAsync.when(
-            data: (cats) => AppDropdown<int?>(
-              value: filter.categoryId,
-              hint: 'All Categories',
-              width: isWide ? 175 : null,
-              isExpanded: true,
-              items: [
-                const DropdownMenuItem<int?>(
-                  value: null,
-                  child: Text('All Categories'),
-                ),
-                for (final c in cats)
-                  DropdownMenuItem<int?>(
-                    value: c.id,
-                    child: Text(
-                      c.name,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-              ],
-              onChanged: (val) {
-                setState(() => _selectedIds.clear());
-                ref.read(productFilterProvider.notifier).state = filter.copyWith(
-                  categoryId: val,
-                  clearCategory: val == null,
-                  page: 0,
-                );
-              },
+    final categoryDropdown = categoriesAsync.when(
+      data: (cats) => AppDropdown<int?>(
+        value: filter.categoryId,
+        hint: 'All Categories',
+        isExpanded: true,
+        items: [
+          const DropdownMenuItem<int?>(
+            value: null,
+            child: Text('All Categories', overflow: TextOverflow.ellipsis),
+          ),
+          for (final c in cats)
+            DropdownMenuItem<int?>(
+              value: c.id,
+              child: Text(c.name, overflow: TextOverflow.ellipsis),
             ),
-            loading: () => SizedBox(
-              width: isWide ? 175 : double.infinity,
-              height: 42,
-            ),
-            error: (_, _) => const SizedBox.shrink(),
-          );
-
-          final stockDropdown = AppDropdown<String?>(
-            value: filter.stockFilter,
-            hint: 'All Stock',
-            width: isWide ? 155 : null,
-            isExpanded: true,
-            items: const [
-              DropdownMenuItem<String?>(value: null, child: Text('All Stock')),
-              DropdownMenuItem<String?>(
-                value: 'IN_STOCK',
-                child: Text('In Stock'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'LOW_STOCK',
-                child: Text('Low Stock'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'OUT_OF_STOCK',
-                child: Text('Out of Stock'),
-              ),
-            ],
-            onChanged: (val) {
-              setState(() => _selectedIds.clear());
-              ref.read(productFilterProvider.notifier).state = filter.copyWith(
-                stockFilter: val,
-                clearStockFilter: val == null,
-                page: 0,
-              );
-            },
-          );
-
-          final statusDropdown = AppDropdown<String?>(
-            value: filter.status,
-            hint: 'All Statuses',
-            width: isWide ? 165 : null,
-            isExpanded: true,
-            items: const [
-              DropdownMenuItem<String?>(
-                value: null,
-                child: Text('All Statuses'),
-              ),
-              DropdownMenuItem<String?>(value: 'ACTIVE', child: Text('Active')),
-              DropdownMenuItem<String?>(value: 'DRAFT', child: Text('Draft')),
-              DropdownMenuItem<String?>(
-                value: 'INACTIVE',
-                child: Text('Inactive'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'OUT_OF_STOCK',
-                child: Text('Out of Stock'),
-              ),
-              DropdownMenuItem<String?>(
-                value: 'ARCHIVED',
-                child: Text('Archived'),
-              ),
-            ],
-            onChanged: (val) {
-              setState(() => _selectedIds.clear());
-              ref.read(productFilterProvider.notifier).state = filter.copyWith(
-                status: val,
-                clearStatus: val == null,
-                page: 0,
-              );
-            },
-          );
-
-          if (isWide) {
-            return Row(
-              children: [
-                Expanded(child: searchField),
-                const SizedBox(width: 12),
-                categoryDropdown,
-                const SizedBox(width: 12),
-                stockDropdown,
-                const SizedBox(width: 12),
-                statusDropdown,
-              ],
-            );
-          }
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              searchField,
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  SizedBox(width: 180, child: categoryDropdown),
-                  SizedBox(width: 160, child: stockDropdown),
-                  SizedBox(width: 170, child: statusDropdown),
-                ],
-              ),
-            ],
+        ],
+        onChanged: (val) {
+          setState(() => _selectedIds.clear());
+          ref.read(productFilterProvider.notifier).state = filter.copyWith(
+            categoryId: val,
+            clearCategory: val == null,
+            page: 0,
           );
         },
       ),
+      loading: () => const AppDropdown<int?>(
+        value: null,
+        hint: 'All Categories',
+        isExpanded: true,
+        items: [],
+        onChanged: null,
+      ),
+      error: (_, _) => const AppDropdown<int?>(
+        value: null,
+        hint: 'All Categories',
+        isExpanded: true,
+        items: [],
+        onChanged: null,
+      ),
+    );
+
+    final stockDropdown = AppDropdown<String?>(
+      value: filter.stockFilter,
+      hint: 'All Stock',
+      isExpanded: true,
+      items: const [
+        DropdownMenuItem<String?>(
+          value: null,
+          child: Text('All Stock', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'IN_STOCK',
+          child: Text('In Stock', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'LOW_STOCK',
+          child: Text('Low Stock', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'OUT_OF_STOCK',
+          child: Text('Out of Stock', overflow: TextOverflow.ellipsis),
+        ),
+      ],
+      onChanged: (val) {
+        setState(() => _selectedIds.clear());
+        ref.read(productFilterProvider.notifier).state = filter.copyWith(
+          stockFilter: val,
+          clearStockFilter: val == null,
+          page: 0,
+        );
+      },
+    );
+
+    final statusDropdown = AppDropdown<String?>(
+      value: filter.status,
+      hint: 'All Statuses',
+      isExpanded: true,
+      items: const [
+        DropdownMenuItem<String?>(
+          value: null,
+          child: Text('All Statuses', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'ACTIVE',
+          child: Text('Active', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'DRAFT',
+          child: Text('Draft', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'INACTIVE',
+          child: Text('Inactive', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'OUT_OF_STOCK',
+          child: Text('Out of Stock', overflow: TextOverflow.ellipsis),
+        ),
+        DropdownMenuItem<String?>(
+          value: 'ARCHIVED',
+          child: Text('Archived', overflow: TextOverflow.ellipsis),
+        ),
+      ],
+      onChanged: (val) {
+        setState(() => _selectedIds.clear());
+        ref.read(productFilterProvider.notifier).state = filter.copyWith(
+          status: val,
+          clearStatus: val == null,
+          page: 0,
+        );
+      },
+    );
+
+    return AdminFilterBar(
+      wideBreakpoint: 820,
+      searchField: searchField,
+      filters: [
+        AdminFilterItem(desktopWidth: 180, child: categoryDropdown),
+        AdminFilterItem(desktopWidth: 160, child: stockDropdown),
+        AdminFilterItem(desktopWidth: 170, child: statusDropdown),
+      ],
     );
   }
 

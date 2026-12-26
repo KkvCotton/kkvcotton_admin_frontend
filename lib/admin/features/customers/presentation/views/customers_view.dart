@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
@@ -18,6 +19,16 @@ import 'package:kkvcotton_admin_frontend/admin/features/customers/presentation/p
 class CustomersView extends ConsumerWidget {
   const CustomersView({super.key});
 
+  static const Map<int, TableColumnWidth> _customerColumnWidths = {
+    0: FlexColumnWidth(2.2),
+    1: FlexColumnWidth(1.2),
+    2: FlexColumnWidth(1.3),
+    3: FlexColumnWidth(1.0),
+    4: FlexColumnWidth(1.25),
+    5: FlexColumnWidth(0.95),
+    6: FixedColumnWidth(96),
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authNotifierProvider);
@@ -32,60 +43,58 @@ class CustomersView extends ConsumerWidget {
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
       onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
-      child: customersAsync.when(
-        loading: () => AppDataTable<CustomerModel>(
-          columnWidths: const {
-            0: FlexColumnWidth(2.8),
-            1: IntrinsicColumnWidth(),
-            2: IntrinsicColumnWidth(),
-            3: IntrinsicColumnWidth(),
-            4: IntrinsicColumnWidth(),
-            5: IntrinsicColumnWidth(),
-            6: IntrinsicColumnWidth(),
-          },
-          columns: _buildColumns(),
-          rows: const [],
-          isLoading: true,
-          tableTitle: 'Registered Customers',
-        ),
-        error: (err, _) => ErrorStateView(
-          error: err,
-          onRetry: () => ref.refresh(customersListProvider),
-        ),
-        data: (pagedData) => AppDataTable<CustomerModel>(
-          tableTitle: 'Registered Customers',
-          searchWidget: AppSearchField(
-            hint: 'Search by name, email, or mobile...',
-            initialValue: filter.search,
-            width: 280,
-            onSearch: (val) {
-              ref.read(customerFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
-            },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AdminFilterBar(
+            searchField: AppSearchField(
+              hint: 'Search by name, email, or mobile...',
+              initialValue: filter.search,
+              onSearch: (val) {
+                ref.read(customerFilterProvider.notifier).state =
+                    filter.copyWith(search: val, page: 0);
+              },
+            ),
           ),
-          columnWidths: const {
-            0: FlexColumnWidth(2.8),
-            1: IntrinsicColumnWidth(),
-            2: IntrinsicColumnWidth(),
-            3: IntrinsicColumnWidth(),
-            4: IntrinsicColumnWidth(),
-            5: IntrinsicColumnWidth(),
-            6: IntrinsicColumnWidth(),
-          },
-          columns: _buildColumns(),
-          rows: [
-            for (final cust in pagedData.content)
-              _buildRow(context, ref, cust),
-          ],
-          currentPage: pagedData.page,
-          totalPages: pagedData.totalPages,
-          totalElements: pagedData.totalElements,
-          pageSize: pagedData.size,
-          onPageChanged: (newPage) {
-            ref.read(customerFilterProvider.notifier).state = filter.copyWith(page: newPage);
-          },
-          emptyTitle: 'No Customers Found',
-          emptyMessage: 'No registered customer accounts were found matching your criteria.',
-        ),
+          const SizedBox(height: AppSpacing.md),
+          customersAsync.when(
+            loading: () => AppDataTable<CustomerModel>(
+              minWidth: 840,
+              columnSpacing: 14,
+              columnWidths: _customerColumnWidths,
+              columns: _buildColumns(),
+              rows: const [],
+              isLoading: true,
+              tableTitle: 'Registered Customers',
+            ),
+            error: (err, _) => ErrorStateView(
+              error: err,
+              onRetry: () => ref.refresh(customersListProvider),
+            ),
+            data: (pagedData) => AppDataTable<CustomerModel>(
+              minWidth: 840,
+              columnSpacing: 14,
+              tableTitle: 'Registered Customers',
+              columnWidths: _customerColumnWidths,
+              columns: _buildColumns(),
+              rows: [
+                for (final cust in pagedData.content)
+                  _buildRow(context, ref, cust),
+              ],
+              currentPage: pagedData.page,
+              totalPages: pagedData.totalPages,
+              totalElements: pagedData.totalElements,
+              pageSize: pagedData.size,
+              onPageChanged: (newPage) {
+                ref.read(customerFilterProvider.notifier).state =
+                    filter.copyWith(page: newPage);
+              },
+              emptyTitle: 'No Customers Found',
+              emptyMessage:
+                  'No registered customer accounts were found matching your criteria.',
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -118,19 +127,26 @@ class CustomersView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    customer.fullName,
-                    style: AppTypography.tableCellBold,
-                  ),
-                  Text(
-                    customer.email,
-                    style: AppTypography.caption,
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      customer.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.tableCellBold,
+                    ),
+                    Text(
+                      customer.email,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -188,6 +204,8 @@ class CustomersView extends ConsumerWidget {
                   color: customer.active ? AppColors.success : AppColors.textTertiary,
                 ),
                 tooltip: customer.active ? 'Deactivate Customer' : 'Activate Customer',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () async {
                   final repo = ref.read(customerRepositoryProvider);
                   try {

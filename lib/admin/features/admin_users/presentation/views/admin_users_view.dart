@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
@@ -17,6 +18,15 @@ import 'admin_user_form_dialog.dart';
 
 class AdminUsersView extends ConsumerWidget {
   const AdminUsersView({super.key});
+
+  static const Map<int, TableColumnWidth> _staffColumnWidths = {
+    0: FlexColumnWidth(2.2),
+    1: FlexColumnWidth(1.5),
+    2: FlexColumnWidth(1.15),
+    3: FlexColumnWidth(1.25),
+    4: FlexColumnWidth(0.95),
+    5: FixedColumnWidth(96),
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,58 +61,55 @@ class AdminUsersView extends ConsumerWidget {
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
       onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
-      child: usersAsync.when(
-        loading: () => AppDataTable<AdminProfileModel>(
-          columnWidths: const {
-            0: FlexColumnWidth(2.8),
-            1: FlexColumnWidth(2.0),
-            2: IntrinsicColumnWidth(),
-            3: IntrinsicColumnWidth(),
-            4: IntrinsicColumnWidth(),
-            5: IntrinsicColumnWidth(),
-          },
-          columns: _buildColumns(),
-          rows: const [],
-          isLoading: true,
-          tableTitle: 'Administrative Staff',
-        ),
-        error: (err, _) => ErrorStateView(
-          error: err,
-          onRetry: () => ref.refresh(adminUsersListProvider),
-        ),
-        data: (pagedData) => AppDataTable<AdminProfileModel>(
-          tableTitle: 'Administrative Staff',
-          searchWidget: AppSearchField(
-            hint: 'Search by staff username or email...',
-            initialValue: filter.search,
-            width: 280,
-            onSearch: (val) {
-              ref.read(adminUserFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
-            },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AdminFilterBar(
+            searchField: AppSearchField(
+              hint: 'Search by staff username or email...',
+              initialValue: filter.search,
+              onSearch: (val) {
+                ref.read(adminUserFilterProvider.notifier).state =
+                    filter.copyWith(search: val, page: 0);
+              },
+            ),
           ),
-          columnWidths: const {
-            0: FlexColumnWidth(2.8),
-            1: FlexColumnWidth(2.0),
-            2: IntrinsicColumnWidth(),
-            3: IntrinsicColumnWidth(),
-            4: IntrinsicColumnWidth(),
-            5: IntrinsicColumnWidth(),
-          },
-          columns: _buildColumns(),
-          rows: [
-            for (final user in pagedData.content)
-              _buildRow(context, ref, user, rolesAsync.asData?.value ?? []),
-          ],
-          currentPage: pagedData.page,
-          totalPages: pagedData.totalPages,
-          totalElements: pagedData.totalElements,
-          pageSize: pagedData.size,
-          onPageChanged: (newPage) {
-            ref.read(adminUserFilterProvider.notifier).state = filter.copyWith(page: newPage);
-          },
-          emptyTitle: 'No Staff Accounts Found',
-          emptyMessage: 'No administrative staff accounts were found.',
-        ),
+          const SizedBox(height: AppSpacing.md),
+          usersAsync.when(
+            loading: () => AppDataTable<AdminProfileModel>(
+              minWidth: 840,
+              columnSpacing: 14,
+              columnWidths: _staffColumnWidths,
+              columns: _buildColumns(),
+              rows: const [],
+              isLoading: true,
+            ),
+            error: (err, _) => ErrorStateView(
+              error: err,
+              onRetry: () => ref.refresh(adminUsersListProvider),
+            ),
+            data: (pagedData) => AppDataTable<AdminProfileModel>(
+              minWidth: 840,
+              columnSpacing: 14,
+              columnWidths: _staffColumnWidths,
+              columns: _buildColumns(),
+              rows: [
+                for (final user in pagedData.content)
+                  _buildRow(context, ref, user, rolesAsync.asData?.value ?? []),
+              ],
+              currentPage: pagedData.page,
+              totalPages: pagedData.totalPages,
+              totalElements: pagedData.totalElements,
+              pageSize: pagedData.size,
+              onPageChanged: (newPage) {
+                ref.read(adminUserFilterProvider.notifier).state =
+                    filter.copyWith(page: newPage);
+              },
+              emptyTitle: 'No Staff Accounts Found',
+              emptyMessage: 'No administrative staff accounts were found.',
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -134,13 +141,26 @@ class AdminUsersView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(user.fullName, style: AppTypography.tableCellBold),
-                  Text('${user.username} • ${user.email}', style: AppTypography.caption),
-                ],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.tableCellBold,
+                    ),
+                    Text(
+                      '${user.username} • ${user.email}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -217,6 +237,8 @@ class AdminUsersView extends ConsumerWidget {
                   color: user.active ? AppColors.success : AppColors.textTertiary,
                 ),
                 tooltip: user.active ? 'Deactivate Access' : 'Activate Access',
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: const EdgeInsets.all(4),
                 onPressed: () async {
                   final repo = ref.read(adminUserRepositoryProvider);
                   try {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
@@ -19,6 +20,16 @@ import 'package:kkvcotton_admin_frontend/admin/features/payments/presentation/pr
 class PaymentsView extends ConsumerWidget {
   const PaymentsView({super.key});
 
+  static const Map<int, TableColumnWidth> _paymentColumnWidths = {
+    0: FlexColumnWidth(0.95),
+    1: FlexColumnWidth(1.45),
+    2: FlexColumnWidth(0.95),
+    3: FlexColumnWidth(1.85),
+    4: FlexColumnWidth(1.0),
+    5: FlexColumnWidth(1.3),
+    6: FixedColumnWidth(92),
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authNotifierProvider);
@@ -33,75 +44,108 @@ class PaymentsView extends ConsumerWidget {
       adminRole: authState.isSuperAdmin ? 'Super Admin' : 'Staff Admin',
       isSuperAdmin: authState.isSuperAdmin,
       onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
-      child: paymentsAsync.when(
-        loading: () => AppDataTable<PaymentModel>(
-          columnWidths: const {
-            0: IntrinsicColumnWidth(),
-            1: IntrinsicColumnWidth(),
-            2: IntrinsicColumnWidth(),
-            3: FlexColumnWidth(2.5),
-            4: IntrinsicColumnWidth(),
-            5: IntrinsicColumnWidth(),
-            6: IntrinsicColumnWidth(),
-          },
-          columns: _buildColumns(),
-          rows: const [],
-          isLoading: true,
-          tableTitle: 'Razorpay Payment Ledger',
-        ),
-        error: (err, _) => ErrorStateView(
-          error: err,
-          onRetry: () => ref.refresh(paymentsListProvider),
-        ),
-        data: (pagedData) => AppDataTable<PaymentModel>(
-          tableTitle: 'Razorpay Payment Ledger',
-          searchWidget: AppSearchField(
-            hint: 'Search by Razorpay ID or Order #...',
-            initialValue: filter.search,
-            width: 280,
-            onSearch: (val) {
-              ref.read(paymentFilterProvider.notifier).state = filter.copyWith(search: val, page: 0);
-            },
-          ),
-          filterWidget: AppDropdown<String?>(
-            value: filter.status,
-            hint: 'All Payment Statuses',
-            items: const [
-              DropdownMenuItem(value: null, child: Text('All Payment Statuses')),
-              DropdownMenuItem(value: 'CAPTURED', child: Text('Captured (Paid)')),
-              DropdownMenuItem(value: 'PENDING', child: Text('Pending')),
-              DropdownMenuItem(value: 'FAILED', child: Text('Failed')),
-              DropdownMenuItem(value: 'REFUNDED', child: Text('Refunded')),
-              DropdownMenuItem(value: 'PARTIALLY_REFUNDED', child: Text('Partially Refunded')),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AdminFilterBar(
+            wideBreakpoint: 760,
+            searchField: AppSearchField(
+              hint: 'Search by Razorpay ID or Order #...',
+              initialValue: filter.search,
+              onSearch: (val) {
+                ref.read(paymentFilterProvider.notifier).state =
+                    filter.copyWith(search: val, page: 0);
+              },
+            ),
+            filters: [
+              AdminFilterItem(
+                desktopWidth: 205,
+                child: AppDropdown<String?>(
+                  value: filter.status,
+                  hint: 'All Payment Statuses',
+                  isExpanded: true,
+                  items: const [
+                    DropdownMenuItem(
+                      value: null,
+                      child: Text(
+                        'All Payment Statuses',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'CAPTURED',
+                      child: Text(
+                        'Captured (Paid)',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'PENDING',
+                      child: Text('Pending', overflow: TextOverflow.ellipsis),
+                    ),
+                    DropdownMenuItem(
+                      value: 'FAILED',
+                      child: Text('Failed', overflow: TextOverflow.ellipsis),
+                    ),
+                    DropdownMenuItem(
+                      value: 'REFUNDED',
+                      child: Text('Refunded', overflow: TextOverflow.ellipsis),
+                    ),
+                    DropdownMenuItem(
+                      value: 'PARTIALLY_REFUNDED',
+                      child: Text(
+                        'Partially Refunded',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                  onChanged: (val) {
+                    ref.read(paymentFilterProvider.notifier).state =
+                        filter.copyWith(status: val, page: 0);
+                  },
+                ),
+              ),
             ],
-            onChanged: (val) {
-              ref.read(paymentFilterProvider.notifier).state = filter.copyWith(status: val, page: 0);
-            },
           ),
-          columnWidths: const {
-            0: IntrinsicColumnWidth(),
-            1: IntrinsicColumnWidth(),
-            2: IntrinsicColumnWidth(),
-            3: FlexColumnWidth(2.5),
-            4: IntrinsicColumnWidth(),
-            5: IntrinsicColumnWidth(),
-            6: IntrinsicColumnWidth(),
-          },
-          columns: _buildColumns(),
-          rows: [
-            for (final pay in pagedData.content)
-              _buildRow(context, ref, pay),
-          ],
-          currentPage: pagedData.page,
-          totalPages: pagedData.totalPages,
-          totalElements: pagedData.totalElements,
-          pageSize: pagedData.size,
-          onPageChanged: (newPage) {
-            ref.read(paymentFilterProvider.notifier).state = filter.copyWith(page: newPage);
-          },
-          emptyTitle: 'No Payments Recorded',
-          emptyMessage: 'No Razorpay payment records were found matching your criteria.',
-        ),
+          const SizedBox(height: AppSpacing.md),
+          paymentsAsync.when(
+            loading: () => AppDataTable<PaymentModel>(
+              minWidth: 860,
+              columnSpacing: 14,
+              columnWidths: _paymentColumnWidths,
+              columns: _buildColumns(),
+              rows: const [],
+              isLoading: true,
+              tableTitle: 'Razorpay Payment Ledger',
+            ),
+            error: (err, _) => ErrorStateView(
+              error: err,
+              onRetry: () => ref.refresh(paymentsListProvider),
+            ),
+            data: (pagedData) => AppDataTable<PaymentModel>(
+              minWidth: 860,
+              columnSpacing: 14,
+              tableTitle: 'Razorpay Payment Ledger',
+              columnWidths: _paymentColumnWidths,
+              columns: _buildColumns(),
+              rows: [
+                for (final pay in pagedData.content)
+                  _buildRow(context, ref, pay),
+              ],
+              currentPage: pagedData.page,
+              totalPages: pagedData.totalPages,
+              totalElements: pagedData.totalElements,
+              pageSize: pagedData.size,
+              onPageChanged: (newPage) {
+                ref.read(paymentFilterProvider.notifier).state =
+                    filter.copyWith(page: newPage);
+              },
+              emptyTitle: 'No Payments Recorded',
+              emptyMessage:
+                  'No Razorpay payment records were found matching your criteria.',
+            ),
+          ),
+        ],
       ),
     );
   }
