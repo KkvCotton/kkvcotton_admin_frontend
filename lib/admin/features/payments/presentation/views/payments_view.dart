@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_row_actions_menu.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
@@ -27,7 +28,7 @@ class PaymentsView extends ConsumerWidget {
     3: FlexColumnWidth(1.85),
     4: FlexColumnWidth(1.0),
     5: FlexColumnWidth(1.3),
-    6: FixedColumnWidth(92),
+    6: FixedColumnWidth(64),
   };
 
   @override
@@ -135,10 +136,14 @@ class PaymentsView extends ConsumerWidget {
               currentPage: pagedData.page,
               totalPages: pagedData.totalPages,
               totalElements: pagedData.totalElements,
-              pageSize: pagedData.size,
+              pageSize: pagedData.size > 0 ? pagedData.size : filter.size,
               onPageChanged: (newPage) {
                 ref.read(paymentFilterProvider.notifier).state =
                     filter.copyWith(page: newPage);
+              },
+              onPageSizeChanged: (newSize) {
+                ref.read(paymentFilterProvider.notifier).state =
+                    filter.copyWith(size: newSize, page: 0);
               },
               emptyTitle: 'No Payments Recorded',
               emptyMessage:
@@ -210,25 +215,24 @@ class PaymentsView extends ConsumerWidget {
 
         // Actions
         DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.textSecondary),
-                tooltip: 'View Payment Audit Details',
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/admin/payments/${payment.id}'),
-              ),
-              if (canRefund)
-                IconButton(
-                  icon: const Icon(Icons.currency_exchange, size: 18, color: AppColors.error),
-                  tooltip: 'Initiate Refund',
-                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                  padding: const EdgeInsets.all(4),
-                  onPressed: () => context.go('/admin/payments/${payment.id}/refund'),
+          Center(
+            child: AdminRowActionsMenu(
+              items: [
+                AdminRowActionItem(
+                  label: 'View Payment Audit',
+                  icon: Icons.visibility_outlined,
+                  onTap: () => context.go('/admin/payments/${payment.id}'),
                 ),
-            ],
+                AdminRowActionItem(
+                  label: 'Initiate Refund',
+                  icon: Icons.currency_exchange,
+                  isDestructive: true,
+                  enabled: canRefund,
+                  onTap: () =>
+                      context.go('/admin/payments/${payment.id}/refund'),
+                ),
+              ],
+            ),
           ),
         ),
       ],

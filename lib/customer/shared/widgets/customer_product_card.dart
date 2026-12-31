@@ -223,213 +223,260 @@ class CustomerProductCard extends ConsumerWidget {
             ),
             Expanded(
               flex: 48,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    if (catalogStyle) ...[
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _formatSpecSubtitle(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.earthBrown,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            product.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.titleLarge.copyWith(
-                              color: AppColors.deepCharcoal,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            (product.shortDescription != null &&
-                                    product.shortDescription!.trim().isNotEmpty)
-                                ? product.shortDescription!.trim()
-                                : product.description,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.textSecondary,
-                              height: 1.4,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  CurrencyFormatter.format(product.price),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.titleLarge.copyWith(
-                                    color: AppColors.deepCharcoal,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                if (product.hasDiscount)
-                                  Text(
-                                    CurrencyFormatter.format(
-                                        product.compareAtPrice),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.captionSmall.copyWith(
-                                      color: AppColors.textTertiary,
-                                      decoration: TextDecoration.lineThrough,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          SizedBox(
-                            height: 34,
-                            child: ElevatedButton.icon(
-                              onPressed: product.inStock
-                                  ? () => _addToBag(context, ref)
-                                  : null,
-                              icon: Icon(
-                                Icons.shopping_bag_outlined,
-                                size: 14,
-                                color: product.inStock
-                                    ? AppColors.cottonWhite
-                                    : AppColors.textDisabled,
-                              ),
-                              label: Text(
-                                product.inStock ? 'Add to Bag' : 'Unavailable',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: product.inStock
-                                      ? AppColors.cottonWhite
-                                      : AppColors.textDisabled,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.earthBrownDark,
-                                foregroundColor: AppColors.cottonWhite,
-                                disabledBackgroundColor: AppColors.warmCream,
-                                disabledForegroundColor: AppColors.textDisabled,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.md,
-                                ),
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: AppSpacing.roundedMd,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ] else ...[
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _formatSpecSubtitle(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.textTertiary,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            product.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.titleLarge.copyWith(
-                              color: AppColors.deepCharcoal,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
+              child: LayoutBuilder(
+                builder: (context, cardConstraints) {
+                  final compact = cardConstraints.maxWidth < 210;
+                  return Padding(
+                    padding: EdgeInsets.all(compact ? 10 : AppSpacing.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        if (catalogStyle) ...[
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                CurrencyFormatter.format(product.price),
-                                style: AppTypography.titleLarge.copyWith(
-                                  color: AppColors.deepCharcoal,
+                                _formatSpecSubtitle(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.labelSmall.copyWith(
+                                  color: AppColors.earthBrown,
                                   fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                  fontSize: compact ? 10 : null,
                                 ),
                               ),
-                              if (product.hasDiscount) ...[
-                                const SizedBox(width: AppSpacing.xs),
-                                Text(
-                                  CurrencyFormatter.format(
-                                      product.compareAtPrice),
-                                  style: AppTypography.bodySmall.copyWith(
-                                    color: AppColors.textTertiary,
-                                    decoration: TextDecoration.lineThrough,
-                                  ),
+                              SizedBox(height: compact ? 2 : 4),
+                              Text(
+                                product.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    (compact
+                                            ? AppTypography.titleSmall
+                                            : AppTypography.titleLarge)
+                                        .copyWith(
+                                          color: AppColors.deepCharcoal,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                              ),
+                              SizedBox(height: compact ? 2 : 4),
+                              Text(
+                                (product.shortDescription != null &&
+                                        product.shortDescription!
+                                            .trim()
+                                            .isNotEmpty)
+                                    ? product.shortDescription!.trim()
+                                    : product.description,
+                                maxLines: compact ? 1 : 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.textSecondary,
+                                  height: 1.35,
+                                  fontSize: compact ? 11.5 : null,
                                 ),
-                              ],
+                              ),
                             ],
                           ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: 36,
-                              child: ElevatedButton(
-                                onPressed: product.inStock
-                                    ? () => _addToBag(context, ref)
-                                    : null,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.earthBrownDark,
-                                  foregroundColor: AppColors.cottonWhite,
-                                  disabledBackgroundColor: AppColors.warmCream,
-                                  disabledForegroundColor: AppColors.textDisabled,
-                                  elevation: 0,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.sm,
-                                  ),
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: AppSpacing.roundedMd,
-                                  ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      CurrencyFormatter.format(product.price),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          (compact
+                                                  ? AppTypography.titleMedium
+                                                  : AppTypography.titleLarge)
+                                              .copyWith(
+                                                color: AppColors.deepCharcoal,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                    ),
+                                    if (product.hasDiscount)
+                                      Text(
+                                        CurrencyFormatter.format(
+                                          product.compareAtPrice,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.captionSmall
+                                            .copyWith(
+                                              color: AppColors.textTertiary,
+                                              decoration:
+                                                  TextDecoration.lineThrough,
+                                            ),
+                                      ),
+                                  ],
                                 ),
-                                child: Text(
-                                  product.inStock ? 'Add to Cart' : 'Unavailable',
-                                  style: AppTypography.labelMedium.copyWith(
+                              ),
+                              SizedBox(width: compact ? 4 : AppSpacing.sm),
+                              SizedBox(
+                                height: compact ? 30 : 34,
+                                child: ElevatedButton.icon(
+                                  onPressed: product.inStock
+                                      ? () => _addToBag(context, ref)
+                                      : null,
+                                  icon: Icon(
+                                    Icons.shopping_bag_outlined,
+                                    size: compact ? 13 : 14,
                                     color: product.inStock
                                         ? AppColors.cottonWhite
                                         : AppColors.textDisabled,
-                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  label: Text(
+                                    product.inStock
+                                        ? (compact ? 'Add' : 'Add to Bag')
+                                        : 'Out',
+                                    style: AppTypography.labelSmall.copyWith(
+                                      color: product.inStock
+                                          ? AppColors.cottonWhite
+                                          : AppColors.textDisabled,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.earthBrownDark,
+                                    foregroundColor: AppColors.cottonWhite,
+                                    disabledBackgroundColor: AppColors.warmCream,
+                                    disabledForegroundColor:
+                                        AppColors.textDisabled,
+                                    elevation: 0,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: compact ? 8 : AppSpacing.md,
+                                    ),
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: AppSpacing.roundedMd,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
+                            ],
                           ),
-                          const SizedBox(width: AppSpacing.sm),
+                        ] else ...[
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _formatSpecSubtitle(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.textTertiary,
+                                  fontSize: compact ? 11 : null,
+                                ),
+                              ),
+                              SizedBox(height: compact ? 2 : 3),
+                              Text(
+                                product.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    (compact
+                                            ? AppTypography.titleSmall
+                                            : AppTypography.titleLarge)
+                                        .copyWith(
+                                          color: AppColors.deepCharcoal,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                              ),
+                              SizedBox(height: compact ? 2 : 4),
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      CurrencyFormatter.format(product.price),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          (compact
+                                                  ? AppTypography.titleMedium
+                                                  : AppTypography.titleLarge)
+                                              .copyWith(
+                                                color: AppColors.deepCharcoal,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                    ),
+                                  ),
+                                  if (product.hasDiscount) ...[
+                                    const SizedBox(width: AppSpacing.xs),
+                                    Text(
+                                      CurrencyFormatter.format(
+                                        product.compareAtPrice,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.bodySmall.copyWith(
+                                        color: AppColors.textTertiary,
+                                        decoration: TextDecoration.lineThrough,
+                                        fontSize: compact ? 11 : null,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: SizedBox(
+                                  height: compact ? 32 : 36,
+                                  child: ElevatedButton(
+                                    onPressed: product.inStock
+                                        ? () => _addToBag(context, ref)
+                                        : null,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.earthBrownDark,
+                                      foregroundColor: AppColors.cottonWhite,
+                                      disabledBackgroundColor:
+                                          AppColors.warmCream,
+                                      disabledForegroundColor:
+                                          AppColors.textDisabled,
+                                      elevation: 0,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: compact
+                                            ? AppSpacing.xs
+                                            : AppSpacing.sm,
+                                      ),
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: AppSpacing.roundedMd,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      product.inStock
+                                          ? 'Add to Cart'
+                                          : 'Unavailable',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.labelMedium.copyWith(
+                                        color: product.inStock
+                                            ? AppColors.cottonWhite
+                                            : AppColors.textDisabled,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: compact ? 12 : null,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          SizedBox(width: compact ? 6 : AppSpacing.sm),
                           InkWell(
                             onTap: () => ref
                                 .read(wishlistProvider.notifier)
                                 .toggleWishlist(product.id),
                             borderRadius: AppSpacing.roundedMd,
                             child: Container(
-                              width: 36,
-                              height: 36,
+                              width: compact ? 32 : 36,
+                              height: compact ? 32 : 36,
                               decoration: BoxDecoration(
                                 color: AppColors.surface,
                                 borderRadius: AppSpacing.roundedMd,
@@ -443,7 +490,7 @@ class CustomerProductCard extends ConsumerWidget {
                                 isWishlisted
                                     ? Icons.favorite
                                     : Icons.favorite_border,
-                                size: 16,
+                                size: compact ? 15 : 16,
                                 color: isWishlisted
                                     ? AppColors.error
                                     : AppColors.textSecondary,
@@ -455,6 +502,8 @@ class CustomerProductCard extends ConsumerWidget {
                     ],
                   ],
                 ),
+                  );
+                },
               ),
             ),
           ],

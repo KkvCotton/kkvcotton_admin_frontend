@@ -104,8 +104,32 @@ class ApiEndpoints {
   // Storage / Uploads
   static const String fileUpload = '/storage/upload';
 
+  // Notification Management
+  static const String notificationsOverview = '/notifications/overview';
+  static const String notificationAlerts = '/notifications/alerts';
+  static String notificationAlertRead(String key) =>
+      '/notifications/alerts/${Uri.encodeComponent(key)}/read';
+  static const String notificationAlertsReadAll = '/notifications/alerts/read-all';
+  static const String notificationBroadcasts = '/notifications/broadcasts';
+  static String notificationBroadcast(int id) => '/notifications/broadcasts/$id';
+  static String notificationBroadcastSend(int id) =>
+      '/notifications/broadcasts/$id/send';
+  static String notificationBroadcastLogs(int id) =>
+      '/notifications/broadcasts/$id/logs';
+  static String notificationBroadcastRetryFailed(int id) =>
+      '/notifications/broadcasts/$id/retry-failed';
+  static String notificationLogRetry(int logId) =>
+      '/notifications/logs/$logId/retry';
+  static const String notificationTriggers = '/notifications/triggers';
+  static const String notificationTriggersBatch = '/notifications/triggers/batch';
+  static String notificationTrigger(int id) => '/notifications/triggers/$id';
+  static String notificationTriggerStatus(int id) =>
+      '/notifications/triggers/$id/status';
+
   // Customer Portal Endpoints
   static const String customerRegister = '/customer/auth/register';
+  static const String customerNotificationBroadcasts =
+      '/customer/notifications/broadcasts';
   static const String customerLogin = '/customer/auth/login';
   static const String customerForgotPassword = '/customer/auth/forgot-password';
   static const String customerResetPassword = '/customer/auth/reset-password';

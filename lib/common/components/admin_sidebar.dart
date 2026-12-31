@@ -80,6 +80,11 @@ class AdminSidebar extends StatelessWidget {
       route: '/admin/deliveries',
     ),
     NavItemData(
+      title: 'Notification Management',
+      icon: Icons.notifications_none_outlined,
+      route: '/admin/notifications',
+    ),
+    NavItemData(
       title: 'Staff Management',
       icon: Icons.admin_panel_settings_outlined,
       route: '/admin/admin-users',

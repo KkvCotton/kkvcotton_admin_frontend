@@ -7,6 +7,8 @@ import 'package:kkvcotton_admin_frontend/admin/features/categories/data/models/c
 import 'package:kkvcotton_admin_frontend/admin/features/categories/presentation/providers/category_provider.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_pagination_bar.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_row_actions_menu.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dialog.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
@@ -44,8 +46,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
 
     return AdminLayout(
       title: 'Category Management',
-      subtitle:
-          'Organize storefront taxonomy, parent-child hierarchies, display ordering, and SEO metadata.',
+      subtitle: 'Organize storefront taxonomy, parent-child hierarchies, display ordering, and SEO metadata.',
       breadcrumbs: const ['KKV Cotton', 'Catalog', 'Categories'],
       primaryAction: ElevatedButton.icon(
         onPressed: () => context.go('/admin/categories/new'),
@@ -60,9 +61,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
             fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: AppSpacing.roundedMd,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppSpacing.roundedMd),
         ),
       ),
       adminName: authState.admin?.fullName ?? 'Administrator',
@@ -101,11 +100,9 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
       hint: 'Search categories by name or slug...',
       initialValue: filter.search,
       onSearch: (val) {
-        ref.read(categoryFilterProvider.notifier).state =
-            ref.read(categoryFilterProvider).copyWith(
-                  search: val,
-                  page: 0,
-                );
+        ref.read(categoryFilterProvider.notifier).state = ref
+            .read(categoryFilterProvider)
+            .copyWith(search: val, page: 0);
       },
     );
 
@@ -128,12 +125,9 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
         ),
       ],
       onChanged: (val) {
-        ref.read(categoryFilterProvider.notifier).state =
-            ref.read(categoryFilterProvider).copyWith(
-                  hierarchy: val,
-                  clearHierarchy: val == null,
-                  page: 0,
-                );
+        ref.read(categoryFilterProvider.notifier).state = ref
+            .read(categoryFilterProvider)
+            .copyWith(hierarchy: val, clearHierarchy: val == null, page: 0);
       },
     );
 
@@ -156,12 +150,9 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
         ),
       ],
       onChanged: (val) {
-        ref.read(categoryFilterProvider.notifier).state =
-            ref.read(categoryFilterProvider).copyWith(
-                  activeOnly: val,
-                  clearActiveOnly: val == null,
-                  page: 0,
-                );
+        ref.read(categoryFilterProvider.notifier).state = ref
+            .read(categoryFilterProvider)
+            .copyWith(activeOnly: val, clearActiveOnly: val == null, page: 0);
       },
     );
 
@@ -204,8 +195,9 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
           else ...[
             LayoutBuilder(
               builder: (context, constraints) {
-                final tableWidth =
-                    constraints.maxWidth > 820 ? constraints.maxWidth : 820.0;
+                final tableWidth = constraints.maxWidth > 820
+                    ? constraints.maxWidth
+                    : 820.0;
 
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -240,7 +232,10 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
                               Text('Order', style: AppTypography.tableHeader),
                             ),
                             _headerCell(
-                              Text('Category', style: AppTypography.tableHeader),
+                              Text(
+                                'Category',
+                                style: AppTypography.tableHeader,
+                              ),
                             ),
                             _headerCell(
                               Text('Slug', style: AppTypography.tableHeader),
@@ -266,8 +261,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
                               ),
                             ),
                             _headerCell(
-                              Align(
-                                alignment: Alignment.centerRight,
+                              Center(
                                 child: Text(
                                   'Actions',
                                   style: AppTypography.tableHeader,
@@ -286,11 +280,8 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
                 );
               },
             ),
-            if (pagedData.totalPages > 1 ||
-                pagedData.totalElements > categories.length) ...[
-              const Divider(height: 1, color: AppColors.borderSubtle),
-              _buildPaginationFooter(ref, filter, pagedData),
-            ],
+            const Divider(height: 1, color: AppColors.borderSubtle),
+            _buildPaginationFooter(ref, filter, pagedData),
           ],
         ],
       ),
@@ -341,21 +332,22 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
                       border: Border.all(color: AppColors.borderSubtle),
                     ),
                     child:
-                        category.imageUrl != null && category.imageUrl!.isNotEmpty
-                            ? Image.network(
-                                category.imageUrl!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => const Icon(
-                                  Icons.category_outlined,
-                                  size: 20,
-                                  color: AppColors.earthBrown,
-                                ),
-                              )
-                            : const Icon(
-                                Icons.category_outlined,
-                                size: 20,
-                                color: AppColors.earthBrown,
-                              ),
+                        category.imageUrl != null &&
+                            category.imageUrl!.isNotEmpty
+                        ? Image.network(
+                            category.imageUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.category_outlined,
+                              size: 20,
+                              color: AppColors.earthBrown,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.category_outlined,
+                            size: 20,
+                            color: AppColors.earthBrown,
+                          ),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -424,114 +416,39 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
           ),
         ),
 
-        // 7. Actions (Edit + overflow)
+        // 7. Actions (overflow menu)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              PopupMenuButton<String>(
-                icon: const Icon(
-                  Icons.more_vert,
-                  size: 16,
-                  color: AppColors.textSecondary,
+          child: Center(
+            child: AdminRowActionsMenu(
+              tooltip: 'More actions',
+              items: [
+                AdminRowActionItem(
+                  label: 'View Category',
+                  icon: Icons.visibility_outlined,
+                  onTap: () => _showCategoryViewDialog(context, category),
                 ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 32),
-                tooltip: 'More actions',
-                onSelected: (val) async {
-                  if (val == 'view') {
-                    await _showCategoryViewDialog(context, category);
-                  } else if (val == 'edit') {
-                    context.go('/admin/categories/${category.id}/edit');
-                  } else if (val == 'toggle') {
-                    await _toggleCategory(context, ref, category);
-                  } else if (val == 'delete') {
-                    await _deleteCategory(context, ref, category);
-                  }
-                },
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'view',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.visibility_outlined,
-                          size: 16,
-                          color: AppColors.textPrimary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'View Category',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.edit_outlined,
-                          size: 16,
-                          color: AppColors.textPrimary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Edit Category',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'toggle',
-                    child: Row(
-                      children: [
-                        Icon(
-                          category.active
-                              ? Icons.visibility_off_outlined
-                              : Icons.check_circle_outline,
-                          size: 16,
-                          color: AppColors.textPrimary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          category.active ? 'Deactivate' : 'Activate',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.delete_outline,
-                          size: 16,
-                          color: AppColors.error,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Delete Category',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                AdminRowActionItem(
+                  label: 'Edit Category',
+                  icon: Icons.edit_outlined,
+                  onTap: () =>
+                      context.go('/admin/categories/${category.id}/edit'),
+                ),
+                AdminRowActionItem(
+                  label: category.active ? 'Deactivate' : 'Activate',
+                  icon: category.active
+                      ? Icons.visibility_off_outlined
+                      : Icons.check_circle_outline,
+                  onTap: () => _toggleCategory(context, ref, category),
+                ),
+                AdminRowActionItem(
+                  label: 'Delete Category',
+                  icon: Icons.delete_outline,
+                  isDestructive: true,
+                  onTap: () => _deleteCategory(context, ref, category),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -565,9 +482,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
               ),
               const SizedBox(height: 18),
               Text(
-                hasFilters
-                    ? 'No matching categories'
-                    : 'No categories found',
+                hasFilters ? 'No matching categories' : 'No categories found',
                 style: AppTypography.headlineSmall.copyWith(
                   fontWeight: FontWeight.w700,
                   color: AppColors.deepCharcoal,
@@ -646,67 +561,23 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
     CategoryFilterState filter,
     PagedResponse<CategoryModel> pagedData,
   ) {
-    final totalElements = pagedData.totalElements;
-    final currentPage = pagedData.page;
-    final pageSize = pagedData.size > 0 ? pagedData.size : filter.size;
-    final totalPages = pagedData.totalPages > 0 ? pagedData.totalPages : 1;
-
-    final startItem = totalElements == 0 ? 0 : (currentPage * pageSize) + 1;
-    final endItem = ((currentPage + 1) * pageSize) > totalElements
-        ? totalElements
-        : ((currentPage + 1) * pageSize);
-
-    final canPrev = currentPage > 0;
-    final canNext = currentPage < totalPages - 1;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 10,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            'Showing $startItem–$endItem of $totalElements categories',
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              OutlinedButton(
-                onPressed: canPrev
-                    ? () {
-                        ref.read(categoryFilterProvider.notifier).state =
-                            filter.copyWith(page: currentPage - 1);
-                      }
-                    : null,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
-                child: const Text('Previous'),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton(
-                onPressed: canNext
-                    ? () {
-                        ref.read(categoryFilterProvider.notifier).state =
-                            filter.copyWith(page: currentPage + 1);
-                      }
-                    : null,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
-                child: const Text('Next'),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return AdminPaginationBar(
+      currentPage: pagedData.page,
+      totalPages: pagedData.totalPages,
+      totalElements: pagedData.totalElements,
+      pageSize: pagedData.size > 0 ? pagedData.size : filter.size,
+      itemLabel: 'categories',
+      onPageChanged: (page) {
+        ref.read(categoryFilterProvider.notifier).state = filter.copyWith(
+          page: page,
+        );
+      },
+      onPageSizeChanged: (size) {
+        ref.read(categoryFilterProvider.notifier).state = filter.copyWith(
+          size: size,
+          page: 0,
+        );
+      },
     );
   }
 
@@ -744,7 +615,8 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
                           borderRadius: AppSpacing.roundedMd,
                           border: Border.all(color: AppColors.borderSubtle),
                         ),
-                        child: category.imageUrl != null &&
+                        child:
+                            category.imageUrl != null &&
                                 category.imageUrl!.trim().isNotEmpty
                             ? Image.network(
                                 category.imageUrl!,
@@ -857,7 +729,8 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
                               ? category.description!.trim()
                               : 'No description provided.',
                           style: AppTypography.bodySmall.copyWith(
-                            color: (category.description != null &&
+                            color:
+                                (category.description != null &&
                                     category.description!.trim().isNotEmpty)
                                 ? AppColors.textPrimary
                                 : AppColors.textTertiary,
@@ -885,7 +758,8 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
                               const SizedBox(height: 8),
                               _CategoryMetaChip(
                                 label: 'Meta Title',
-                                value: (category.metaTitle != null &&
+                                value:
+                                    (category.metaTitle != null &&
                                         category.metaTitle!.trim().isNotEmpty)
                                     ? category.metaTitle!.trim()
                                     : '—',
@@ -893,7 +767,8 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
                               const SizedBox(height: 8),
                               _CategoryMetaChip(
                                 label: 'Meta Description',
-                                value: (category.metaDescription != null &&
+                                value:
+                                    (category.metaDescription != null &&
                                         category.metaDescription!
                                             .trim()
                                             .isNotEmpty)
@@ -950,9 +825,9 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
       ref.invalidate(categoriesListProvider);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update status: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to update status: $e')));
       }
     }
   }
@@ -1023,10 +898,7 @@ class _CategoryMetaChip extends StatelessWidget {
   final String label;
   final String value;
 
-  const _CategoryMetaChip({
-    required this.label,
-    required this.value,
-  });
+  const _CategoryMetaChip({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -1036,9 +908,7 @@ class _CategoryMetaChip extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppTypography.caption.copyWith(
-            color: AppColors.textSecondary,
-          ),
+          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 2),
         Text(

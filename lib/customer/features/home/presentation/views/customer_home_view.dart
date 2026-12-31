@@ -169,7 +169,7 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              height: isMobile ? 480 : 390,
+              height: isMobile ? 510 : 390,
               child: PageView.builder(
                 controller: _bannerController,
                 itemCount: banners.length * 1000,
@@ -231,11 +231,12 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
     required String targetUrl,
   }) {
     final textBlock = Container(
-      padding: EdgeInsets.all(isMobile ? AppSpacing.lg : AppSpacing.xxl),
+      padding: EdgeInsets.all(isMobile ? AppSpacing.md : AppSpacing.xxl),
       color: AppColors.warmCream,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -251,12 +252,14 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: isMobile ? AppSpacing.sm : AppSpacing.md),
           Text(
             title,
+            maxLines: isMobile ? 2 : 3,
+            overflow: TextOverflow.ellipsis,
             style:
                 (isMobile
-                        ? AppTypography.headlineLarge
+                        ? AppTypography.headlineMedium
                         : AppTypography.displayLarge)
                     .copyWith(
                       color: AppColors.deepCharcoal,
@@ -265,18 +268,18 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
                     ),
           ),
           if (subtitle.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: isMobile ? AppSpacing.xs : AppSpacing.md),
             Text(
               subtitle.trim(),
-              maxLines: 3,
+              maxLines: isMobile ? 2 : 3,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.bodyMedium.copyWith(
                 color: AppColors.textSecondary,
-                height: 1.5,
+                height: 1.45,
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          SizedBox(height: isMobile ? AppSpacing.md : AppSpacing.lg),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
@@ -363,8 +366,13 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(height: 210, child: heroImage),
-                textBlock,
+                SizedBox(height: 180, child: heroImage),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    child: textBlock,
+                  ),
+                ),
               ],
             )
           : SizedBox(
@@ -409,9 +417,9 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
             if (active.isEmpty) {
               return _buildEmptySection('No active categories available.');
             }
-            final displayCats = active.take(8).toList();
+            final displayCats = active.take(4).toList();
             final screenWidth = MediaQuery.of(context).size.width;
-            final cols = screenWidth >= 960 ? 4 : (screenWidth >= 600 ? 2 : 1);
+            final cols = screenWidth >= 960 ? 4 : 2;
 
             return GridView.builder(
               shrinkWrap: true,
@@ -419,12 +427,14 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
               itemCount: displayCats.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: cols,
-                crossAxisSpacing: AppSpacing.md,
-                mainAxisSpacing: AppSpacing.md,
-                childAspectRatio: cols == 1 ? 1.8 : 1.05,
+                crossAxisSpacing: isMobile ? AppSpacing.sm : AppSpacing.md,
+                mainAxisSpacing: isMobile ? AppSpacing.sm : AppSpacing.md,
+                childAspectRatio: isMobile ? 0.92 : 1.05,
               ),
-              itemBuilder: (context, index) =>
-                  _CategoryCard(category: displayCats[index]),
+              itemBuilder: (context, index) => _CategoryCard(
+                category: displayCats[index],
+                isMobile: isMobile,
+              ),
             );
           },
         ),
@@ -459,21 +469,23 @@ class _CustomerHomeViewState extends ConsumerState<CustomerHomeView> {
             if (products.isEmpty) {
               return _buildEmptySection('Products will be available soon.');
             }
+            final displayProducts = products.take(4).toList();
             final screenWidth = MediaQuery.of(context).size.width;
-            final cols = screenWidth >= 1024 ? 4 : (screenWidth >= 640 ? 2 : 1);
+            final cols = screenWidth >= 1024 ? 4 : 2;
+            final isCompact = screenWidth < 640;
 
             return GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: products.length,
+              itemCount: displayProducts.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: cols,
-                crossAxisSpacing: AppSpacing.md,
-                mainAxisSpacing: AppSpacing.md,
-                childAspectRatio: cols == 1 ? 0.95 : 0.72,
+                crossAxisSpacing: isCompact ? AppSpacing.sm : AppSpacing.md,
+                mainAxisSpacing: isCompact ? AppSpacing.sm : AppSpacing.md,
+                childAspectRatio: isCompact ? 0.58 : 0.72,
               ),
               itemBuilder: (context, index) =>
-                  CustomerProductCard(product: products[index]),
+                  CustomerProductCard(product: displayProducts[index]),
             );
           },
         ),
@@ -746,8 +758,12 @@ class _SectionHeader extends StatelessWidget {
 
 class _CategoryCard extends StatelessWidget {
   final CustomerCategory category;
+  final bool isMobile;
 
-  const _CategoryCard({required this.category});
+  const _CategoryCard({
+    required this.category,
+    this.isMobile = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -755,6 +771,86 @@ class _CategoryCard extends StatelessWidget {
     final subtitleText = productCount > 0
         ? '$productCount products'
         : 'Explore weaves';
+    final hasImage =
+        category.imageUrl != null && category.imageUrl!.trim().isNotEmpty;
+
+    if (isMobile) {
+      return InkWell(
+        onTap: () => context.push('/categories/${category.slug}'),
+        borderRadius: AppSpacing.roundedLg,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.md,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: AppSpacing.roundedLg,
+            border: Border.all(color: AppColors.borderSubtle),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 88,
+                height: 88,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.warmCream,
+                  border: Border.all(
+                    color: AppColors.naturalBeige.withValues(alpha: 0.75),
+                    width: 1.5,
+                  ),
+                ),
+                child: ClipOval(
+                  child: hasImage
+                      ? Image.network(
+                          AppConfig.resolveMediaUrl(category.imageUrl!),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const Center(
+                            child: Icon(
+                              Icons.texture,
+                              color: AppColors.earthBrown,
+                              size: 28,
+                            ),
+                          ),
+                        )
+                      : const Center(
+                          child: Icon(
+                            Icons.texture,
+                            color: AppColors.earthBrown,
+                            size: 28,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                category.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppTypography.titleSmall.copyWith(
+                  color: AppColors.deepCharcoal,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitleText,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppTypography.captionSmall.copyWith(
+                  color: AppColors.textTertiary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return InkWell(
       onTap: () => context.push('/categories/${category.slug}'),
@@ -772,9 +868,7 @@ class _CategoryCard extends StatelessWidget {
             Expanded(
               child: Container(
                 color: AppColors.warmCream,
-                child:
-                    (category.imageUrl != null &&
-                        category.imageUrl!.trim().isNotEmpty)
+                child: hasImage
                     ? Image.network(
                         AppConfig.resolveMediaUrl(category.imageUrl!),
                         fit: BoxFit.cover,

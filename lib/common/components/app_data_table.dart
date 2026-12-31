@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
+import 'admin_pagination_bar.dart';
 import 'empty_state_view.dart';
 import 'loading_indicator.dart';
 
@@ -19,6 +20,7 @@ class AppDataTable<T> extends StatefulWidget {
   final int totalElements;
   final int pageSize;
   final ValueChanged<int>? onPageChanged;
+  final ValueChanged<int>? onPageSizeChanged;
   final Widget? headerAction;
   final Widget? searchWidget;
   final Widget? filterWidget;
@@ -42,6 +44,7 @@ class AppDataTable<T> extends StatefulWidget {
     this.totalElements = 0,
     this.pageSize = 10,
     this.onPageChanged,
+    this.onPageSizeChanged,
     this.headerAction,
     this.searchWidget,
     this.filterWidget,
@@ -254,12 +257,26 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          // Range & Total Elements
-          Text(
-            widget.totalElements == 0
-                ? 'No records found'
-                : 'Showing $startItem to $endItem of ${widget.totalElements} entries',
-            style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+          // Range & Total Elements + Page Size Selector
+          Wrap(
+            spacing: 14,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                widget.totalElements == 0
+                    ? 'No records found'
+                    : 'Showing $startItem to $endItem of ${widget.totalElements} entries',
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              if (widget.onPageSizeChanged != null)
+                AdminPageSizeSelector(
+                  value: widget.pageSize > 0 ? widget.pageSize : 10,
+                  onChanged: widget.onPageSizeChanged!,
+                ),
+            ],
           ),
 
           // Page Buttons Row

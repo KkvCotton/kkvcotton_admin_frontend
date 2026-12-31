@@ -6,6 +6,8 @@ import 'package:kkvcotton_admin_frontend/admin/features/traceability/data/models
 import 'package:kkvcotton_admin_frontend/admin/features/traceability/presentation/providers/traceability_provider.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_pagination_bar.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_row_actions_menu.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
 import 'package:kkvcotton_admin_frontend/common/components/error_state_view.dart';
@@ -173,8 +175,10 @@ class _TraceabilityViewState extends ConsumerState<TraceabilityView> {
       hint: 'Search Lot ID, Farm Origin, or SKU...',
       initialValue: filter.search,
       onSearch: (val) {
-        ref.read(traceabilityFilterProvider.notifier).state = filter
-            .copyWith(search: val, page: 0);
+        ref.read(traceabilityFilterProvider.notifier).state = filter.copyWith(
+          search: val,
+          page: 0,
+        );
       },
     );
 
@@ -210,10 +214,7 @@ class _TraceabilityViewState extends ConsumerState<TraceabilityView> {
       items: [
         const DropdownMenuItem<String?>(
           value: null,
-          child: Text(
-            'All Certifications',
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Text('All Certifications', overflow: TextOverflow.ellipsis),
         ),
         for (final cert in CertificationOption.all)
           DropdownMenuItem<String?>(
@@ -249,30 +250,6 @@ class _TraceabilityViewState extends ConsumerState<TraceabilityView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                Text(
-                  'Raw-to-Product Lifecycle Batches',
-                  style: AppTypography.titleLarge.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.deepCharcoal,
-                  ),
-                ),
-                Text(
-                  'Showing ${lots.length} of ${pagedData.totalElements} ${pagedData.totalElements == 1 ? 'lot' : 'lots'}',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
           if (lots.isEmpty)
             _buildEmptyState(context, filter)
           else ...[
@@ -295,7 +272,7 @@ class _TraceabilityViewState extends ConsumerState<TraceabilityView> {
                         2: FlexColumnWidth(1.8),
                         3: FlexColumnWidth(1.4),
                         4: FlexColumnWidth(1.4),
-                        5: FixedColumnWidth(156),
+                        5: FixedColumnWidth(84),
                       },
                       border: const TableBorder(
                         top: BorderSide(color: AppColors.borderSubtle),
@@ -316,7 +293,7 @@ class _TraceabilityViewState extends ConsumerState<TraceabilityView> {
                             _TableHeaderCell(label: 'Certification'),
                             _TableHeaderCell(
                               label: 'Actions',
-                              alignment: Alignment.centerRight,
+                              alignment: Alignment.center,
                             ),
                           ],
                         ),
@@ -327,8 +304,7 @@ class _TraceabilityViewState extends ConsumerState<TraceabilityView> {
                 );
               },
             ),
-            if (pagedData.totalPages > 1)
-              _buildPaginationFooter(filter, pagedData),
+            _buildPaginationFooter(filter, pagedData),
           ],
         ],
       ),
@@ -420,57 +396,24 @@ class _TraceabilityViewState extends ConsumerState<TraceabilityView> {
 
         // 6. Actions
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: usePrimaryRecordButton
-                ? ElevatedButton(
-                    onPressed: () => context.go(
-                      '/admin/traceability/${lot.id}/record-stage',
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.earthBrownDark,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 14,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      textStyle: AppTypography.labelSmall.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: AppSpacing.roundedMd,
-                      ),
-                    ),
-                    child: const Text('Record Stage'),
-                  )
-                : OutlinedButton(
-                    onPressed: () =>
-                        context.go('/admin/traceability/${lot.id}'),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surface,
-                      foregroundColor: AppColors.deepCharcoal,
-                      side: const BorderSide(color: AppColors.border),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 14,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      textStyle: AppTypography.labelSmall.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.deepCharcoal,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: AppSpacing.roundedMd,
-                      ),
-                    ),
-                    child: const Text('View Lifecycle'),
-                  ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Center(
+            child: AdminRowActionsMenu(
+              items: [
+                AdminRowActionItem(
+                  label: 'View Lifecycle',
+                  icon: Icons.visibility_outlined,
+                  onTap: () => context.go('/admin/traceability/${lot.id}'),
+                ),
+                AdminRowActionItem(
+                  label: 'Record Stage',
+                  icon: Icons.add_task_outlined,
+                  enabled: usePrimaryRecordButton,
+                  onTap: () =>
+                      context.go('/admin/traceability/${lot.id}/record-stage'),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -608,45 +551,24 @@ class _TraceabilityViewState extends ConsumerState<TraceabilityView> {
     TraceabilityFilterState filter,
     PagedResponse<CottonLotModel> pagedData,
   ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Page ${pagedData.page + 1} of ${pagedData.totalPages} · ${pagedData.totalElements} total lots',
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          Row(
-            children: [
-              OutlinedButton(
-                onPressed: pagedData.first
-                    ? null
-                    : () {
-                        ref.read(traceabilityFilterProvider.notifier).state =
-                            filter.copyWith(page: pagedData.page - 1);
-                      },
-                child: const Text('Previous'),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton(
-                onPressed: pagedData.last
-                    ? null
-                    : () {
-                        ref.read(traceabilityFilterProvider.notifier).state =
-                            filter.copyWith(page: pagedData.page + 1);
-                      },
-                child: const Text('Next'),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return AdminPaginationBar(
+      currentPage: pagedData.page,
+      totalPages: pagedData.totalPages,
+      totalElements: pagedData.totalElements,
+      pageSize: pagedData.size > 0 ? pagedData.size : filter.size,
+      itemLabel: 'lots',
+      showTopBorder: true,
+      onPageChanged: (page) {
+        ref.read(traceabilityFilterProvider.notifier).state = filter.copyWith(
+          page: page,
+        );
+      },
+      onPageSizeChanged: (size) {
+        ref.read(traceabilityFilterProvider.notifier).state = filter.copyWith(
+          size: size,
+          page: 0,
+        );
+      },
     );
   }
 }

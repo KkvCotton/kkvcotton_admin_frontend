@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:kkvcotton_admin_frontend/admin/features/notifications/data/models/notification_model.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/orders/data/models/order_model.dart';
+import 'package:kkvcotton_admin_frontend/core/constants/api_endpoints.dart';
 import 'package:kkvcotton_admin_frontend/core/utils/responsive_layout.dart';
 import 'package:kkvcotton_admin_frontend/customer/core/layout/customer_scaffold.dart';
 import 'package:kkvcotton_admin_frontend/customer/core/network/customer_api_client.dart';
@@ -28,6 +30,7 @@ class _CustomerNotificationItem {
   final _NotificationFilter category;
   final String actionLabel;
   final String targetRoute;
+  final String? imageUrl;
 
   const _CustomerNotificationItem({
     required this.id,
@@ -39,6 +42,7 @@ class _CustomerNotificationItem {
     required this.category,
     required this.actionLabel,
     required this.targetRoute,
+    this.imageUrl,
   });
 }
 
@@ -50,6 +54,30 @@ final _latestPassportNotificationProvider =
         .getTraceabilityPassport();
   } catch (_) {
     return null;
+  }
+});
+
+final _storefrontBroadcastsProvider =
+    FutureProvider.autoDispose<List<NotificationBroadcastModel>>((ref) async {
+  try {
+    final res = await ref
+        .read(customerApiClientProvider)
+        .get<List<NotificationBroadcastModel>>(
+          ApiEndpoints.customerNotificationBroadcasts,
+          fromJson: (raw) {
+            final list = raw as List<dynamic>;
+            return list
+                .map(
+                  (e) => NotificationBroadcastModel.fromJson(
+                    e as Map<String, dynamic>,
+                  ),
+                )
+                .toList();
+          },
+        );
+    return res.data ?? const [];
+  } catch (_) {
+    return const [];
   }
 });
 
@@ -101,8 +129,37 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
     required CustomerCottonLotPassport? latestPassport,
     required List<CustomerProduct> catalogProducts,
     required Set<int> wishlistIds,
+    required List<NotificationBroadcastModel> broadcasts,
   }) {
     final List<_CustomerNotificationItem> items = [];
+
+    for (final b in broadcasts) {
+      final target = (b.targetRoute != null && b.targetRoute!.trim().isNotEmpty)
+          ? b.targetRoute!.trim()
+          : '/products';
+      final isRestockOrOffer =
+          b.category == 'RESTOCK' || b.category == 'OFFERS';
+      items.add(
+        _CustomerNotificationItem(
+          id: 'broadcast_${b.id}',
+          title: b.title,
+          message: b.message,
+          timestamp: b.sentAt ?? b.createdAt,
+          icon: b.category == 'TRACEABILITY'
+              ? Icons.verified_outlined
+              : (isRestockOrOffer
+                    ? Icons.campaign_outlined
+                    : Icons.notifications_active_outlined),
+          isSuccessStyle: b.category == 'TRACEABILITY',
+          category: isRestockOrOffer
+              ? _NotificationFilter.wishlistAndRestocks
+              : _NotificationFilter.ordersAndDelivery,
+          actionLabel: 'Explore',
+          targetRoute: target,
+          imageUrl: b.imageUrl,
+        ),
+      );
+    }
 
     for (final order in orders) {
       final effectiveStatus =
@@ -212,6 +269,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
     final isMobile = ResponsiveLayout.isMobile(context);
     final ordersAsync = ref.watch(customerMyOrdersProvider);
     final passportAsync = ref.watch(_latestPassportNotificationProvider);
+    final broadcastsAsync = ref.watch(_storefrontBroadcastsProvider);
     final productsAsync =
         ref.watch(customerProductsProvider(const ProductFilterParams(size: 60)));
     final wishlistIds = ref.watch(wishlistProvider);
@@ -224,6 +282,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
       latestPassport: passportAsync.valueOrNull,
       catalogProducts: productsAsync.valueOrNull ?? const [],
       wishlistIds: wishlistIds,
+      broadcasts: broadcastsAsync.valueOrNull ?? const [],
     );
 
     final filteredItems = _filter == _NotificationFilter.all
@@ -553,6 +612,28 @@ class _NotificationCard extends StatelessWidget {
                         color: AppColors.textTertiary,
                       ),
                     ),
+                    if (item.imageUrl != null &&
+                        item.imageUrl!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      ClipRRect(
+                        borderRadius: AppSpacing.roundedMd,
+                        child: item.imageUrl!.startsWith('assets/')
+                            ? Image.asset(
+                                item.imageUrl!,
+                                height: 150,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                              )
+                            : Image.network(
+                                item.imageUrl!,
+                                height: 150,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) =>
+                                    const SizedBox.shrink(),
+                              ),
+                      ),
+                    ],
                     if (isMobile) ...[
                       const SizedBox(height: AppSpacing.md),
                       actionButton,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_row_actions_menu.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
@@ -25,7 +26,7 @@ class AdminUsersView extends ConsumerWidget {
     2: FlexColumnWidth(1.15),
     3: FlexColumnWidth(1.25),
     4: FlexColumnWidth(0.95),
-    5: FixedColumnWidth(96),
+    5: FixedColumnWidth(64),
   };
 
   @override
@@ -100,10 +101,14 @@ class AdminUsersView extends ConsumerWidget {
               currentPage: pagedData.page,
               totalPages: pagedData.totalPages,
               totalElements: pagedData.totalElements,
-              pageSize: pagedData.size,
+              pageSize: pagedData.size > 0 ? pagedData.size : filter.size,
               onPageChanged: (newPage) {
                 ref.read(adminUserFilterProvider.notifier).state =
                     filter.copyWith(page: newPage);
+              },
+              onPageSizeChanged: (newSize) {
+                ref.read(adminUserFilterProvider.notifier).state =
+                    filter.copyWith(size: newSize, page: 0);
               },
               emptyTitle: 'No Staff Accounts Found',
               emptyMessage: 'No administrative staff accounts were found.',
@@ -204,56 +209,52 @@ class AdminUsersView extends ConsumerWidget {
 
         // Actions
         DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.textSecondary),
-                tooltip: 'Edit Staff Permissions',
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.all(4),
-                onPressed: () async {
-                  final rolesList = await ref.read(systemRolesProvider.future);
-                  if (context.mounted) {
-                    final updated = await AdminUserFormDialog.show(
-                      context,
-                      existingUser: user,
-                      availableRoles: rolesList,
-                      onSave: (data) async {
-                        final repo = ref.read(adminUserRepositoryProvider);
-                        await repo.updateAdminUser(user.id, data);
-                      },
-                    );
-                    if (updated == true) {
-                      ref.invalidate(adminUsersListProvider);
-                    }
-                  }
-                },
-              ),
-              IconButton(
-                icon: Icon(
-                  user.active ? Icons.toggle_on : Icons.toggle_off,
-                  size: 24,
-                  color: user.active ? AppColors.success : AppColors.textTertiary,
-                ),
-                tooltip: user.active ? 'Deactivate Access' : 'Activate Access',
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.all(4),
-                onPressed: () async {
-                  final repo = ref.read(adminUserRepositoryProvider);
-                  try {
-                    await repo.toggleAdminStatus(user.id, !user.active);
-                    ref.invalidate(adminUsersListProvider);
-                  } catch (e) {
+          Center(
+            child: AdminRowActionsMenu(
+              items: [
+                AdminRowActionItem(
+                  label: 'Edit Permissions',
+                  icon: Icons.edit_outlined,
+                  onTap: () async {
+                    final rolesList = await ref.read(systemRolesProvider.future);
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to update status: $e')),
+                      final updated = await AdminUserFormDialog.show(
+                        context,
+                        existingUser: user,
+                        availableRoles: rolesList,
+                        onSave: (data) async {
+                          final repo = ref.read(adminUserRepositoryProvider);
+                          await repo.updateAdminUser(user.id, data);
+                        },
                       );
+                      if (updated == true) {
+                        ref.invalidate(adminUsersListProvider);
+                      }
                     }
-                  }
-                },
-              ),
-            ],
+                  },
+                ),
+                AdminRowActionItem(
+                  label: user.active ? 'Deactivate Access' : 'Activate Access',
+                  icon: user.active
+                      ? Icons.visibility_off_outlined
+                      : Icons.check_circle_outline,
+                  isDestructive: user.active,
+                  onTap: () async {
+                    final repo = ref.read(adminUserRepositoryProvider);
+                    try {
+                      await repo.toggleAdminStatus(user.id, !user.active);
+                      ref.invalidate(adminUsersListProvider);
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Failed to update status: $e')),
+                        );
+                      }
+                    }
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ],

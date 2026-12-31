@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 // Admin Imports
+import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/admin_users/presentation/views/admin_users_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/auth/presentation/providers/auth_provider.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/auth/presentation/views/forgot_password_view.dart';
@@ -18,6 +19,13 @@ import 'package:kkvcotton_admin_frontend/admin/features/customers/presentation/v
 import 'package:kkvcotton_admin_frontend/admin/features/dashboard/presentation/views/dashboard_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/deliveries/presentation/views/deliveries_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/deliveries/presentation/views/delivery_detail_view.dart';
+import 'package:kkvcotton_admin_frontend/admin/features/notifications/presentation/views/broadcast_delivery_logs_view.dart';
+import 'package:kkvcotton_admin_frontend/admin/features/notifications/presentation/views/notification_form_view.dart';
+import 'package:kkvcotton_admin_frontend/admin/features/notifications/presentation/views/notification_triggers_view.dart';
+import 'package:kkvcotton_admin_frontend/admin/features/notifications/presentation/views/notifications_view.dart'
+    as admin_notif;
+import 'package:kkvcotton_admin_frontend/admin/features/notifications/presentation/views/trigger_form_view.dart';
+import 'package:kkvcotton_admin_frontend/admin/features/notifications/presentation/views/trigger_template_edit_view.dart';
 import 'package:kkvcotton_admin_frontend/admin/features/orders/presentation/views/order_detail_view.dart'
     as admin_ord;
 import 'package:kkvcotton_admin_frontend/admin/features/orders/presentation/views/orders_view.dart';
@@ -422,11 +430,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      GoRoute(
-        path: '/admin/dashboard',
-        pageBuilder: (context, state) =>
-            _buildSmoothPage(state, const DashboardView()),
-      ),
+      ShellRoute(
+        builder: (context, state, child) => AdminShellScaffold(child: child),
+        routes: [
+          GoRoute(
+            path: '/admin/dashboard',
+            pageBuilder: (context, state) =>
+                _buildSmoothPage(state, const DashboardView()),
+          ),
       GoRoute(
         path: '/admin/banners',
         pageBuilder: (context, state) =>
@@ -633,6 +644,73 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
+        path: '/admin/notifications',
+        pageBuilder: (context, state) =>
+            _buildSmoothPage(state, const admin_notif.NotificationsManagementView()),
+        routes: [
+          GoRoute(
+            path: 'new',
+            pageBuilder: (context, state) => _buildSmoothPage(
+              state,
+              const NotificationFormView(),
+              slide: true,
+            ),
+          ),
+          GoRoute(
+            path: 'triggers',
+            pageBuilder: (context, state) => _buildSmoothPage(
+              state,
+              const NotificationTriggersView(),
+              slide: true,
+            ),
+            routes: [
+              GoRoute(
+                path: 'new',
+                pageBuilder: (context, state) => _buildSmoothPage(
+                  state,
+                  const TriggerFormView(),
+                  slide: true,
+                ),
+              ),
+              GoRoute(
+                path: ':id/template',
+                pageBuilder: (context, state) {
+                  final id =
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+                  return _buildSmoothPage(
+                    state,
+                    TriggerTemplateEditView(triggerId: id),
+                    slide: true,
+                  );
+                },
+              ),
+            ],
+          ),
+          GoRoute(
+            path: ':id/edit',
+            pageBuilder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '');
+              return _buildSmoothPage(
+                state,
+                NotificationFormView(broadcastId: id),
+                slide: true,
+              );
+            },
+          ),
+          GoRoute(
+            path: ':id/logs',
+            pageBuilder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+              return _buildSmoothPage(
+                state,
+                BroadcastDeliveryLogsView(broadcastId: id),
+                slide: true,
+              );
+            },
+          ),
+        ],
+      ),
+      GoRoute(
         path: '/admin/admin-users',
         pageBuilder: (context, state) =>
             _buildSmoothPage(state, const AdminUsersView()),
@@ -641,6 +719,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/admin/settings',
         pageBuilder: (context, state) =>
             _buildSmoothPage(state, const admin_set.SettingsView()),
+      ),
+        ],
       ),
     ],
   );

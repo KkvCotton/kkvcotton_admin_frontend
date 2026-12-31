@@ -22,14 +22,15 @@ class AppDropdown<T> extends StatelessWidget {
     this.hint,
     this.hintWidget,
     this.width,
-    this.height = 44,
+    this.height = 36,
     this.prefixIcon,
     this.isExpanded = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final effectiveHint = hintWidget ??
+    final effectiveHint =
+        hintWidget ??
         (hint != null
             ? Text(
                 hint!,
@@ -54,9 +55,7 @@ class AppDropdown<T> extends StatelessWidget {
           size: 20,
           color: AppColors.textSecondary,
         ),
-        style: AppTypography.searchSmall.copyWith(
-          color: AppColors.textPrimary,
-        ),
+        style: AppTypography.searchSmall.copyWith(color: AppColors.textPrimary),
         hint: effectiveHint,
       ),
     );
@@ -155,8 +154,8 @@ class AppFormDropdown<T> extends StatelessWidget {
             fillColor: AppColors.surface,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 12,
+              horizontal: 12,
+              vertical: 10,
             ),
             border: OutlineInputBorder(
               borderRadius: AppSpacing.roundedMd,

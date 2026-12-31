@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_row_actions_menu.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_status_badge.dart';
@@ -26,7 +27,7 @@ class CustomersView extends ConsumerWidget {
     3: FlexColumnWidth(1.0),
     4: FlexColumnWidth(1.25),
     5: FlexColumnWidth(0.95),
-    6: FixedColumnWidth(96),
+    6: FixedColumnWidth(64),
   };
 
   @override
@@ -51,8 +52,8 @@ class CustomersView extends ConsumerWidget {
               hint: 'Search by name, email, or mobile...',
               initialValue: filter.search,
               onSearch: (val) {
-                ref.read(customerFilterProvider.notifier).state =
-                    filter.copyWith(search: val, page: 0);
+                ref.read(customerFilterProvider.notifier).state = filter
+                    .copyWith(search: val, page: 0);
               },
             ),
           ),
@@ -84,14 +85,17 @@ class CustomersView extends ConsumerWidget {
               currentPage: pagedData.page,
               totalPages: pagedData.totalPages,
               totalElements: pagedData.totalElements,
-              pageSize: pagedData.size,
+              pageSize: pagedData.size > 0 ? pagedData.size : filter.size,
               onPageChanged: (newPage) {
-                ref.read(customerFilterProvider.notifier).state =
-                    filter.copyWith(page: newPage);
+                ref.read(customerFilterProvider.notifier).state = filter
+                    .copyWith(page: newPage);
+              },
+              onPageSizeChanged: (newSize) {
+                ref.read(customerFilterProvider.notifier).state = filter
+                    .copyWith(size: newSize, page: 0);
               },
               emptyTitle: 'No Customers Found',
-              emptyMessage:
-                  'No registered customer accounts were found matching your criteria.',
+              emptyMessage: 'No registered customer accounts were found matching your criteria.',
             ),
           ),
         ],
@@ -111,7 +115,11 @@ class CustomersView extends ConsumerWidget {
     ];
   }
 
-  DataRow _buildRow(BuildContext context, WidgetRef ref, CustomerModel customer) {
+  DataRow _buildRow(
+    BuildContext context,
+    WidgetRef ref,
+    CustomerModel customer,
+  ) {
     return DataRow(
       cells: [
         // Name & Email
@@ -122,8 +130,12 @@ class CustomersView extends ConsumerWidget {
                 radius: 16,
                 backgroundColor: AppColors.warmCream,
                 child: Text(
-                  customer.firstName.isNotEmpty ? customer.firstName[0].toUpperCase() : 'C',
-                  style: AppTypography.avatarInitials.copyWith(color: AppColors.deepCharcoal),
+                  customer.firstName.isNotEmpty
+                      ? customer.firstName[0].toUpperCase()
+                      : 'C',
+                  style: AppTypography.avatarInitials.copyWith(
+                    color: AppColors.deepCharcoal,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -153,13 +165,14 @@ class CustomersView extends ConsumerWidget {
         ),
 
         // Phone
-        DataCell(
-          Text(customer.phoneNumber, style: AppTypography.codeMedium),
-        ),
+        DataCell(Text(customer.phoneNumber, style: AppTypography.codeMedium)),
 
         // Registration Date
         DataCell(
-          Text(DateFormatter.formatDate(customer.createdAt), style: AppTypography.tableCellSecondary),
+          Text(
+            DateFormatter.formatDate(customer.createdAt),
+            style: AppTypography.tableCellSecondary,
+          ),
         ),
 
         // Total Orders
@@ -170,7 +183,10 @@ class CustomersView extends ConsumerWidget {
               color: AppColors.warmCream,
               borderRadius: AppSpacing.roundedSm,
             ),
-            child: Text('${customer.totalOrders} orders', style: AppTypography.captionBold),
+            child: Text(
+              '${customer.totalOrders} orders',
+              style: AppTypography.captionBold,
+            ),
           ),
         ),
 
@@ -187,40 +203,43 @@ class CustomersView extends ConsumerWidget {
 
         // Actions
         DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.textSecondary),
-                tooltip: 'View Profile & Orders',
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/admin/customers/${customer.id}'),
-              ),
-              IconButton(
-                icon: Icon(
-                  customer.active ? Icons.toggle_on : Icons.toggle_off,
-                  size: 24,
-                  color: customer.active ? AppColors.success : AppColors.textTertiary,
+          Center(
+            child: AdminRowActionsMenu(
+              items: [
+                AdminRowActionItem(
+                  label: 'View Profile & Orders',
+                  icon: Icons.visibility_outlined,
+                  onTap: () => context.go('/admin/customers/${customer.id}'),
                 ),
-                tooltip: customer.active ? 'Deactivate Customer' : 'Activate Customer',
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.all(4),
-                onPressed: () async {
-                  final repo = ref.read(customerRepositoryProvider);
-                  try {
-                    await repo.toggleCustomerStatus(customer.id, !customer.active);
-                    ref.invalidate(customersListProvider);
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to update status: $e')),
+                AdminRowActionItem(
+                  label: customer.active
+                      ? 'Deactivate Customer'
+                      : 'Activate Customer',
+                  icon: customer.active
+                      ? Icons.visibility_off_outlined
+                      : Icons.check_circle_outline,
+                  isDestructive: customer.active,
+                  onTap: () async {
+                    final repo = ref.read(customerRepositoryProvider);
+                    try {
+                      await repo.toggleCustomerStatus(
+                        customer.id,
+                        !customer.active,
                       );
+                      ref.invalidate(customersListProvider);
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Failed to update status: $e'),
+                          ),
+                        );
+                      }
                     }
-                  }
-                },
-              ),
-            ],
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ],

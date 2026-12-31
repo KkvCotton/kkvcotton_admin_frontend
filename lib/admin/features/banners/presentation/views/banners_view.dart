@@ -7,6 +7,8 @@ import 'package:kkvcotton_admin_frontend/admin/features/banners/data/models/bann
 import 'package:kkvcotton_admin_frontend/admin/features/banners/presentation/providers/banner_provider.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_pagination_bar.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_row_actions_menu.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_button.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dialog.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
@@ -305,8 +307,7 @@ class _BannersViewState extends ConsumerState<BannersView> {
                               ),
                             ),
                             _headerCell(
-                              Align(
-                                alignment: Alignment.centerRight,
+                              Center(
                                 child: Text(
                                   'Actions',
                                   style: AppTypography.tableHeader,
@@ -325,11 +326,8 @@ class _BannersViewState extends ConsumerState<BannersView> {
                 );
               },
             ),
-            if (pagedData.totalPages > 1 ||
-                pagedData.totalElements > banners.length) ...[
-              const Divider(height: 1, color: AppColors.borderSubtle),
-              _buildPaginationFooter(filter, pagedData),
-            ],
+            const Divider(height: 1, color: AppColors.borderSubtle),
+            _buildPaginationFooter(filter, pagedData),
           ],
         ],
       ),
@@ -454,114 +452,38 @@ class _BannersViewState extends ConsumerState<BannersView> {
           child: Center(child: _buildStatusPill(banner.computedStatus)),
         ),
 
-        // 6. Actions (Edit button + quick menu)
+        // 6. Actions (overflow menu)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              PopupMenuButton<String>(
-                icon: const Icon(
-                  Icons.more_vert,
-                  size: 16,
-                  color: AppColors.textSecondary,
+          child: Center(
+            child: AdminRowActionsMenu(
+              tooltip: 'More actions',
+              items: [
+                AdminRowActionItem(
+                  label: 'View Banner',
+                  icon: Icons.visibility_outlined,
+                  onTap: () => _showBannerViewDialog(context, banner),
                 ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 32),
-                tooltip: 'More actions',
-                onSelected: (val) async {
-                  if (val == 'view') {
-                    await _showBannerViewDialog(context, banner);
-                  } else if (val == 'edit') {
-                    context.go('/admin/banners/${banner.id}/edit');
-                  } else if (val == 'toggle') {
-                    await _toggleBanner(banner);
-                  } else if (val == 'delete') {
-                    await _deleteBanner(context, banner);
-                  }
-                },
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'view',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.visibility_outlined,
-                          size: 16,
-                          color: AppColors.textPrimary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'View Banner',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.edit_outlined,
-                          size: 16,
-                          color: AppColors.textPrimary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Edit Banner',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'toggle',
-                    child: Row(
-                      children: [
-                        Icon(
-                          banner.active
-                              ? Icons.visibility_off_outlined
-                              : Icons.check_circle_outline,
-                          size: 16,
-                          color: AppColors.textPrimary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          banner.active ? 'Deactivate' : 'Activate',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.delete_outline,
-                          size: 16,
-                          color: AppColors.error,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Delete Banner',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                AdminRowActionItem(
+                  label: 'Edit Banner',
+                  icon: Icons.edit_outlined,
+                  onTap: () => context.go('/admin/banners/${banner.id}/edit'),
+                ),
+                AdminRowActionItem(
+                  label: banner.active ? 'Deactivate' : 'Activate',
+                  icon: banner.active
+                      ? Icons.visibility_off_outlined
+                      : Icons.check_circle_outline,
+                  onTap: () => _toggleBanner(banner),
+                ),
+                AdminRowActionItem(
+                  label: 'Delete Banner',
+                  icon: Icons.delete_outline,
+                  isDestructive: true,
+                  onTap: () => _deleteBanner(context, banner),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -701,67 +623,23 @@ class _BannersViewState extends ConsumerState<BannersView> {
     BannerFilterState filter,
     PagedResponse<BannerModel> pagedData,
   ) {
-    final totalElements = pagedData.totalElements;
-    final currentPage = pagedData.page;
-    final pageSize = pagedData.size > 0 ? pagedData.size : filter.size;
-    final totalPages = pagedData.totalPages > 0 ? pagedData.totalPages : 1;
-
-    final startItem = totalElements == 0 ? 0 : (currentPage * pageSize) + 1;
-    final endItem = ((currentPage + 1) * pageSize) > totalElements
-        ? totalElements
-        : ((currentPage + 1) * pageSize);
-
-    final canPrev = currentPage > 0;
-    final canNext = currentPage < totalPages - 1;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 10,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            'Showing $startItem–$endItem of $totalElements banners',
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              OutlinedButton(
-                onPressed: canPrev
-                    ? () {
-                        ref.read(bannerFilterProvider.notifier).state = filter
-                            .copyWith(page: currentPage - 1);
-                      }
-                    : null,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
-                child: const Text('Previous'),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton(
-                onPressed: canNext
-                    ? () {
-                        ref.read(bannerFilterProvider.notifier).state = filter
-                            .copyWith(page: currentPage + 1);
-                      }
-                    : null,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
-                child: const Text('Next'),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return AdminPaginationBar(
+      currentPage: pagedData.page,
+      totalPages: pagedData.totalPages,
+      totalElements: pagedData.totalElements,
+      pageSize: pagedData.size > 0 ? pagedData.size : filter.size,
+      itemLabel: 'banners',
+      onPageChanged: (page) {
+        ref.read(bannerFilterProvider.notifier).state = filter.copyWith(
+          page: page,
+        );
+      },
+      onPageSizeChanged: (size) {
+        ref.read(bannerFilterProvider.notifier).state = filter.copyWith(
+          size: size,
+          page: 0,
+        );
+      },
     );
   }
 

@@ -13,7 +13,8 @@ class AppConfig {
       'https://kkvcotton-admin-backend.onrender.com/api/v1';
 
   // Overridable at compile/run time via:
-  // flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8100/api/v1
+  // flutter run --dart-define=API_BASE_URL=http://192.168.1.39:8100/api/v1
+  // For USB Android devices/emulators using localApiBaseUrl, run: adb reverse tcp:8100 tcp:8100
   static const String _envApiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
   static String get apiBaseUrl {

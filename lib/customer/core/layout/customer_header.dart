@@ -35,6 +35,7 @@ class CustomerHeader extends ConsumerWidget implements PreferredSizeWidget {
     final auth = ref.watch(customerAuthProvider);
 
     if (!isDesktop) {
+      final canPop = context.canPop();
       return AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
@@ -44,12 +45,21 @@ class CustomerHeader extends ConsumerWidget implements PreferredSizeWidget {
           preferredSize: const Size.fromHeight(1),
           child: Container(height: 1, color: AppColors.borderSubtle),
         ),
-        leading: Builder(
-          builder: (ctx) => IconButton(
-            icon: const Icon(Icons.menu, color: AppColors.deepCharcoal),
-            onPressed: () => Scaffold.of(ctx).openDrawer(),
-          ),
-        ),
+        leading: canPop
+            ? IconButton(
+                icon: const Icon(
+                  Icons.arrow_back,
+                  color: AppColors.deepCharcoal,
+                ),
+                tooltip: 'Back',
+                onPressed: () => context.pop(),
+              )
+            : Builder(
+                builder: (ctx) => IconButton(
+                  icon: const Icon(Icons.menu, color: AppColors.deepCharcoal),
+                  onPressed: () => Scaffold.of(ctx).openDrawer(),
+                ),
+              ),
         title: InkWell(
           onTap: () => context.go('/'),
           borderRadius: AppSpacing.roundedSm,
@@ -312,19 +322,21 @@ class _HeaderIconAction extends StatelessWidget {
                 borderRadius: AppSpacing.roundedMd,
                 border: Border.all(color: AppColors.borderSubtle),
               ),
-              child: Icon(
-                icon,
-                size: 18,
-                color: AppColors.deepCharcoal,
-              ),
+              child: Icon(icon, size: 18, color: AppColors.deepCharcoal),
             ),
             if (badgeCount > 0)
               Positioned(
                 top: -5,
                 right: -5,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 1,
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 18,
+                    minHeight: 18,
+                  ),
                   decoration: const BoxDecoration(
                     color: AppColors.deepCharcoal,
                     shape: BoxShape.circle,
@@ -397,7 +409,9 @@ class _NavLink extends StatelessWidget {
           label,
           style: AppTypography.titleMedium.copyWith(
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected ? AppColors.deepCharcoal : AppColors.textSecondary,
+            color: isSelected
+                ? AppColors.deepCharcoal
+                : AppColors.textSecondary,
           ),
         ),
       ),

@@ -9,10 +9,7 @@ import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
 class ServiceStatusBannerOverlay extends ConsumerWidget {
   final Widget child;
 
-  const ServiceStatusBannerOverlay({
-    super.key,
-    required this.child,
-  });
+  const ServiceStatusBannerOverlay({super.key, required this.child});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -143,8 +140,8 @@ class _StatusNoticePill extends StatelessWidget {
                       foregroundColor: spec.foregroundColor,
                       backgroundColor: Colors.white.withValues(alpha: 0.14),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
+                        horizontal: 14,
+                        vertical: 12,
                       ),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -229,7 +226,8 @@ class _NoticeVisualSpec {
       case StatusToastType.serverUnavailable:
         return _NoticeVisualSpec(
           title: 'Server is currently unavailable',
-          subtitle: 'Unable to reach KKV Cotton server. Retrying automatically...',
+          subtitle:
+              'Unable to reach KKV Cotton server. Retrying automatically...',
           icon: Icons.cloud_off_rounded,
           backgroundColor: AppColors.deepCharcoal,
           borderColor: AppColors.warningBorder.withValues(alpha: 0.65),

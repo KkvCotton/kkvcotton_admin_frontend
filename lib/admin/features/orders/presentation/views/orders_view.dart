@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_row_actions_menu.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dialog.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
@@ -29,7 +30,7 @@ class OrdersView extends ConsumerWidget {
     3: FlexColumnWidth(0.95),
     4: FlexColumnWidth(1.05),
     5: FlexColumnWidth(1.05),
-    6: FixedColumnWidth(92),
+    6: FixedColumnWidth(64),
   };
 
   @override
@@ -218,10 +219,14 @@ class OrdersView extends ConsumerWidget {
               currentPage: pagedData.page,
               totalPages: pagedData.totalPages,
               totalElements: pagedData.totalElements,
-              pageSize: pagedData.size,
+              pageSize: pagedData.size > 0 ? pagedData.size : filter.size,
               onPageChanged: (newPage) {
                 ref.read(orderFilterProvider.notifier).state =
                     filter.copyWith(page: newPage);
+              },
+              onPageSizeChanged: (newSize) {
+                ref.read(orderFilterProvider.notifier).state =
+                    filter.copyWith(size: newSize, page: 0);
               },
               emptyTitle: 'No Orders Found',
               emptyMessage:
@@ -314,54 +319,63 @@ class OrdersView extends ConsumerWidget {
 
         // Actions
         DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.textSecondary),
-                tooltip: 'View Order Details',
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/admin/orders/${order.id}'),
-              ),
-              if (order.orderStatus != 'CANCELLED' && order.orderStatus != 'DELIVERED')
-                IconButton(
-                  icon: const Icon(Icons.cancel_outlined, size: 18, color: AppColors.error),
-                  tooltip: 'Cancel Order',
-                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                  padding: const EdgeInsets.all(4),
-                  onPressed: () async {
+          Center(
+            child: AdminRowActionsMenu(
+              items: [
+                AdminRowActionItem(
+                  label: 'View Order Details',
+                  icon: Icons.visibility_outlined,
+                  onTap: () => context.go('/admin/orders/${order.id}'),
+                ),
+                AdminRowActionItem(
+                  label: 'Cancel Order',
+                  icon: Icons.cancel_outlined,
+                  isDestructive: true,
+                  enabled: order.orderStatus != 'CANCELLED' &&
+                      order.orderStatus != 'DELIVERED',
+                  onTap: () async {
                     final reasonController = TextEditingController();
                     final confirmed = await AppConfirmationDialog.show(
                       context,
                       title: 'Cancel Order ${order.orderNumber}',
-                      message: 'Please provide a mandatory cancellation reason. The order status will transition to CANCELLED.',
+                      message:
+                          'Please provide a mandatory cancellation reason. The order status will transition to CANCELLED.',
                       confirmLabel: 'Confirm Cancellation',
                       isDestructive: true,
                       contentExtra: AppTextField(
                         label: 'Cancellation Reason *',
-                        hint: 'e.g. Customer requested cancellation, fabric unavailable...',
+                        hint:
+                            'e.g. Customer requested cancellation, fabric unavailable...',
                         controller: reasonController,
                         maxLines: 2,
                       ),
                     );
 
-                    if (confirmed == true && reasonController.text.trim().isNotEmpty && context.mounted) {
+                    if (confirmed == true &&
+                        reasonController.text.trim().isNotEmpty &&
+                        context.mounted) {
                       final repo = ref.read(orderRepositoryProvider);
                       try {
-                        await repo.cancelOrder(order.id, reason: reasonController.text.trim());
+                        await repo.cancelOrder(
+                          order.id,
+                          reason: reasonController.text.trim(),
+                        );
                         ref.invalidate(ordersListProvider);
                       } catch (e) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(backgroundColor: AppColors.error, content: Text('Cancellation failed: $e')),
+                            SnackBar(
+                              backgroundColor: AppColors.error,
+                              content: Text('Cancellation failed: $e'),
+                            ),
                           );
                         }
                       }
                     }
                   },
                 ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

@@ -169,9 +169,7 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
                 ? const <CustomerProduct>[]
                 : filteredProducts.sublist(startIndex, endIndex);
 
-            final gridCols = screenWidth >= 1024
-                ? 3
-                : (screenWidth >= 640 ? 2 : 1);
+            final gridCols = screenWidth >= 1024 ? 3 : 2;
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -555,15 +553,17 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
       );
     }
 
+    final isCompact = MediaQuery.sizeOf(context).width < 640;
+
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: products.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: colCount,
-        crossAxisSpacing: AppSpacing.lg,
-        mainAxisSpacing: AppSpacing.lg,
-        childAspectRatio: colCount == 1 ? 0.85 : 0.70,
+        crossAxisSpacing: isCompact ? AppSpacing.sm : AppSpacing.lg,
+        mainAxisSpacing: isCompact ? AppSpacing.sm : AppSpacing.lg,
+        childAspectRatio: isCompact ? 0.56 : 0.70,
       ),
       itemBuilder: (context, index) => CustomerProductCard(
         product: products[index],

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_row_actions_menu.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_data_table.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
@@ -26,7 +27,7 @@ class DeliveriesView extends ConsumerWidget {
     2: FlexColumnWidth(1.8),
     3: FlexColumnWidth(1.15),
     4: FlexColumnWidth(1.15),
-    5: FixedColumnWidth(92),
+    5: FixedColumnWidth(64),
   };
 
   @override
@@ -154,10 +155,14 @@ class DeliveriesView extends ConsumerWidget {
               currentPage: pagedData.page,
               totalPages: pagedData.totalPages,
               totalElements: pagedData.totalElements,
-              pageSize: pagedData.size,
+              pageSize: pagedData.size > 0 ? pagedData.size : filter.size,
               onPageChanged: (newPage) {
                 ref.read(deliveryFilterProvider.notifier).state =
                     filter.copyWith(page: newPage);
+              },
+              onPageSizeChanged: (newSize) {
+                ref.read(deliveryFilterProvider.notifier).state =
+                    filter.copyWith(size: newSize, page: 0);
               },
               emptyTitle: 'No Deliveries Found',
               emptyMessage:
@@ -235,38 +240,40 @@ class DeliveriesView extends ConsumerWidget {
 
         // Actions
         DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.person_add_alt_1_outlined, size: 18, color: AppColors.earthBrown),
-                tooltip: 'Assign / Reassign Executive',
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.all(4),
-                onPressed: () async {
-                  final assigned = await AssignDeliveryDialog.show(
-                    context,
-                    delivery: delivery,
-                    personnelList: personnel,
-                    onAssign: (personId, date) async {
-                      final repo = ref.read(deliveryRepositoryProvider);
-                      await repo.assignDelivery(delivery.id, orderId: delivery.orderId, deliveryPersonId: personId, expectedDate: date);
-                    },
-                  );
+          Center(
+            child: AdminRowActionsMenu(
+              items: [
+                AdminRowActionItem(
+                  label: 'View Dispatch Timeline',
+                  icon: Icons.visibility_outlined,
+                  onTap: () => context.go('/admin/deliveries/${delivery.id}'),
+                ),
+                AdminRowActionItem(
+                  label: 'Assign / Reassign Executive',
+                  icon: Icons.person_add_alt_1_outlined,
+                  onTap: () async {
+                    final assigned = await AssignDeliveryDialog.show(
+                      context,
+                      delivery: delivery,
+                      personnelList: personnel,
+                      onAssign: (personId, date) async {
+                        final repo = ref.read(deliveryRepositoryProvider);
+                        await repo.assignDelivery(
+                          delivery.id,
+                          orderId: delivery.orderId,
+                          deliveryPersonId: personId,
+                          expectedDate: date,
+                        );
+                      },
+                    );
 
-                  if (assigned == true) {
-                    ref.invalidate(deliveriesListProvider);
-                  }
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.textSecondary),
-                tooltip: 'View Dispatch Timeline',
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                padding: const EdgeInsets.all(4),
-                onPressed: () => context.go('/admin/deliveries/${delivery.id}'),
-              ),
-            ],
+                    if (assigned == true) {
+                      ref.invalidate(deliveriesListProvider);
+                    }
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ],

@@ -9,6 +9,8 @@ import 'package:kkvcotton_admin_frontend/admin/features/products/data/models/pro
 import 'package:kkvcotton_admin_frontend/admin/features/products/presentation/providers/product_provider.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_filter_bar.dart';
 import 'package:kkvcotton_admin_frontend/common/components/admin_layout.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_pagination_bar.dart';
+import 'package:kkvcotton_admin_frontend/common/components/admin_row_actions_menu.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_dropdown.dart';
 import 'package:kkvcotton_admin_frontend/common/components/app_search_field.dart';
 import 'package:kkvcotton_admin_frontend/common/components/error_state_view.dart';
@@ -17,6 +19,7 @@ import 'package:kkvcotton_admin_frontend/core/network/api_response.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_colors.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_spacing.dart';
 import 'package:kkvcotton_admin_frontend/theme/app_typography.dart';
+
 import 'delete_product_dialog.dart';
 import 'stock_adjustment_dialog.dart';
 
@@ -55,7 +58,8 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
     final parts = <String>[];
     if (product.fabricInfo != null && product.fabricInfo!.trim().isNotEmpty) {
       parts.add(product.fabricInfo!.trim());
-    } else if (product.material != null && product.material!.trim().isNotEmpty) {
+    } else if (product.material != null &&
+        product.material!.trim().isNotEmpty) {
       parts.add(product.material!.trim());
     }
 
@@ -92,7 +96,10 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(backgroundColor: AppColors.error, content: Text(e.toString())),
+          SnackBar(
+            backgroundColor: AppColors.error,
+            content: Text(e.toString()),
+          ),
         );
       }
     } finally {
@@ -111,8 +118,7 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
 
     return AdminLayout(
       title: 'Product Management',
-      subtitle:
-          'Manage cotton SKUs, fabric specifications, pricing, variant options, and authoritative backend stock levels.',
+      subtitle: 'Manage cotton SKUs, fabric specifications, pricing, variant options, and authoritative backend stock levels.',
       breadcrumbs: const ['KKV Cotton', 'Catalog', 'Products'],
       primaryAction: ElevatedButton.icon(
         onPressed: () => context.go('/admin/products/new'),
@@ -127,9 +133,7 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
             fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: AppSpacing.roundedMd,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppSpacing.roundedMd),
         ),
       ),
       adminName: authState.admin?.fullName ?? 'Administrator',
@@ -154,11 +158,8 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
               error: err,
               onRetry: () => ref.invalidate(productsListProvider),
             ),
-            data: (pagedData) => _buildProductsTableCard(
-              context,
-              filter,
-              pagedData,
-            ),
+            data: (pagedData) =>
+                _buildProductsTableCard(context, filter, pagedData),
           ),
         ],
       ),
@@ -175,8 +176,10 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
       initialValue: filter.search,
       onSearch: (val) {
         setState(() => _selectedIds.clear());
-        ref.read(productFilterProvider.notifier).state =
-            filter.copyWith(search: val, page: 0);
+        ref.read(productFilterProvider.notifier).state = filter.copyWith(
+          search: val,
+          page: 0,
+        );
       },
     );
 
@@ -323,7 +326,8 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
     PagedResponse<ProductModel> pagedData,
   ) {
     final products = pagedData.content;
-    final allVisibleSelected = products.isNotEmpty &&
+    final allVisibleSelected =
+        products.isNotEmpty &&
         products.every((p) => _selectedIds.contains(p.id));
 
     return _buildTableShell(
@@ -356,13 +360,15 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
                     spacing: 8,
                     children: [
                       OutlinedButton(
-                        onPressed:
-                            _isBulkUpdating ? null : () => _applyBulkStatus('ACTIVE'),
+                        onPressed: _isBulkUpdating
+                            ? null
+                            : () => _applyBulkStatus('ACTIVE'),
                         child: const Text('Set Active'),
                       ),
                       OutlinedButton(
-                        onPressed:
-                            _isBulkUpdating ? null : () => _applyBulkStatus('DRAFT'),
+                        onPressed: _isBulkUpdating
+                            ? null
+                            : () => _applyBulkStatus('DRAFT'),
                         child: const Text('Set Draft'),
                       ),
                       OutlinedButton(
@@ -488,15 +494,17 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
           else ...[
             LayoutBuilder(
               builder: (context, constraints) {
-                final tableWidth =
-                    constraints.maxWidth > 940 ? constraints.maxWidth : 940.0;
+                final tableWidth = constraints.maxWidth > 940
+                    ? constraints.maxWidth
+                    : 940.0;
 
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: SizedBox(
                     width: tableWidth,
                     child: Table(
-                      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                      defaultVerticalAlignment:
+                          TableCellVerticalAlignment.middle,
                       columnWidths: const {
                         0: FixedColumnWidth(48),
                         1: FlexColumnWidth(3.0),
@@ -542,32 +550,56 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
                               ),
                               padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
-                            _headerCell(Text('Product', style: AppTypography.tableHeader)),
-                            _headerCell(Text('SKU', style: AppTypography.tableHeader)),
-                            _headerCell(Text('Category', style: AppTypography.tableHeader)),
                             _headerCell(
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: Text('Price', style: AppTypography.tableHeader),
+                              Text('Product', style: AppTypography.tableHeader),
+                            ),
+                            _headerCell(
+                              Text('SKU', style: AppTypography.tableHeader),
+                            ),
+                            _headerCell(
+                              Text(
+                                'Category',
+                                style: AppTypography.tableHeader,
                               ),
                             ),
                             _headerCell(
                               Align(
                                 alignment: Alignment.centerRight,
-                                child: Text('Stock', style: AppTypography.tableHeader),
+                                child: Text(
+                                  'Price',
+                                  style: AppTypography.tableHeader,
+                                ),
+                              ),
+                            ),
+                            _headerCell(
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: Text(
+                                  'Stock',
+                                  style: AppTypography.tableHeader,
+                                ),
                               ),
                             ),
                             _headerCell(
                               Center(
-                                child: Text('Status', style: AppTypography.tableHeader),
+                                child: Text(
+                                  'Status',
+                                  style: AppTypography.tableHeader,
+                                ),
                               ),
                             ),
                             _headerCell(
                               Center(
-                                child: Text('Featured', style: AppTypography.tableHeader),
+                                child: Text(
+                                  'Featured',
+                                  style: AppTypography.tableHeader,
+                                ),
                               ),
                             ),
-                            _headerCell(const SizedBox.shrink(), padding: EdgeInsets.zero),
+                            _headerCell(
+                              const SizedBox.shrink(),
+                              padding: EdgeInsets.zero,
+                            ),
                           ],
                         ),
 
@@ -592,8 +624,10 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
 
   Widget _headerCell(
     Widget child, {
-    EdgeInsetsGeometry padding =
-        const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
+      horizontal: 14,
+      vertical: 14,
+    ),
   }) {
     return Padding(padding: padding, child: child);
   }
@@ -728,7 +762,9 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                _formatInr(hasDiscount ? product.discountPrice! : product.price),
+                _formatInr(
+                  hasDiscount ? product.discountPrice! : product.price,
+                ),
                 style: AppTypography.tableCellBold.copyWith(
                   color: AppColors.deepCharcoal,
                 ),
@@ -766,70 +802,35 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
 
         // 8. Featured
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Center(child: _buildFeaturedCell(product.featured)),
         ),
 
         // 9. Actions Menu
         Center(
-          child: PopupMenuButton<String>(
-            icon: const Icon(
-              Icons.more_vert,
-              size: 18,
-              color: AppColors.textSecondary,
-            ),
-            tooltip: 'Actions',
-            onSelected: (value) async {
-              if (value == 'edit') {
-                context.go('/admin/products/${product.id}/edit');
-              } else if (value == 'restock') {
-                context.go('/admin/products/${product.id}/restock');
-              } else if (value == 'stock') {
-                await _openStockAdjustment(context, product);
-              } else if (value == 'delete') {
-                await _confirmDeleteProduct(context, product);
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: 'edit',
-                child: Row(
-                  children: [
-                    Icon(Icons.edit_outlined, size: 16),
-                    SizedBox(width: 8),
-                    Text('Edit Product'),
-                  ],
-                ),
+          child: AdminRowActionsMenu(
+            items: [
+              AdminRowActionItem(
+                label: 'Edit Product',
+                icon: Icons.edit_outlined,
+                onTap: () => context.go('/admin/products/${product.id}/edit'),
               ),
-              PopupMenuItem(
-                value: 'restock',
-                child: Row(
-                  children: [
-                    Icon(Icons.add_box_outlined, size: 16),
-                    SizedBox(width: 8),
-                    Text('Restock Inventory'),
-                  ],
-                ),
+              AdminRowActionItem(
+                label: 'Restock Inventory',
+                icon: Icons.add_box_outlined,
+                onTap: () =>
+                    context.go('/admin/products/${product.id}/restock'),
               ),
-              PopupMenuItem(
-                value: 'stock',
-                child: Row(
-                  children: [
-                    Icon(Icons.tune_rounded, size: 16),
-                    SizedBox(width: 8),
-                    Text('Quick Adjust Stock'),
-                  ],
-                ),
+              AdminRowActionItem(
+                label: 'Quick Adjust Stock',
+                icon: Icons.tune_rounded,
+                onTap: () => _openStockAdjustment(context, product),
               ),
-              PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(Icons.delete_outline, size: 16, color: AppColors.error),
-                    SizedBox(width: 8),
-                    Text('Delete / Archive', style: TextStyle(color: AppColors.error)),
-                  ],
-                ),
+              AdminRowActionItem(
+                label: 'Delete / Archive',
+                icon: Icons.delete_outline,
+                isDestructive: true,
+                onTap: () => _confirmDeleteProduct(context, product),
               ),
             ],
           ),
@@ -921,11 +922,13 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
   Widget _buildFeaturedCell(bool isFeatured) {
     if (isFeatured) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: AppColors.warmCream,
-          borderRadius: AppSpacing.roundedFull,
-          border: Border.all(color: AppColors.naturalBeige.withValues(alpha: 0.7)),
+          borderRadius: AppSpacing.roundedSm,
+          border: Border.all(
+            color: AppColors.naturalBeige.withValues(alpha: 0.7),
+          ),
         ),
         child: Text(
           'Featured',
@@ -938,9 +941,7 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
     }
     return Text(
       'Standard',
-      style: AppTypography.bodySmall.copyWith(
-        color: AppColors.textSecondary,
-      ),
+      style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
     );
   }
 
@@ -948,80 +949,25 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
     ProductFilterState filter,
     PagedResponse<ProductModel> pagedData,
   ) {
-    final totalElements = pagedData.totalElements;
-    final currentPage = pagedData.page;
-    final pageSize = pagedData.size > 0 ? pagedData.size : filter.size;
-    final totalPages = pagedData.totalPages > 0 ? pagedData.totalPages : 1;
-
-    final startItem = totalElements == 0 ? 0 : (currentPage * pageSize) + 1;
-    final endItem = ((currentPage + 1) * pageSize) > totalElements
-        ? totalElements
-        : ((currentPage + 1) * pageSize);
-
-    final canPrev = currentPage > 0;
-    final canNext = currentPage < totalPages - 1;
-
-    int startPage = (currentPage - 1).clamp(0, totalPages - 1);
-    int endPage = (startPage + 2).clamp(0, totalPages - 1);
-    if (endPage - startPage < 2) {
-      startPage = (endPage - 2).clamp(0, totalPages - 1);
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 10,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            totalElements == 0
-                ? 'Showing 0 products'
-                : 'Showing $startItem–$endItem of $totalElements products',
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _PaginationTextButton(
-                label: 'Previous',
-                enabled: canPrev,
-                onTap: () {
-                  setState(() => _selectedIds.clear());
-                  ref.read(productFilterProvider.notifier).state =
-                      filter.copyWith(page: currentPage - 1);
-                },
-              ),
-              const SizedBox(width: 6),
-              for (int p = startPage; p <= endPage; p++) ...[
-                _PaginationNumberButton(
-                  pageNumber: p + 1,
-                  selected: p == currentPage,
-                  onTap: () {
-                    setState(() => _selectedIds.clear());
-                    ref.read(productFilterProvider.notifier).state =
-                        filter.copyWith(page: p);
-                  },
-                ),
-                const SizedBox(width: 4),
-              ],
-              const SizedBox(width: 2),
-              _PaginationTextButton(
-                label: 'Next',
-                enabled: canNext,
-                onTap: () {
-                  setState(() => _selectedIds.clear());
-                  ref.read(productFilterProvider.notifier).state =
-                      filter.copyWith(page: currentPage + 1);
-                },
-              ),
-            ],
-          ),
-        ],
-      ),
+    return AdminPaginationBar(
+      currentPage: pagedData.page,
+      totalPages: pagedData.totalPages,
+      totalElements: pagedData.totalElements,
+      pageSize: pagedData.size > 0 ? pagedData.size : filter.size,
+      itemLabel: 'products',
+      onPageChanged: (page) {
+        setState(() => _selectedIds.clear());
+        ref.read(productFilterProvider.notifier).state = filter.copyWith(
+          page: page,
+        );
+      },
+      onPageSizeChanged: (size) {
+        setState(() => _selectedIds.clear());
+        ref.read(productFilterProvider.notifier).state = filter.copyWith(
+          size: size,
+          page: 0,
+        );
+      },
     );
   }
 
@@ -1077,7 +1023,10 @@ class _ProductsViewState extends ConsumerState<ProductsView> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(backgroundColor: AppColors.error, content: Text(e.toString())),
+          SnackBar(
+            backgroundColor: AppColors.error,
+            content: Text(e.toString()),
+          ),
         );
       }
     }
@@ -1088,10 +1037,7 @@ class _CircularCheckbox extends StatelessWidget {
   final bool checked;
   final VoidCallback onTap;
 
-  const _CircularCheckbox({
-    required this.checked,
-    required this.onTap,
-  });
+  const _CircularCheckbox({required this.checked, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1141,84 +1087,6 @@ class _SimplePill extends StatelessWidget {
         style: AppTypography.labelSmall.copyWith(
           color: textColor,
           fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-class _PaginationTextButton extends StatelessWidget {
-  final String label;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  const _PaginationTextButton({
-    required this.label,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      borderRadius: AppSpacing.roundedMd,
-      child: Container(
-        height: 32,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: enabled ? AppColors.surface : AppColors.warmCream.withValues(alpha: 0.4),
-          borderRadius: AppSpacing.roundedMd,
-          border: Border.all(
-            color: enabled ? AppColors.border : AppColors.borderSubtle,
-          ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: AppTypography.bodySmall.copyWith(
-            color: enabled ? AppColors.deepCharcoal : AppColors.textDisabled,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PaginationNumberButton extends StatelessWidget {
-  final int pageNumber;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _PaginationNumberButton({
-    required this.pageNumber,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: selected ? null : onTap,
-      borderRadius: AppSpacing.roundedMd,
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: selected ? AppColors.earthBrownDark : AppColors.surface,
-          borderRadius: AppSpacing.roundedMd,
-          border: Border.all(
-            color: selected ? AppColors.earthBrownDark : AppColors.border,
-          ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          '$pageNumber',
-          style: AppTypography.bodySmall.copyWith(
-            color: selected ? Colors.white : AppColors.deepCharcoal,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          ),
         ),
       ),
     );
